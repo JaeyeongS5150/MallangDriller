@@ -1,9 +1,12 @@
 ﻿using UnityEngine;
 
 /// <summary>SJY : 개별 지층 배경의 이동 및 위치 관리</summary>
+[RequireComponent(typeof(SpriteRenderer))]
 public class StratumBackground : MonoBehaviour
 {
     private SpriteRenderer _spriteRenderer;
+
+    [SerializeField] private StratumData _stratumData;
 
     public float Height => _spriteRenderer.bounds.size.y;
     public float Top => _spriteRenderer.bounds.max.y;
@@ -38,5 +41,24 @@ public class StratumBackground : MonoBehaviour
     public void SetSprite(Sprite sprite)
     {
         _spriteRenderer.sprite = sprite;
+    }
+
+
+    public void ApplyStratumData(StratumData stratumData)
+    {
+        if (stratumData == null)
+        {
+            return;
+        }
+
+        _stratumData = stratumData;
+
+        if (_stratumData.BackgroundSprite != null)
+        {
+            SetSprite(_stratumData.BackgroundSprite);
+        }
+
+        // 추후 제거 필요
+        _spriteRenderer.color = _stratumData.BackgroundColor;
     }
 }
