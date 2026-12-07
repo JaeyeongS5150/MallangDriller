@@ -6,6 +6,7 @@ public class StratumScroller : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private DepthController _depthController;
+    [SerializeField] private StratumController _stratumController;
     [SerializeField] private Camera _mainCamera;
     [SerializeField] private StratumBackground[] _backgrounds;
 
@@ -26,6 +27,11 @@ public class StratumScroller : MonoBehaviour
     private void Awake()
     {
         InitializeBackgrounds();
+    }
+
+    private void Start()
+    {
+        ApplyInitialStratum();
     }
 
     private void OnEnable()
@@ -58,6 +64,17 @@ public class StratumScroller : MonoBehaviour
         }
 
         _previousDepth = _depthController.CurrentDepth;
+    }
+
+    /// <summary>SJY : 현재 깊이에 해당하는 초기 지층 적용</summary>
+    private void ApplyInitialStratum()
+    {
+        StratumData stratumData = _stratumController.GetStratumAtDepth(_depthController.CurrentDepth);
+
+        foreach (StratumBackground background in _backgrounds)
+        {
+            background.ApplyStratumData(stratumData);
+        }
     }
 
     #region ===== 이벤트 ====
@@ -143,9 +160,16 @@ public class StratumScroller : MonoBehaviour
                 break;
             }
 
-            highestBackground.SetTopPosition(lowestBackground.Bottom);
+            RecycleBackground(highestBackground, lowestBackground.Bottom);
 
         }
+    }
+
+    /// <summary>SJY : 재사용 배경에 현재 지층 적용 및 하단 배치</summary>
+    private void RecycleBackground(StratumBackground background, float targetTop)
+    {
+        background.ApplyStratumData(_stratumController.CurrentStratum);
+        background.SetTopPosition(targetTop);
     }
 
     /// <summary>SJY : 가장 위에 위치한 배경 반환</summary>
@@ -180,9 +204,11 @@ public class StratumScroller : MonoBehaviour
         return lowestBackground;
     }
 
-    /// <summary>SJY : 지츠 배경 및 이동 상태 초기화</summary>
+    /// <summary>SJY : 지층 배경 및 이동 상태 초기화</summary>
     private void ResetBackgrounds()
     {
+        ApplyInitialStratum();
+
         for (int i = 0; i < _backgrounds.Length; i++)
         {
             _backgrounds[i].transform.position = _initialPositions[i];
