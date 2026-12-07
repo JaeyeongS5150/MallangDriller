@@ -642,6 +642,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _stratumData: {fileID: 0}
 --- !u!1 &1067392053
 GameObject:
   m_ObjectHideFlags: 0
@@ -740,6 +741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _stratumData: {fileID: 0}
 --- !u!1 &1514108497
 GameObject:
   m_ObjectHideFlags: 0
@@ -749,6 +751,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1514108498}
+  - component: {fileID: 1514108499}
   m_Layer: 0
   m_Name: StratumRoot
   m_TagString: Untagged
@@ -772,6 +775,26 @@ Transform:
   - {fileID: 1697961833}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1514108499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1514108497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a77df6a272fc8744383622ddd73ec260, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _depthController: {fileID: 174954252}
+  _stratumDatas:
+  - {fileID: 11400000, guid: bfc428e6788ac7249bd3282ce26c519e, type: 2}
+  - {fileID: 11400000, guid: b4bbc46612acb5e4c9f3e55878a0a738, type: 2}
+  - {fileID: 11400000, guid: e69e6333c7f33074596624cd1625236b, type: 2}
+  - {fileID: 11400000, guid: 92c08801d8bbeed46a1fa8673d39c8c4, type: 2}
+  - {fileID: 11400000, guid: 4dee9f65824dd7a41af16b1a3128758c, type: 2}
+  _currentStratum: {fileID: 0}
 --- !u!1 &1546239639
 GameObject:
   m_ObjectHideFlags: 0
@@ -870,6 +893,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _stratumData: {fileID: 0}
 --- !u!1 &1697961832
 GameObject:
   m_ObjectHideFlags: 0
@@ -918,6 +942,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _depthController: {fileID: 174954252}
+  _stratumController: {fileID: 1514108499}
   _mainCamera: {fileID: 836110463}
   _backgrounds:
   - {fileID: 925055837}
