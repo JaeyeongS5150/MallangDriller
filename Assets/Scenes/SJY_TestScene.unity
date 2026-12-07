@@ -554,6 +554,7 @@ GameObject:
   m_Component:
   - component: {fileID: 925055835}
   - component: {fileID: 925055836}
+  - component: {fileID: 925055837}
   m_Layer: 0
   m_Name: Background01
   m_TagString: Untagged
@@ -629,6 +630,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &925055837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925055834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1067392053
 GameObject:
   m_ObjectHideFlags: 0
@@ -639,6 +652,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1067392054}
   - component: {fileID: 1067392055}
+  - component: {fileID: 1067392056}
   m_Layer: 0
   m_Name: Background02
   m_TagString: Untagged
@@ -714,6 +728,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1067392056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067392053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1514108497
 GameObject:
   m_ObjectHideFlags: 0
@@ -756,6 +782,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1546239640}
   - component: {fileID: 1546239641}
+  - component: {fileID: 1546239642}
   m_Layer: 0
   m_Name: Background03
   m_TagString: Untagged
@@ -831,6 +858,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1546239642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1546239639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b22721bba67f55444a8656f2c11b2bff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1697961832
 GameObject:
   m_ObjectHideFlags: 0
@@ -840,6 +879,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1697961833}
+  - component: {fileID: 1697961834}
   m_Layer: 0
   m_Name: BackgroundRoot
   m_TagString: Untagged
@@ -865,6 +905,28 @@ Transform:
   - {fileID: 1546239640}
   m_Father: {fileID: 1514108498}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1697961834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1697961832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 584d7cd28b4a0064d96bff494edc3c18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _depthController: {fileID: 174954252}
+  _mainCamera: {fileID: 836110463}
+  _backgrounds:
+  - {fileID: 925055837}
+  - {fileID: 1067392056}
+  - {fileID: 1546239642}
+  _minScrollSpeed: 0.5
+  _maxScrollSpeeed: 2.7
+  _minDrillSpeed: 20
+  _maxDrillSpeed: 4800
 --- !u!1 &1954025567
 GameObject:
   m_ObjectHideFlags: 0
