@@ -11,6 +11,7 @@ public class StratumBackground : MonoBehaviour
     public float Height => _spriteRenderer.bounds.size.y;
     public float Top => _spriteRenderer.bounds.max.y;
     public float Bottom => _spriteRenderer.bounds.min.y;
+    public StratumData StratumData => _stratumData;
 
     private void Awake()
     {
@@ -60,5 +61,13 @@ public class StratumBackground : MonoBehaviour
 
         // 추후 제거 필요
         _spriteRenderer.color = _stratumData.BackgroundColor;
+    }
+
+    /// <summary>SJY : 지층 배경의 마스크 및 렌더링 순서 결정</summary>
+    public void SetMaskSettings(int sortingLayerId, int sortingOrder)
+    {
+        _spriteRenderer.sortingLayerID = sortingLayerId;
+        _spriteRenderer.sortingOrder = sortingOrder;
+        _spriteRenderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
     }
 }

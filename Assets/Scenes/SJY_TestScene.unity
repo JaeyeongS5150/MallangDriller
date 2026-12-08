@@ -944,10 +944,13 @@ MonoBehaviour:
   _depthController: {fileID: 174954252}
   _stratumController: {fileID: 1514108499}
   _mainCamera: {fileID: 836110463}
+  _drillTip: {fileID: 1715372945}
   _backgrounds:
   - {fileID: 925055837}
   - {fileID: 1067392056}
   - {fileID: 1546239642}
+  _maskSprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6,
+    type: 3}
   _minScrollSpeed: 0.5
   _maxScrollSpeeed: 2.7
   _minDrillSpeed: 20

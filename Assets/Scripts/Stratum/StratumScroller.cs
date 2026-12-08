@@ -1,4 +1,4 @@
-﻿using Unity.VisualScripting;
+﻿using System;
 using UnityEngine;
 
 /// <summary>SJY : 굴착 상태에 따른 지층 배경 이동 및 무한 스크롤 관리</summary>
@@ -8,7 +8,9 @@ public class StratumScroller : MonoBehaviour
     [SerializeField] private DepthController _depthController;
     [SerializeField] private StratumController _stratumController;
     [SerializeField] private Camera _mainCamera;
+    [SerializeField] private Transform _drillTip;
     [SerializeField] private StratumBackground[] _backgrounds;
+    [SerializeField] private Sprite _maskSprite;
 
     [Header("Scroll Settings")]
     [SerializeField] private float _minScrollSpeed = 0.5f;
@@ -16,22 +18,38 @@ public class StratumScroller : MonoBehaviour
     [SerializeField] private float _minDrillSpeed = 20f;
     [SerializeField] private float _maxDrillSpeed = 4800f;
 
-    private Vector3[] _initialPositions;
+    [Header("Display Settings")]
+    [SerializeField, Min(0f)] private float _verticalPadding = 5f;
+    [SerializeField, Min(0f)] private float _horizontalPadding = 1f;
+
+    private StratumData[] _stratumDatas;
+    private StratumBackground[][] _layerBackgrounds;
+    private SpriteMask[] _layerMasks;
+
     private double _previousDepth;
+    private double _totalScrollDistance;
+
     private float _scrollSpeed;
     private float _scrollDelta;
+    private float _backgroundHeight;
+    private float _backgroundWidth;
+
+    private bool _isInitialized;
+
+    #region ==== 프로퍼티 ====
 
     public float ScrollSpeed => _scrollSpeed;
     public float ScrollDelta => _scrollDelta;
 
-    private void Awake()
-    {
-        InitializeBackgrounds();
-    }
+    private float DisplayTop => _mainCamera.transform.position.y + _mainCamera.orthographicSize + _verticalPadding;
+    private float DisplayBottom => _mainCamera.transform.position.y - _mainCamera.orthographicSize - _verticalPadding;
+    private float DisplayWidth => _mainCamera.orthographicSize * 2f * _mainCamera.aspect + _horizontalPadding * 2f;
+
+    #endregion ==== 프로퍼티 ====
 
     private void Start()
     {
-        ApplyInitialStratum();
+        InitializeStratumLayers();
     }
 
     private void OnEnable()
@@ -42,39 +60,114 @@ public class StratumScroller : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeEvents();
-
-        _scrollSpeed = 0f;
-        _scrollDelta = 0f;
     }
 
     private void LateUpdate()
     {
+        if (!_isInitialized)
+        {
+            return;
+        }
+
         UpdateScroll();
-        UpdateBackgroundLoop();
+        UpdateBackgroundPositions();
+        UpdateLayerMasks();
     }
 
-    /// <summary>SJY : 배경의 초기 위치 저장</summary>
-    private void InitializeBackgrounds()
+    /// <summary>SJY : 지층별 배경 및 마스크 생성</summary>
+    private void InitializeStratumLayers()
     {
-        _initialPositions = new Vector3[_backgrounds.Length]; 
+        _stratumDatas = (StratumData[])_stratumController.StratumDatas.Clone();
 
-        for (int i = 0; i < _backgrounds.Length; i++)
+        Array.Sort(_stratumDatas, (a, b) => a.StartDepth.CompareTo(b.StartDepth));
+
+        int layerCount = _stratumDatas.Length;
+
+        SpriteRenderer spriteRenderer = _backgrounds[0].GetComponent<SpriteRenderer>();
+
+        _backgroundHeight = spriteRenderer.bounds.size.y;
+        _backgroundWidth = spriteRenderer.bounds.size.x;
+
+        int backgroundCount = CalculateBackgroundCount();
+        int sortingLayerId = spriteRenderer.sortingLayerID;
+
+        _layerBackgrounds = new StratumBackground[layerCount][];
+        _layerMasks = new SpriteMask[layerCount];
+
+        for (int i = 0; i < layerCount; i++)
         {
-            _initialPositions[i] = _backgrounds[i].transform.position;
+            int sortingOrder = -100 + i * 3;
+
+            _layerBackgrounds[i] = new StratumBackground[backgroundCount];
+
+            for (int j = 0; j < backgroundCount; j++)
+            {
+                StratumBackground background = CreateLayerBackground(i, j);
+
+                background.ApplyStratumData(_stratumDatas[i]);
+                background.SetMaskSettings(sortingLayerId, sortingOrder);
+
+                _layerBackgrounds[i][j] = background;
+            }
+
+            _layerMasks[i] = CreateLayerMask(i, sortingLayerId, sortingOrder);
         }
 
         _previousDepth = _depthController.CurrentDepth;
+        _isInitialized = true;
+
+        UpdateBackgroundPositions();
+        UpdateLayerMasks();
     }
 
-    /// <summary>SJY : 현재 깊이에 해당하는 초기 지층 적용</summary>
-    private void ApplyInitialStratum()
+    /// <summary>SJY : 전체 표시 범위에 필요한 배경 개수 계산</summary>
+    private int CalculateBackgroundCount()
     {
-        StratumData stratumData = _stratumController.GetStratumAtDepth(_depthController.CurrentDepth);
+        float displayHeight = DisplayTop - DisplayBottom;
+        int requiredCount = Mathf.CeilToInt(displayHeight / _backgroundHeight) + 2;
 
-        foreach (StratumBackground background in _backgrounds)
+        return Mathf.Max(_backgrounds.Length, requiredCount);
+    }
+
+    /// <summary>SJY : 지층별 배경 오브젝트 생성</summary>
+    private StratumBackground CreateLayerBackground(int layerIndex, int backgroundIndex)
+    {
+        StratumBackground background;
+
+        if (layerIndex == 0 && backgroundIndex < _backgrounds.Length)
         {
-            background.ApplyStratumData(stratumData);
+            background = _backgrounds[backgroundIndex];
         }
+
+        else
+        {
+            background = Instantiate(_backgrounds[backgroundIndex % _backgrounds.Length], transform);
+        }
+
+        background.name = $"Layer{layerIndex + 1}_Background{backgroundIndex + 1}";
+
+        return background;
+    }
+
+    /// <summary>SJY : 지층별 표시 영역을 관리하는 마스크 생성</summary>
+    private SpriteMask CreateLayerMask(int layerIndex, int sortingLayerId, int sortingOrder)
+    {
+        GameObject maskObject = new GameObject($"Layer{layerIndex + 1}_Mask");
+
+        maskObject.transform.SetParent(transform, false);
+
+        SpriteMask spriteMask = maskObject.AddComponent<SpriteMask>();
+
+        spriteMask.sprite = _maskSprite;
+        spriteMask.isCustomRangeActive = true;
+
+        spriteMask.frontSortingLayerID = sortingLayerId;
+        spriteMask.backSortingLayerID = sortingLayerId;
+
+        spriteMask.frontSortingOrder = sortingOrder + 1;
+        spriteMask.backSortingOrder = sortingOrder - 1;
+
+        return spriteMask;
     }
 
     #region ===== 이벤트 ====
@@ -109,6 +202,17 @@ public class StratumScroller : MonoBehaviour
         return Mathf.Lerp(_minScrollSpeed, _maxScrollSpeeed, normalizedSpeed);
     }
 
+    /// <summary>SJY : 실제 굴착 거리와 화면 이동 거리의 환산 비율 반환</summary>
+    private double GetScrollRatio()
+    {
+        if (_depthController.DrillSpeed <= 0f)
+        {
+            return 0d;
+        }
+
+        return CalculateScrollSpeed() / (double)_depthController.DrillSpeed;
+    }
+
     /// <summary>SJY : 굴착 진행량에 따른 지층 배경 이동</summary>
     private void UpdateScroll()
     {
@@ -116,6 +220,7 @@ public class StratumScroller : MonoBehaviour
         double depthDelta = currentDepth - _previousDepth;
 
         _previousDepth = currentDepth;
+
         _scrollSpeed = 0f;
         _scrollDelta = 0f;
 
@@ -124,100 +229,117 @@ public class StratumScroller : MonoBehaviour
             return;
         }
 
-        double activeTime = depthDelta / _depthController.DrillSpeed;
-
         _scrollSpeed = CalculateScrollSpeed();
-        _scrollDelta = _scrollSpeed * (float)activeTime;
+        _scrollDelta = (float)(depthDelta * GetScrollRatio());
 
-        foreach (StratumBackground background in _backgrounds)
-        {
-            background.Move(_scrollDelta);
-        }
+        _totalScrollDistance += _scrollDelta;
     }
 
     #endregion ==== 스크롤 ====
 
-    #region ==== 배경 루프 ====
-
-    /// <summary>SJY : 화면 상단을 벗어난 배경 반복 배치</summary>
-    private void UpdateBackgroundLoop()
+    /// <summary>SJY : 누적 이동 거리에 따른 지층 배경 반복 배치</summary>
+    private void UpdateBackgroundPositions()
     {
-        float cameraTop = _mainCamera.transform.position.y + _mainCamera.orthographicSize;
+        float scrollOffset = (float)(_totalScrollDistance % _backgroundHeight);
 
-        while (true)
+        for (int i = 0; i < _layerBackgrounds.Length; i++)
         {
-            StratumBackground highestBackground = GetHighestBackground();
-
-            if (highestBackground.Bottom < cameraTop)
+            for (int j = 0; j < _layerBackgrounds[i].Length; j++)
             {
-                break;
+                StratumBackground background = _layerBackgrounds[i][j];
+
+                float targetTop = DisplayBottom + scrollOffset + j * _backgroundHeight;
+
+                background.SetTopPosition(targetTop);
             }
-
-            StratumBackground lowestBackground = GetLowestBackground();
-
-            if (highestBackground == lowestBackground)
-            {
-                break;
-            }
-
-            RecycleBackground(highestBackground, lowestBackground.Bottom);
-
         }
     }
 
-    /// <summary>SJY : 재사용 배경에 현재 지층 적용 및 하단 배치</summary>
-    private void RecycleBackground(StratumBackground background, float targetTop)
+    #region ==== 레이어 마스크 ====
+
+    /// <summary>SJY : 지층 시작 깊이에 해당하는 화면상의 경계 위치 반환</summary>
+    private double GetBoundaryY(double startDept)
     {
-        background.ApplyStratumData(_stratumController.CurrentStratum);
-        background.SetTopPosition(targetTop);
+        double depthDifference = _depthController.CurrentDepth - startDept;
+
+        return _drillTip.position.y + depthDifference * GetScrollRatio();
     }
 
-    /// <summary>SJY : 가장 위에 위치한 배경 반환</summary>
-    private StratumBackground GetHighestBackground()
+    /// <summary>SJY : 현재 굴착 깊이에 따른 전체 지층 표시 영역 갱신</summary>
+    private void UpdateLayerMasks()
     {
-        StratumBackground highestBackground = _backgrounds[0];
+        float displayTop = DisplayTop;
+        float displayBottom = DisplayBottom;
+        float displayWidth = Mathf.Min(DisplayWidth, _backgroundWidth);
 
-        foreach (StratumBackground background in _backgrounds)
+        for (int i = 0; i < _stratumDatas.Length; i++)
         {
-            if (background.Top > highestBackground.Top)
-            {
-                highestBackground = background;
-            }
+            double top = i == 0 ? displayTop : GetBoundaryY(_stratumDatas[i].StartDepth);
+            double bottom = i == _stratumDatas.Length - 1 ? displayBottom : GetBoundaryY(_stratumDatas[i + 1].StartDepth);
+
+            float visibleTop = (float)Math.Min(top, displayTop);
+            float visibleBottom = (float)Math.Max(bottom, displayBottom);
+
+            UpdateMask(_layerMasks[i], visibleTop, visibleBottom, displayWidth);
+        }
+    }
+
+    /// <summary>SJY : 지정된 지층의 화면 표시 영역 적용</summary>
+    private void UpdateMask(SpriteMask spriteMask, float top, float bottom, float width)
+    {
+        float height = top - bottom;
+
+        if (height <= 0f)
+        {
+            spriteMask.enabled = false;
+
+            return;
         }
 
-        return highestBackground;
+        spriteMask.enabled = true;
+
+        float centerY = (top + bottom) * 0.5f;
+
+        spriteMask.transform.position = new Vector3(_mainCamera.transform.position.x, centerY, 0f);
+
+        Vector2 spriteSize = spriteMask.sprite.bounds.size;
+
+        spriteMask.transform.localScale = new Vector3(width / spriteSize.x, height / spriteSize.y, 1f);
     }
 
-    /// <summary>SJY : 가장 아래에 위치한 배경 반환</summary>
-    private StratumBackground GetLowestBackground()
-    {
-        StratumBackground lowestBackground = _backgrounds[0];
+    #endregion ==== 레이어 마스크 ====
 
-        foreach (StratumBackground background in _backgrounds)
-        {
-            if (background.Bottom < lowestBackground.Bottom)
-            {
-                lowestBackground = background;
-            }
-        }
-
-        return lowestBackground;
-    }
-
-    /// <summary>SJY : 지층 배경 및 이동 상태 초기화</summary>
+    /// <summary>SJY : 재출격 시 지층 이동 및 표시 상태 초기화</summary>
     private void ResetBackgrounds()
     {
-        ApplyInitialStratum();
-
-        for (int i = 0; i < _backgrounds.Length; i++)
-        {
-            _backgrounds[i].transform.position = _initialPositions[i];
-        }
-
         _previousDepth = _depthController.CurrentDepth;
+
+        _totalScrollDistance = 0d;
         _scrollSpeed = 0f;
         _scrollDelta = 0f;
+
+        if (!_isInitialized)
+        {
+            return;
+        }
+
+        UpdateBackgroundPositions();
+        UpdateLayerMasks();
     }
 
-    #endregion ==== 배경 루프 ====
+    /// <summary>SJY : 씬 창에서 지층 배경 표시 범위 확인</summary>
+    private void OnDrawGizmos()
+    {
+        if (_mainCamera == null)
+        {
+            return;
+        }
+
+        float displayHeight = DisplayTop - DisplayBottom;
+        float displayWidth = _isInitialized ? MathF.Min(DisplayWidth, _backgroundWidth) : DisplayWidth;
+        Vector3 center = new Vector3(_mainCamera.transform.position.x, (DisplayTop + DisplayBottom) * 0.5f, 0f);
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(center, new Vector3(displayWidth, displayHeight, 0f));
+    }
 }
