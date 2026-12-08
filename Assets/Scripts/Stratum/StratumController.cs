@@ -14,6 +14,7 @@ public class StratumController : MonoBehaviour
     [SerializeField] private StratumData _currentStratum;
 
     public StratumData CurrentStratum => _currentStratum;
+    public StratumData[] StratumDatas => _stratumDatas;
 
     public event Action<StratumData> OnStratumChanged;
 
