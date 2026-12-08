@@ -1,0 +1,41 @@
+﻿using System;
+using UnityEngine;
+
+/// <summary>KYH : 모든 팝업의 공통 기반 (PopupManager.Instance.Open(제네릭)()로 열기)</summary>
+public abstract class PopupBase : MonoBehaviour
+{
+    public bool IsOpen => gameObject.activeSelf;
+
+    public event Action<PopupBase> OnClosed;
+
+    /// <summary>KYH : PopupManager 전용 - 직접 호출하면 열린 순서 관리에서 빠짐</summary>
+    public void Show()
+    {
+        transform.SetAsLastSibling();
+        gameObject.SetActive(true);
+        OnShow();
+    }
+
+    /// <summary>KYH : 팝업 닫기 (버튼, ESC, PopupManager 어디서 닫아도 동일)</summary>
+    public void Close()
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        gameObject.SetActive(false);
+        OnClose();
+        OnClosed?.Invoke(this);
+    }
+
+    /// <summary>KYH : 열릴 때 추가 처리</summary>
+    protected virtual void OnShow()
+    {
+    }
+
+    /// <summary>KYH : 닫힐 때 추가 처리</summary>
+    protected virtual void OnClose()
+    {
+    }
+}

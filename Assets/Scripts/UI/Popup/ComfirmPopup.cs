@@ -1,0 +1,52 @@
+﻿using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>KYH : 예 / 아니오 확인 팝업</summary>
+public class ComfirmPopup : PopupBase
+{
+    [SerializeField] private TMP_Text _messageText;
+    [SerializeField] private Button _yesButton;
+    [SerializeField] private Button _noButton;
+
+    private Action _onConfirmed;
+
+    private void Awake()
+    {
+        if (_yesButton != null)
+        {
+            _yesButton.onClick.AddListener(HandleYesClicked);
+        }
+
+        if (_noButton != null)
+        {
+            _noButton.onClick.AddListener(Close);
+        }
+    }
+
+    /// <summary>KYH : 문구 출력 및 확인 시 실행할 동작 설정 (Open 후 호출)</summary>
+    public void Setup(string message, Action onConfirmed)
+    {
+        if (_messageText != null && !string.IsNullOrEmpty(message))
+        {
+            _messageText.text = message;
+        }
+
+        _onConfirmed = onConfirmed;
+    }
+
+    protected override void OnClose()
+    {
+        _onConfirmed = null;
+    }
+
+    /// <summary>KYH : 확인 선택 시 팝업 닫고 설정된 동작 실행</summary>
+    private void HandleYesClicked()
+    {
+        Action onConfirmed = _onConfirmed;
+
+        Close();
+        onConfirmed?.Invoke();
+    }
+}
