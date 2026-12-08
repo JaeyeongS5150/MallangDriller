@@ -10,7 +10,7 @@ public class ComfirmPopup : PopupBase
     [SerializeField] private Button _yesButton;
     [SerializeField] private Button _noButton;
 
-    private Action _onConfirmed;
+    private Action _onComfirmed;
 
     private void Awake()
     {
@@ -26,27 +26,27 @@ public class ComfirmPopup : PopupBase
     }
 
     /// <summary>KYH : 문구 출력 및 확인 시 실행할 동작 설정 (Open 후 호출)</summary>
-    public void Setup(string message, Action onConfirmed)
+    public void Setup(string message, Action onComfirmed)
     {
         if (_messageText != null && !string.IsNullOrEmpty(message))
         {
             _messageText.text = message;
         }
 
-        _onConfirmed = onConfirmed;
+        _onComfirmed = onComfirmed;
     }
 
     protected override void OnClose()
     {
-        _onConfirmed = null;
+        _onComfirmed = null;
     }
 
     /// <summary>KYH : 확인 선택 시 팝업 닫고 설정된 동작 실행</summary>
     private void HandleYesClicked()
     {
-        Action onConfirmed = _onConfirmed;
+        Action onComfirmed = _onComfirmed;
 
         Close();
-        onConfirmed?.Invoke();
+        onComfirmed?.Invoke();
     }
 }

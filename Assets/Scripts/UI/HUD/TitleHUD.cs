@@ -23,7 +23,7 @@ public class TitleHUD : MonoBehaviour
     public event Action OnNewGameClicked;
     public event Action OnContinueClicked;
     public event Action OnQuitClicked;
-    public event Action OnOverwriteConfirmed;
+    public event Action OnOverwriteComfirmed;
 
     #endregion ==== 이벤트 ====
 
@@ -90,13 +90,13 @@ public class TitleHUD : MonoBehaviour
     #region ==== 팝업 ====
 
     /// <summary>KYH : 새 게임 덮어쓰기 확인 팝업 표시</summary>
-    public void ShowConfirmPopup()
+    public void ShowComfirmPopup()
     {
         ComfirmPopup popup = PopupManager.Instance.Open<ComfirmPopup>();
 
         if (popup != null)
         {
-            popup.Setup(OverwriteMessage, () => InvokeMenuEvent(OnOverwriteConfirmed));
+            popup.Setup(OverwriteMessage, () => InvokeMenuEvent(OnOverwriteComfirmed));
         }
     }
 

@@ -45,7 +45,7 @@ public class TitleScene : MonoBehaviour
         _titleHUD.OnNewGameClicked += HandleNewGameClicked;
         _titleHUD.OnContinueClicked += HandleContinueClicked;
         _titleHUD.OnQuitClicked += HandleQuitClicked;
-        _titleHUD.OnOverwriteConfirmed += HandleOverwriteConfirmed;
+        _titleHUD.OnOverwriteComfirmed += HandleOverwriteComfirmed;
     }
 
     /// <summary>KYH : 타이틀 HUD 입력 이벤트 해제</summary>
@@ -54,7 +54,7 @@ public class TitleScene : MonoBehaviour
         _titleHUD.OnNewGameClicked -= HandleNewGameClicked;
         _titleHUD.OnContinueClicked -= HandleContinueClicked;
         _titleHUD.OnQuitClicked -= HandleQuitClicked;
-        _titleHUD.OnOverwriteConfirmed -= HandleOverwriteConfirmed;
+        _titleHUD.OnOverwriteComfirmed -= HandleOverwriteComfirmed;
     }
 
     #endregion ==== 이벤트 구독 ====
@@ -66,7 +66,7 @@ public class TitleScene : MonoBehaviour
     {
         if (_hasSaveData)
         {
-            _titleHUD.ShowConfirmPopup();
+            _titleHUD.ShowComfirmPopup();
             return;
         }
 
@@ -74,7 +74,7 @@ public class TitleScene : MonoBehaviour
     }
 
     /// <summary>KYH : 덮어쓰기 확인 후 새 게임 시작</summary>
-    private void HandleOverwriteConfirmed()
+    private void HandleOverwriteComfirmed()
     {
         StartNewGame();
     }
