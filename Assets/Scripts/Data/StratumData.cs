@@ -11,7 +11,7 @@ public class StratumData : ScriptableObject
     // 테스트용 임시 색변경
     [SerializeField] private Color _backgroundColor = Color.white;
 
-    public StratumType Stratumtype => _stratumType;
+    public StratumType StratumType => _stratumType;
     public string StratumName => _stratumName;
     public int StartDepth => _startDepth;
     public Sprite BackgroundSprite => _backgroundSprite;
