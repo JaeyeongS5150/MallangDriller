@@ -955,6 +955,8 @@ MonoBehaviour:
   _maxScrollSpeeed: 2.7
   _minDrillSpeed: 20
   _maxDrillSpeed: 4800
+  _verticalPadding: 5
+  _horizontalPadding: 1
 --- !u!1 &1715372944
 GameObject:
   m_ObjectHideFlags: 0
