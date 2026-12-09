@@ -41,6 +41,13 @@ namespace MallangDriller.Drilling
 						run.SetPaused(!paused);
 					}
 					break;
+				case DrillRunState.Result:
+					GUILayout.Label("연료 소진");
+					if (GUILayout.Button("기지 복귀"))
+					{
+						run.ReturnToBase();
+					}
+					break;
 			}
 		}
 	}
