@@ -1,0 +1,47 @@
+using UnityEngine;
+
+namespace MallangDriller.Drilling
+{
+	/// <summary>LSH : 개인 테스트 씬에서 출격 상태를 표시하고 굴착을 제어</summary>
+	[RequireComponent(typeof(DrillRunController))]
+	public sealed class DrillRunPreview : MonoBehaviour
+	{
+		private DrillRunController _controller;
+
+		/// <summary>LSH : 테스트 대상 굴착 컨트롤러 참조</summary>
+		private void Awake()
+		{
+			_controller = GetComponent<DrillRunController>();
+		}
+
+		/// <summary>LSH : 굴착 수치와 상태별 조작 버튼 표시</summary>
+		private void OnGUI()
+		{
+			DrillRun run = _controller.Run;
+			GUILayout.Label($"깊이 {run.Depth:F1}m   가동 {run.Elapsed:F1}초   연료 {run.Fuel:F1}/{run.MaxFuel:F0}");
+			DrawControls(run);
+		}
+
+		/// <summary>LSH : 출격 상태에 맞는 테스트 입력 처리</summary>
+		private void DrawControls(DrillRun run)
+		{
+			switch (run.State)
+			{
+				case DrillRunState.Base:
+					if (GUILayout.Button("출격"))
+					{
+						_controller.TryStartRun();
+					}
+					break;
+				case DrillRunState.Drilling:
+				case DrillRunState.Paused:
+					bool paused = run.State == DrillRunState.Paused;
+					if (GUILayout.Button(paused ? "재개" : "일시정지"))
+					{
+						run.SetPaused(!paused);
+					}
+					break;
+			}
+		}
+	}
+}
