@@ -49,6 +49,7 @@ public enum EFacility
 {
     None,
     Drill,
+    FuelTank,
     Storage,
     Drone,
     Exchnage
@@ -56,32 +57,33 @@ public enum EFacility
 
 #endregion
 
-
-
 public class CFacilityManager : MonoBehaviour
 {
     #region 인스펙터
 
     [SerializeField] private int _maxLevel = 15;
+    [SerializeField] private CStorage _storage;
 
     #endregion
-
 
     #region 내부변수
 
     private CFacilityDataStore _data;
 
-    private CFacility_Drill_LevelDataSO _drill;
-    private CFacility_Storage_LevelDataSO _storage;
-    private CFacility_Drone_LevelDataSO _drone;
-    private CFacility_Exchange_LevelDataSO _exchange;
+    private CFacility_Drill_LevelDataSO _drillLevelData;
+    private CFacility_FuelTank_LevelDataSO _fuelTankLevelData;
+    private CFacility_Storage_LevelDataSO _storageLevelData;
+    private CFacility_Drone_LevelDataSO _droneLevelData;
+    private CFacility_Exchange_LevelDataSO _exchangeLevelData;
 
     private int _drillLevel = 1;
+    private int _fuelTankLevel = 1;
     private int _storageLevel = 1;
     private int _droneLevel = 1;
     private int _exchangeLevel = 1;
 
     private bool _drillLevelChanged = false;
+    private bool _fuelTankLevelChanged = false;
     private bool _storageLevelChanged = false;
     private bool _droneLevelChanged = false;
     private bool _exchangeLevelChanged = false;
@@ -98,15 +100,16 @@ public class CFacilityManager : MonoBehaviour
 
     private void LoadFacilityLevelData()
     {
-        _drill = Resources.Load<CFacility_Drill_LevelDataSO>("SO/Facility_LevelDataSO");
-        _storage = Resources.Load<CFacility_Storage_LevelDataSO>("SO/Facility_LevelDataSO");
-        _drone = Resources.Load<CFacility_Drone_LevelDataSO>("SO/Facility_LevelDataSO");
-        _exchange = Resources.Load<CFacility_Exchange_LevelDataSO>("SO/Facility_LevelDataSO");
+        _drillLevelData = Resources.Load<CFacility_Drill_LevelDataSO>("SO/Facility/LevelDataSO");
+        _fuelTankLevelData = Resources.Load<CFacility_FuelTank_LevelDataSO>("SO/Facility/LevelDataSO");
+        _storageLevelData = Resources.Load<CFacility_Storage_LevelDataSO>("SO/Facility/LevelDataSO");
+        _droneLevelData = Resources.Load<CFacility_Drone_LevelDataSO>("SO/Facility/LevelDataSO");
+        _exchangeLevelData = Resources.Load<CFacility_Exchange_LevelDataSO>("SO/Facility/LevelDataSO");
     }
 
     private void Initilaize()
     {
-        if (_drill == null || _storage == null || _drone == null || _exchange == null)
+        if (_drillLevelData == null || _fuelTankLevelData == null || _storageLevelData == null || _droneLevelData == null || _exchangeLevelData == null)
         {
             Debug.Log("시설 데이터 중 null인 것이 있습니다");
 
@@ -114,17 +117,20 @@ public class CFacilityManager : MonoBehaviour
         }
 
         _drillLevel = 1;
+        _fuelTankLevel = 1;
         _storageLevel = 1;
         _droneLevel = 1;
         _exchangeLevel = 1;
 
         _data = new CFacilityDataStore(
-            _drill.GetFacilityLevelData(_drillLevel), 
-            _storage.GetFacilityLevelData(_storageLevel), 
-            _drone.GetFacilityLevelData(_droneLevel), 
-            _exchange.GetFacilityLevelData(_exchangeLevel));
+            _drillLevelData.GetFacilityLevelData(_drillLevel),
+            _fuelTankLevelData.GetFacilityLevelData(_fuelTankLevel),
+            _storageLevelData.GetFacilityLevelData(_storageLevel),
+            _droneLevelData.GetFacilityLevelData(_droneLevel),
+            _exchangeLevelData.GetFacilityLevelData(_exchangeLevel));
 
         _drillLevelChanged = false;
+        _fuelTankLevelChanged = false;
         _storageLevelChanged = false;
         _droneLevelChanged = false;
         _exchangeLevelChanged = false;
@@ -156,13 +162,29 @@ public class CFacilityManager : MonoBehaviour
 
                     _drillLevelChanged = true;
                 }
-
                 else
                 {
                     Debug.Log("드릴 시설 레벨 최대");
                 }
 
-                    break;
+                break;
+
+            case EFacility.FuelTank:
+
+                if (_fuelTankLevel < _maxLevel)
+                {
+                    Debug.Log("연료통 시설 레벨 업");
+
+                    _fuelTankLevel++;
+
+                    _fuelTankLevelChanged = true;
+                }
+                else
+                {
+                    Debug.Log("연료통 시설 레벨 최대");
+                }
+
+                break;
 
             case EFacility.Storage:
 
@@ -174,7 +196,6 @@ public class CFacilityManager : MonoBehaviour
 
                     _storageLevelChanged = true;
                 }
-
                 else
                 {
                     Debug.Log("창고 시설 레벨 최대");
@@ -192,7 +213,6 @@ public class CFacilityManager : MonoBehaviour
 
                     _droneLevelChanged = true;
                 }
-
                 else
                 {
                     Debug.Log("드론 시설 레벨 최대");
@@ -210,7 +230,6 @@ public class CFacilityManager : MonoBehaviour
 
                     _exchangeLevelChanged = true;
                 }
-
                 else
                 {
                     Debug.Log("교환소 시설 레벨 최대");
@@ -227,9 +246,7 @@ public class CFacilityManager : MonoBehaviour
     /// <summary>
     /// BSU : 시설 데이터 가져오기 (레벨 기반) , 이전에 데이터를 가져왔을 때와 동일하다면 굳이 가져오지 않고 넘기기
     /// </summary>
-    /// <typeparam name="T"></typeparam>
     /// <param name="facility"></param>
-    /// <param name="data"></param>
     public CFacilityDataStore GetFacilityData(EFacility facility)
     {
         switch (facility)
@@ -244,13 +261,27 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_drillLevelChanged)
                 {
-                    _data.SetFacilityData(_drill.GetFacilityLevelData(_drillLevel));
+                    _data.SetFacilityData(_drillLevelData.GetFacilityLevelData(_drillLevel));
 
                     _drillLevelChanged = false;
 
                     return _data;
                 }
+                else
+                {
+                    return _data;
+                }
 
+            case EFacility.FuelTank:
+
+                if (_fuelTankLevelChanged)
+                {
+                    _data.SetFacilityData(_fuelTankLevelData.GetFacilityLevelData(_fuelTankLevel));
+
+                    _fuelTankLevelChanged = false;
+
+                    return _data;
+                }
                 else
                 {
                     return _data;
@@ -260,13 +291,12 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_storageLevelChanged)
                 {
-                    _data.SetFacilityData(_storage.GetFacilityLevelData(_storageLevel));
+                    _data.SetFacilityData(_storageLevelData.GetFacilityLevelData(_storageLevel));
 
                     _storageLevelChanged = false;
 
                     return _data;
                 }
-
                 else
                 {
                     return _data;
@@ -276,13 +306,12 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_droneLevelChanged)
                 {
-                    _data.SetFacilityData(_drone.GetFacilityLevelData(_droneLevel));
+                    _data.SetFacilityData(_droneLevelData.GetFacilityLevelData(_droneLevel));
 
                     _droneLevelChanged = false;
 
                     return _data;
                 }
-
                 else
                 {
                     return _data;
@@ -292,13 +321,12 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_exchangeLevelChanged)
                 {
-                    _data.SetFacilityData(_exchange.GetFacilityLevelData(_exchangeLevel));
+                    _data.SetFacilityData(_exchangeLevelData.GetFacilityLevelData(_exchangeLevel));
 
                     _exchangeLevelChanged = false;
 
                     return _data;
                 }
-
                 else
                 {
                     return _data;

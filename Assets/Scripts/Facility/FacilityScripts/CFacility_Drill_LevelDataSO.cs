@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Facility_Drill_LevelDataSO", menuName = "SO/FacilityLevelData/Drill")]
-public class CFacility_Drill_LevelDataSO : ScriptableObject, IFacilityLevelDataSO<(int speed, int gasMaximum)>
+[CreateAssetMenu(fileName = "Facility_Drill_LevelDataSO", menuName = "SO/Facility/LevelData/Drill")]
+public class CFacility_Drill_LevelDataSO : ScriptableObject, IFacilityLevelDataSO<int>
 {
     #region 인스펙터
 
@@ -10,7 +10,7 @@ public class CFacility_Drill_LevelDataSO : ScriptableObject, IFacilityLevelDataS
 
     #endregion
 
-    public (int speed, int gasMaximum) GetFacilityLevelData(int level)
+    public int GetFacilityLevelData(int level)
     {
         for (int i = 0;  i < _drillLevelData.Count; i++)
         {
@@ -22,6 +22,6 @@ public class CFacility_Drill_LevelDataSO : ScriptableObject, IFacilityLevelDataS
 
         Debug.Log($"유효하지 않은 레벨입니다 : {level}");
         
-        return (0, 0);
+        return 0;
     }
 }

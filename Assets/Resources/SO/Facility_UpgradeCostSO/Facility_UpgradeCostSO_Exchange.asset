@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266ba5b93b0baf54bb2543d4a4a7f95c, type: 3}
+  m_Name: Facility_UpgradeCostSO_Exchange
+  m_EditorClassIdentifier: 
+  _facility: 5
+  _cost: 210000002d0000003e0000006801000026020000d4030000cf1200007c1a000019320000377d00005ca3000015620100fa9a01008dcb0100

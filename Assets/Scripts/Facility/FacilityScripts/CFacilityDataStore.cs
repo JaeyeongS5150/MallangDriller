@@ -6,7 +6,8 @@ public class CFacilityDataStore
 {
     #region 내부변수
 
-    private (int speed, int gasMaximum) _drillData;
+    private int _drillData;
+    private int _fuelTankData;
     private Dictionary<EOre, int> _storageData;
     private (int droneAmount, float cooldown, float miningTime) _droneData;
     private float _exchangeData;
@@ -15,9 +16,10 @@ public class CFacilityDataStore
 
     #region 생성자
 
-    public CFacilityDataStore((int speed, int gaxMaximum) drillData, Dictionary<EOre, int> storageData, (int droneAmount, float cooldown, float minigTime) droneData, float exchangeData)
+    public CFacilityDataStore(int drillData, int maxFuel, Dictionary<EOre, int> storageData, (int droneAmount, float cooldown, float minigTime) droneData, float exchangeData)
     {
         _drillData = drillData;
+        _fuelTankData = maxFuel;
         _storageData = storageData;
         _exchangeData = exchangeData;
         _droneData = droneData;
@@ -27,9 +29,13 @@ public class CFacilityDataStore
 
     #region SetFacilityData
 
-    public void SetFacilityData((int speed, int gasMaximum) drillData)
+    public void SetFacilityData_Drill(int drillData)
     {
         _drillData = drillData;
+    }
+    public void SetFacilityData_FuelTank(int maxfuel)
+    {
+        _fuelTankData = maxfuel;
     }
 
     public void SetFacilityData(Dictionary<EOre, int> storageData)
@@ -49,7 +55,8 @@ public class CFacilityDataStore
 
     #endregion
 
-    public (int speed, int gasMaximum) DrillData => _drillData;
+    public int DrillData => _drillData;
+    public int FuelTankData => _fuelTankData;
     public Dictionary<EOre, int> StorageData => _storageData;
     public (int droneAmount, float cooldown, float miningTime) DroneData => _droneData;
     public float ExchangeData => _exchangeData;

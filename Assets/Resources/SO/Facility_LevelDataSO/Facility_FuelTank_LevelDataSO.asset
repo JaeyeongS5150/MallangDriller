@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3336dea9fc1a6084dbd31d8956aae681, type: 3}
+  m_Name: Facility_FuelTank_LevelDataSO
+  m_EditorClassIdentifier: 
+  _fuelTankLevelData:
+  - _level: 1
+    _max: 60
+  - _level: 2
+    _max: 75
+  - _level: 3
+    _max: 90
+  - _level: 4
+    _max: 100
+  - _level: 5
+    _max: 110
+  - _level: 6
+    _max: 120
+  - _level: 7
+    _max: 130
+  - _level: 8
+    _max: 140
+  - _level: 9
+    _max: 150
+  - _level: 10
+    _max: 160
+  - _level: 11
+    _max: 170
+  - _level: 12
+    _max: 180
+  - _level: 13
+    _max: 190
+  - _level: 14
+    _max: 200
+  - _level: 15
+    _max: 210

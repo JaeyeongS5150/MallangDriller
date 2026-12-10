@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _exchangeLevelData:
     _baseAmount: 100
-    _increase: 0
+    _increase: 7.5

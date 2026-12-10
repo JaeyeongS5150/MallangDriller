@@ -12,4 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bb93049a6e4d5f4e9e9cdebc8ed72bc, type: 3}
   m_Name: Facility_Storage_LevelDataSO
   m_EditorClassIdentifier: 
-  _storageLevelData: []
+  _storageLevelData:
+  - _ore: 2
+    _baseAmount: 20
+    _increase: 12
+  - _ore: 3
+    _baseAmount: 10
+    _increase: 9
+  - _ore: 4
+    _baseAmount: 5
+    _increase: 6
+  - _ore: 5
+    _baseAmount: 3
+    _increase: 5
+  - _ore: 6
+    _baseAmount: 2
+    _increase: 3
