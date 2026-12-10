@@ -21,6 +21,7 @@ namespace MallangDriller.Drilling
 		private double _speed;
 		public DrillRunState State { get; private set; }
 		public Guid RunId { get; private set; }
+		public MiningDrone Drone { get; internal set; }
 		public double Elapsed { get; private set; }
 		public double Depth => _speed * Elapsed;
 		public double MaxFuel { get; private set; }
@@ -44,6 +45,7 @@ namespace MallangDriller.Drilling
 			_speed = speed;
 			MaxFuel = fuelCapacity;
 			Elapsed = 0d;
+			Drone?.StartSearch();
 			State = DrillRunState.Drilling;
 			return true;
 		}
@@ -58,15 +60,15 @@ namespace MallangDriller.Drilling
 
 			double nextTime = Elapsed + seconds;
 			double remainingSeconds = MaxFuel - nextTime;
-			if (remainingSeconds > FuelTimeToleranceSeconds)
+			bool depleted = remainingSeconds <= FuelTimeToleranceSeconds;
+			Elapsed = depleted ? MaxFuel : nextTime;
+			Drone?.Advance(RunId, Elapsed, _speed);
+			if (depleted)
 			{
-				Elapsed = nextTime;
-				return;
+				Drone?.Stop();
+				State = DrillRunState.Result;
+				FuelDepleted?.Invoke(RunId);
 			}
-
-			Elapsed = MaxFuel;
-			State = DrillRunState.Result;
-			FuelDepleted?.Invoke(RunId);
 		}
 
 		/// <summary>LSH : 현재 출격의 굴착을 일시정지하거나 재개</summary>
