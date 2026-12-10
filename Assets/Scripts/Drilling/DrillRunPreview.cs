@@ -20,6 +20,16 @@ namespace MallangDriller.Drilling
 			DrillRun run = _controller.Run;
 			GUILayout.Label($"깊이 {run.Depth:F1}m   가동 {run.Elapsed:F1}초   연료 {run.Fuel:F1}/{run.MaxFuel:F0}");
 			DrawControls(run);
+			if (run.Drone != null && run.State != DrillRunState.Base)
+			{
+				MiningDrone drone = run.Drone;
+				string task = run.State == DrillRunState.Result ? "종료" : "탐지 중";
+				if (drone.Target != null)
+				{
+					task = $"{drone.Target.Name} 채굴 중";
+				}
+				GUILayout.Label($"드론 {task}   완료 {drone.CompletedCount}건   최근 광물 {drone.LastMined?.Name}");
+			}
 		}
 
 		/// <summary>LSH : 출격 상태에 맞는 테스트 입력 처리</summary>
