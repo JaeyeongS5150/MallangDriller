@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266ba5b93b0baf54bb2543d4a4a7f95c, type: 3}
+  m_Name: Facility_UpgradeCostSO_Drill
+  m_EditorClassIdentifier: 
+  _facility: 1
+  _cost: 5b0000007f000000ae000000fc03000004060000be0a00009e3400002e4a0000468c0000915e010071c9010077df0300b97e0400d6060500

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Facility_Drone_LevelDataSO", menuName = "SO/FacilityLevelData/Drone")]
+[CreateAssetMenu(fileName = "Facility_Drone_LevelDataSO", menuName = "SO/Facility/LevelData/Drone")]
 public class CFacility_Drone_LevelDataSO : ScriptableObject, IFacilityLevelDataSO<(int droneAmount, float cooldown, float miningTime)>
 {
     #region 인스펙터

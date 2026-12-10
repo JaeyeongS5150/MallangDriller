@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266ba5b93b0baf54bb2543d4a4a7f95c, type: 3}
+  m_Name: Facility_UpgradeCostSO_Storage
+  m_EditorClassIdentifier: 
+  _facility: 3
+  _cost: 2e0000004000000057000000fe010000020300005a0500004f1a0000172500002346000050af0000b1e40000b4ef0100553f02006b830200

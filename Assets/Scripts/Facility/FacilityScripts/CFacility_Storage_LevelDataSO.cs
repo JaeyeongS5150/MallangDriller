@@ -1,11 +1,11 @@
-using System;
+Ôªøusing System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Facility_Storage_LevelDataSO", menuName = "SO/FacilityLevelData/Storage")]
+[CreateAssetMenu(fileName = "Facility_Storage_LevelDataSO", menuName = "SO/Facility/LevelData/Storage")]
 public class CFacility_Storage_LevelDataSO : ScriptableObject, IFacilityLevelDataSO<Dictionary<EOre, int>>
 {
-    #region ¿ŒΩ∫∆Â≈Õ
+    #region Ïù∏Ïä§ÌéôÌÑ∞
 
     [SerializeField] private List<CFacility_Storage_LevelData> _storageLevelData;
 

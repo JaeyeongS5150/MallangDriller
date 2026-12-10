@@ -1,11 +1,11 @@
-using System.Collections;
+Ôªøusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "Facility_Exchange_LevelDataSO", menuName = "SO/FacilityLevelData/Exchange")]
+[CreateAssetMenu(fileName = "Facility_Exchange_LevelDataSO", menuName = "SO/Facility/LevelData/Exchange")]
 public class CFacility_Exchange_LevelDataSO : ScriptableObject, IFacilityLevelDataSO<float>
 {
-	#region ¿ŒΩ∫∆Â≈Õ
+	#region Ïù∏Ïä§ÌéôÌÑ∞
 
 	[SerializeField] private CFacility_Exchange_LevelData _exchangeLevelData;
 

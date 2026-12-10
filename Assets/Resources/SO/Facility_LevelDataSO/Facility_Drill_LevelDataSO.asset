@@ -12,4 +12,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13246c21172f7764e9fc46bf72fd725b, type: 3}
   m_Name: Facility_Drill_LevelDataSO
   m_EditorClassIdentifier: 
-  _drillLevelData: []
+  _drillLevelData:
+  - _level: 1
+    _speed: 20
+  - _level: 2
+    _speed: 55
+  - _level: 3
+    _speed: 140
+  - _level: 4
+    _speed: 180
+  - _level: 5
+    _speed: 300
+  - _level: 6
+    _speed: 430
+  - _level: 7
+    _speed: 650
+  - _level: 8
+    _speed: 900
+  - _level: 9
+    _speed: 1300
+  - _level: 10
+    _speed: 1750
+  - _level: 11
+    _speed: 2350
+  - _level: 12
+    _speed: 2800
+  - _level: 13
+    _speed: 3250
+  - _level: 14
+    _speed: 3650
+  - _level: 15
+    _speed: 4800

@@ -3,14 +3,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
-public class CFacility_Drill_LevelData : IFacilityLevelData<int, (int speed, int gasMaximum)>
+public class CFacility_Drill_LevelData : IFacilityLevelData<int, int>
 {
     #region 인스펙터
 
-    [Header("드릴 : 레벨 / 드릴속도 / 연료최대치")]
+    [Header("드릴 : 레벨 / 드릴속도")]
     [SerializeField] private int _level;
     [SerializeField] private int _speed;
-    [SerializeField] private int _gasMaximum;
 
     #endregion
 
@@ -27,8 +26,8 @@ public class CFacility_Drill_LevelData : IFacilityLevelData<int, (int speed, int
         }
     }
 
-    public (int, int) ReturnFacilityData(int level)
+    public int ReturnFacilityData(int level)
     {
-        return (_speed, _gasMaximum);
+        return _speed;
     }
 }

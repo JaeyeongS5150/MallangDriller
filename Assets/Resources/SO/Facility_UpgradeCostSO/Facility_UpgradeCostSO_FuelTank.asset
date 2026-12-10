@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266ba5b93b0baf54bb2543d4a4a7f95c, type: 3}
+  m_Name: Facility_UpgradeCostSO_FuelTank
+  m_EditorClassIdentifier: 
+  _facility: 2
+  _cost: 48000000640000008900000020030000ba040000700800005e2900003e3a0000376e0000731301006a670100010b03001a88030018f30300

@@ -12,4 +12,64 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbe99f1d96352244599aca22325974f2, type: 3}
   m_Name: Facility_Drone_LevelDataSO
   m_EditorClassIdentifier: 
-  _droneLevelData: []
+  _droneLevelData:
+  - _level: 1
+    _amount: 1
+    _cooldown: 2
+    _miningTime: 3
+  - _level: 2
+    _amount: 1
+    _cooldown: 1.93
+    _miningTime: 2.89
+  - _level: 3
+    _amount: 1
+    _cooldown: 1.86
+    _miningTime: 2.79
+  - _level: 4
+    _amount: 2
+    _cooldown: 1.79
+    _miningTime: 2.68
+  - _level: 5
+    _amount: 2
+    _cooldown: 1.71
+    _miningTime: 2.57
+  - _level: 6
+    _amount: 2
+    _cooldown: 1.64
+    _miningTime: 2.46
+  - _level: 7
+    _amount: 3
+    _cooldown: 1.57
+    _miningTime: 2.36
+  - _level: 8
+    _amount: 3
+    _cooldown: 1.5
+    _miningTime: 2.25
+  - _level: 9
+    _amount: 3
+    _cooldown: 1.43
+    _miningTime: 2.14
+  - _level: 10
+    _amount: 4
+    _cooldown: 1.36
+    _miningTime: 2.04
+  - _level: 11
+    _amount: 4
+    _cooldown: 1.29
+    _miningTime: 1.93
+  - _level: 12
+    _amount: 4
+    _cooldown: 1.21
+    _miningTime: 1.82
+  - _level: 13
+    _amount: 5
+    _cooldown: 1.14
+    _miningTime: 1.71
+  - _level: 14
+    _amount: 5
+    _cooldown: 1.07
+    _miningTime: 1.61
+  - _level: 15
+    _amount: 5
+    _cooldown: 1
+    _miningTime: 1.5
