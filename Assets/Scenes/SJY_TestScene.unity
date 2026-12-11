@@ -153,7 +153,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _currentDepth: 0
   _highestDepth: 0
-  _drillSpeed: 20
+  _drillSpeed: 200
   _isDrilling: 0
   _isTestMode: 1
 --- !u!4 &174954253
