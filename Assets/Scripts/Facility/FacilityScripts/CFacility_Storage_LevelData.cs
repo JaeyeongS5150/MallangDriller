@@ -18,8 +18,12 @@ public class CFacility_Storage_LevelData : IFacilityLevelData<EOre, int>
     {
         if (ore == _ore)
         {
+            Debug.Log("창고 : 레벨 데이터 체크 성공");
+
             return true;
         }
+
+        Debug.Log("창고 : 레벨 데이터 체크 실패");
 
         return false;
     }

@@ -23,13 +23,23 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
     #endregion
 
+    #region 내부변수
+
+    private int _drillCurrentCost;
+    private int _fuelTankCurrentCost;
+    private int _storageCurrentCost;
+    private int _droneCurrentCost;
+    private int _exchangeCurrentCost;
+
+    #endregion
+
     /// <summary>
     /// BSU : 시설 enum 과 level로 강화에 필요한 비용을 가져옴
     /// </summary>
     /// <param name="facility"></param>
     /// <param name="level"></param>
     /// <returns></returns>
-    public int GetUpgradeCost(EFacility facility, int level)
+    public int GetUpgradeCost(EFacility facility)
     {
         switch (facility)
         {
@@ -41,23 +51,24 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
             case EFacility.Drill:
 
-                return _drillUpgradeCost.ReturnCost(level);
+
+                return _drillCurrentCost;
 
             case EFacility.FuelTank:
 
-                return _fuelTankUpgradeCost.ReturnCost(level);
+                return _fuelTankCurrentCost;
 
             case EFacility.Storage:
 
-                return _storageUpgradeCost.ReturnCost(level);
+                return _storageCurrentCost;
 
             case EFacility.Drone:
 
-                return _droneUpgradeCost.ReturnCost(level);
+                return _droneCurrentCost;
 
             case EFacility.Exchnage:
 
-                return _exchangeUpgradeCost.ReturnCost(level);
+                return _exchangeCurrentCost;
 
             default:
 
@@ -67,4 +78,41 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
         }
     }
 
+    public int SetUpgradeCost(EFacility facility, int level)
+    {
+        switch (facility)
+        {
+            case EFacility.None:
+
+                Debug.Log("시설명 지정하지 않음");
+
+                return 0;
+
+            case EFacility.Drill:
+
+                return _drillCurrentCost = _drillUpgradeCost.ReturnCost(level);
+
+            case EFacility.FuelTank:
+
+                return _fuelTankCurrentCost = _fuelTankUpgradeCost.ReturnCost(level);
+
+            case EFacility.Storage:
+
+                return _storageCurrentCost = _storageUpgradeCost.ReturnCost(level);
+
+            case EFacility.Drone:
+
+                return _droneCurrentCost = _droneUpgradeCost.ReturnCost(level);
+
+            case EFacility.Exchnage:
+
+                return _exchangeCurrentCost = _exchangeUpgradeCost.ReturnCost(level);
+
+            default:
+
+                Debug.Log("Facility_UpgradeCost : default 체크 요망");
+
+                return 0;
+        }
+    }
 }

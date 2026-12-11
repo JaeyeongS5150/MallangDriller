@@ -62,6 +62,9 @@ public class CFacilityManager : MonoBehaviour
     #region 인스펙터
 
     [SerializeField] private int _maxLevel = 15;
+    [SerializeField] private CFacility_UpgradeCostTable _costTable;
+    [SerializeField] private CGoldManager _goldManager;
+
     [SerializeField] private CStorage _storage;
 
     #endregion
@@ -100,11 +103,11 @@ public class CFacilityManager : MonoBehaviour
 
     private void LoadFacilityLevelData()
     {
-        _drillLevelData = Resources.Load<CFacility_Drill_LevelDataSO>("SO/Facility/LevelDataSO");
-        _fuelTankLevelData = Resources.Load<CFacility_FuelTank_LevelDataSO>("SO/Facility/LevelDataSO");
-        _storageLevelData = Resources.Load<CFacility_Storage_LevelDataSO>("SO/Facility/LevelDataSO");
-        _droneLevelData = Resources.Load<CFacility_Drone_LevelDataSO>("SO/Facility/LevelDataSO");
-        _exchangeLevelData = Resources.Load<CFacility_Exchange_LevelDataSO>("SO/Facility/LevelDataSO");
+        _drillLevelData = Resources.Load<CFacility_Drill_LevelDataSO>("SO/Facility_LevelDataSO/Facility_Drill_LevelDataSO");
+        _fuelTankLevelData = Resources.Load<CFacility_FuelTank_LevelDataSO>("SO/Facility_LevelDataSO/Facility_FuelTank_LevelDataSO");
+        _storageLevelData = Resources.Load<CFacility_Storage_LevelDataSO>("SO/Facility_LevelDataSO/Facility_Storage_LevelDataSO");
+        _droneLevelData = Resources.Load<CFacility_Drone_LevelDataSO>("SO/Facility_LevelDataSO/Facility_Drone_LevelDataSO");
+        _exchangeLevelData = Resources.Load<CFacility_Exchange_LevelDataSO>("SO/Facility_LevelDataSO/Facility_Exchange_LevelDataSO");
     }
 
     private void Initilaize()
@@ -116,19 +119,30 @@ public class CFacilityManager : MonoBehaviour
             return;
         }
 
+        // 현재 레벨 설정
         _drillLevel = 1;
         _fuelTankLevel = 1;
         _storageLevel = 1;
         _droneLevel = 1;
         _exchangeLevel = 1;
 
+        // 시설 레벨 데이터 설정
         _data = new CFacilityDataStore(
             _drillLevelData.GetFacilityLevelData(_drillLevel),
             _fuelTankLevelData.GetFacilityLevelData(_fuelTankLevel),
             _storageLevelData.GetFacilityLevelData(_storageLevel),
             _droneLevelData.GetFacilityLevelData(_droneLevel),
-            _exchangeLevelData.GetFacilityLevelData(_exchangeLevel));
+            _exchangeLevelData.GetFacilityLevelData(_exchangeLevel)
+            );
 
+        // 업그레이드 비용 초기화 및 설정
+        _costTable.SetUpgradeCost(EFacility.Drill, _drillLevel);
+        _costTable.SetUpgradeCost(EFacility.FuelTank, _fuelTankLevel);
+        _costTable.SetUpgradeCost(EFacility.Storage, _storageLevel);
+        _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
+        _costTable.SetUpgradeCost(EFacility.Exchnage, _exchangeLevel);
+
+        // 레벨 변경 여부 설정
         _drillLevelChanged = false;
         _fuelTankLevelChanged = false;
         _storageLevelChanged = false;
@@ -156,11 +170,22 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_drillLevel < _maxLevel)
                 {
-                    Debug.Log("드릴 시설 레벨 업");
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Drill))
+                    {
+                        Debug.Log("드릴 시설 레벨 업");
 
-                    _drillLevel++;
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drill));
 
-                    _drillLevelChanged = true;
+                        _drillLevel++;
+
+                        _drillLevelChanged = true;
+
+                        _costTable.SetUpgradeCost(EFacility.Drill, _drillLevel);
+                    }
+                    else
+                    {
+                        Debug.Log($"드릴 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Drill) - _goldManager.GetGold()}");
+                    }
                 }
                 else
                 {
@@ -173,11 +198,22 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_fuelTankLevel < _maxLevel)
                 {
-                    Debug.Log("연료통 시설 레벨 업");
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.FuelTank))
+                    {
+                        Debug.Log("연료통 시설 레벨 업");
 
-                    _fuelTankLevel++;
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.FuelTank));
 
-                    _fuelTankLevelChanged = true;
+                        _fuelTankLevel++;
+
+                        _fuelTankLevelChanged = true;
+
+                        _costTable.SetUpgradeCost(EFacility.FuelTank, _fuelTankLevel);
+                    }
+                    else
+                    {
+                        Debug.Log($"연료통 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.FuelTank) - _goldManager.GetGold()}");
+                    }
                 }
                 else
                 {
@@ -190,11 +226,22 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_storageLevel < _maxLevel)
                 {
-                    Debug.Log("창고 시설 레벨 업");
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Storage))
+                    {
+                        Debug.Log("창고 시설 레벨 업");
 
-                    _storageLevel++;
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Storage));
 
-                    _storageLevelChanged = true;
+                        _storageLevel++;
+
+                        _storageLevelChanged = true;
+
+                        _costTable.SetUpgradeCost(EFacility.Storage, _storageLevel);
+                    }
+                    else
+                    {
+                        Debug.Log($"창고 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Storage) - _goldManager.GetGold()}");
+                    }
                 }
                 else
                 {
@@ -207,11 +254,22 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_droneLevel < _maxLevel)
                 {
-                    Debug.Log("드론 시설 레벨 업");
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Drone))
+                    {
+                        Debug.Log("드론 시설 레벨 업");
 
-                    _droneLevel++;
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drone));
 
-                    _droneLevelChanged = true;
+                        _droneLevel++;
+
+                        _droneLevelChanged = true;
+
+                        _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
+                    }
+                    else
+                    {
+                        Debug.Log($"드론 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Drone) - _goldManager.GetGold()}");
+                    }
                 }
                 else
                 {
@@ -224,11 +282,22 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_exchangeLevel < _maxLevel)
                 {
-                    Debug.Log("교환소 시설 레벨 업");
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Exchnage))
+                    {
+                        Debug.Log("교환소 시설 레벨 업");
 
-                    _exchangeLevel++;
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Exchnage));
 
-                    _exchangeLevelChanged = true;
+                        _exchangeLevel++;
+
+                        _exchangeLevelChanged = true;
+
+                        _costTable.SetUpgradeCost(EFacility.Exchnage, _exchangeLevel);
+                    }
+                    else
+                    {
+                        Debug.Log($"교환소 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Exchnage) - _goldManager.GetGold()}");
+                    }
                 }
                 else
                 {
