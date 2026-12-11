@@ -17,11 +17,15 @@ public class CFacility_Drill_LevelData : IFacilityLevelData<int, int>
     {
         if (level == _level)
         {
+            Debug.Log("드릴 : 레벨 데이터 체크 성공");
+
             return true;
         }
 
         else
         {
+            Debug.Log("드릴 : 레벨 데이터 체크 실패");
+
             return false;
         }
     }

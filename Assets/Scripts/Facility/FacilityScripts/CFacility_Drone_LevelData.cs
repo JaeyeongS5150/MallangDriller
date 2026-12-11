@@ -17,14 +17,14 @@ public class CFacility_Drone_LevelData : IFacilityLevelData<int, (int, float, fl
     {
         if (_level == level)
         {
-            Debug.Log("드론 시설 : 레벨 데이터 체크 성공");
+            Debug.Log("드론 : 레벨 데이터 체크 성공");
 
             return true;
         }
 
         else
         {
-            Debug.Log("드론 시설 : 레벨 데이터 체크 실패");
+            Debug.Log("드론 : 레벨 데이터 체크 실패");
 
             return false;
         }

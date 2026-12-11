@@ -15,6 +15,8 @@ public class CFacility_Exchange_LevelData : IFacilityLevelData<int, float>
 
     public bool CheckFacilityData(int level)
     {
+        Debug.Log("연료통 : 레벨 데이터 체크 성공");
+
         return true;
     }
 
