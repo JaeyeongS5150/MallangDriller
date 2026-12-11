@@ -6,7 +6,8 @@ namespace MallangDriller.Drilling
 	{
 		Base,
 		Drilling,
-		Paused
+		Paused,
+		Result
 	}
 
 	/// <summary>LSH : 출격 상태와 가동 시간에 따른 굴착 깊이를 관리</summary>
@@ -14,13 +15,18 @@ namespace MallangDriller.Drilling
 	{
 		#region ===== 출격 상태 =====
 
+		// 프레임 시간 합산 오차를 고려해 소진 판정에 1마이크로초 여유를 둠
+		private const double FuelTimeToleranceSeconds = 0.000001d;
+
 		private double _speed;
 		public DrillRunState State { get; private set; }
 		public Guid RunId { get; private set; }
+		public MiningDrone Drone { get; internal set; }
 		public double Elapsed { get; private set; }
 		public double Depth => _speed * Elapsed;
 		public double MaxFuel { get; private set; }
-		public double Fuel => MaxFuel;
+		public double Fuel => Math.Max(0d, MaxFuel - Elapsed);
+		public event Action<Guid> FuelDepleted;
 
 		#endregion ===== 출격 상태 =====
 
@@ -39,6 +45,7 @@ namespace MallangDriller.Drilling
 			_speed = speed;
 			MaxFuel = fuelCapacity;
 			Elapsed = 0d;
+			Drone?.StartSearch();
 			State = DrillRunState.Drilling;
 			return true;
 		}
@@ -51,7 +58,17 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			Elapsed += seconds;
+			double nextTime = Elapsed + seconds;
+			double remainingSeconds = MaxFuel - nextTime;
+			bool depleted = remainingSeconds <= FuelTimeToleranceSeconds;
+			Elapsed = depleted ? MaxFuel : nextTime;
+			Drone?.Advance(RunId, Elapsed, _speed);
+			if (depleted)
+			{
+				Drone?.Stop();
+				State = DrillRunState.Result;
+				FuelDepleted?.Invoke(RunId);
+			}
 		}
 
 		/// <summary>LSH : 현재 출격의 굴착을 일시정지하거나 재개</summary>
@@ -64,6 +81,15 @@ namespace MallangDriller.Drilling
 			else if (!paused && State == DrillRunState.Paused)
 			{
 				State = DrillRunState.Drilling;
+			}
+		}
+
+		/// <summary>LSH : 종료한 출격에서 기지로 복귀</summary>
+		public void ReturnToBase()
+		{
+			if (State == DrillRunState.Result)
+			{
+				State = DrillRunState.Base;
 			}
 		}
 
