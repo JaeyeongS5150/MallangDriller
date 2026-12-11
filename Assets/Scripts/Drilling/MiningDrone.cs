@@ -5,8 +5,8 @@ namespace MallangDriller.Drilling
 	/// <summary>LSH : 드론 한 대의 탐지와 채굴 완료 시점을 관리</summary>
 	public sealed class MiningDrone
 	{
-		private readonly double _searchSeconds;
-		private readonly double _miningSeconds;
+		private double _searchSeconds;
+		private double _miningSeconds;
 		private readonly Func<double, OreData> _selectOre;
 		private double _nextTime;
 
@@ -19,6 +19,13 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 드론의 작업 시간과 탐지 깊이별 광물 조회를 연결</summary>
 		public MiningDrone(double searchSeconds, double miningSeconds, Func<double, OreData> selectOre)
 		{
+			_selectOre = selectOre ?? throw new ArgumentNullException(nameof(selectOre));
+			SetWorkTimes(searchSeconds, miningSeconds);
+		}
+
+		/// <summary>LSH : 출격에 사용할 탐지 시간과 채굴 시간을 설정</summary>
+		internal void SetWorkTimes(double searchSeconds, double miningSeconds)
+		{
 			if (!(searchSeconds > 0d) || double.IsInfinity(searchSeconds))
 			{
 				throw new ArgumentOutOfRangeException(nameof(searchSeconds));
@@ -29,7 +36,6 @@ namespace MallangDriller.Drilling
 			}
 			_searchSeconds = searchSeconds;
 			_miningSeconds = miningSeconds;
-			_selectOre = selectOre ?? throw new ArgumentNullException(nameof(selectOre));
 		}
 
 		/// <summary>LSH : 출격 기록을 비우고 첫 탐지를 시작</summary>

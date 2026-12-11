@@ -253,6 +253,10 @@ GameObject:
   - component: {fileID: 900003}
   - component: {fileID: 900004}
   - component: {fileID: 900005}
+  - component: {fileID: 900006}
+  - component: {fileID: 900007}
+  - component: {fileID: 900008}
+  - component: {fileID: 900009}
   m_Layer: 0
   m_Name: Week1 Drilling
   m_TagString: Untagged
@@ -287,9 +291,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65fe03d1e2df536787f4e10125f8d6da, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  _facilities: {fileID: 900006}
+  _depth: {fileID: 900009}
   _strata: {fileID: 900005}
-  _searchSeconds: 3
-  _miningSeconds: 2
+  _searchSeconds: 2
+  _miningSeconds: 3
 --- !u!114 &900004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,3 +326,64 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e69e6333c7f33074596624cd1625236b, type: 2}
   - {fileID: 11400000, guid: 92c08801d8bbeed46a1fa8673d39c8c4, type: 2}
   - {fileID: 11400000, guid: 4dee9f65824dd7a41af16b1a3128758c, type: 2}
+--- !u!114 &900006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493931586df3df14298d3305d3f4ffed, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _maxLevel: 15
+  _costTable: {fileID: 900007}
+  _goldManager: {fileID: 900008}
+  _storage: {fileID: 0}
+--- !u!114 &900007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d57fc178d91796646a0692c96607f5a7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _drillUpgradeCost: {fileID: 11400000, guid: b904fecc7f3cdb14db1dbe1aab5a09ee, type: 2}
+  _fuelTankUpgradeCost: {fileID: 11400000, guid: 89c9dfc165a22dc489e4c8e441a360ef,
+    type: 2}
+  _storageUpgradeCost: {fileID: 11400000, guid: 766501b67ce2de749b2c2abc54216416,
+    type: 2}
+  _droneUpgradeCost: {fileID: 11400000, guid: 8e500ca064ed8324b830fb08ec157e52, type: 2}
+  _exchangeUpgradeCost: {fileID: 11400000, guid: 6878da5247025ef43a2b742d3c7437ca,
+    type: 2}
+--- !u!114 &900008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e3e1f034f1ec3847a6e750a9fa6c9ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &900009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c48cc81b46234c418e875af92577f1b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _isTestMode: 0

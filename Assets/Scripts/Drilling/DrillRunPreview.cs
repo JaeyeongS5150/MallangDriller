@@ -52,7 +52,12 @@ namespace MallangDriller.Drilling
 					}
 					break;
 				case DrillRunState.Result:
-					GUILayout.Label("연료 소진");
+					DrillRunResult result = _controller.LastResult;
+					if (result != null)
+					{
+						GUILayout.Label(result.EndReason);
+						GUILayout.Label($"도달 깊이 {result.Depth:F1}m   역대 최고 깊이 {result.HighestDepth:F1}m");
+					}
 					if (GUILayout.Button("기지 복귀"))
 					{
 						run.ReturnToBase();
