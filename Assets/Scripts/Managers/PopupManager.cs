@@ -34,7 +34,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
-    /// <summary>KYH : ESC 입력은 여기서만 처리 - 열린 팝업이 있으면 닫고, 없으면 이벤트 전달</summary>
+    /// <summary>KYH : ESC 입력은 여기서만 처리 - 맨 위 팝업을 닫고(닫기 허용 시), 팝업이 없으면 이벤트 전달</summary>
     private void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape))
@@ -47,9 +47,17 @@ public class PopupManager : PersistentSingleton<PopupManager>
             return;
         }
 
-        if (!CloseTop())
+        if (_openPopups.Count == 0)
         {
             OnEscapeWithoutPopup?.Invoke();
+            return;
+        }
+
+        PopupBase topPopup = _openPopups[_openPopups.Count - 1];
+
+        if (topPopup.CanCloseWithEscape)
+        {
+            topPopup.Close();
         }
     }
 

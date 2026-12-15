@@ -9,7 +9,7 @@ public class TitleHUD : MonoBehaviour
 {
     private const string OverwriteMessage = "기존 데이터를 덮어쓰고 새 게임을 시작할까요?";
 
-    [Header("Menu")]
+    [Header("메뉴")]
     [SerializeField] private Button _newGameButton;
     [SerializeField] private Button _continueButton;
     [SerializeField] private Button _settingsButton;

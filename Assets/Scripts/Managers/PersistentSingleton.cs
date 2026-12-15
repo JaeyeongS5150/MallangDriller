@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 
 /// <summary>KYH : 씬 전환 후에도 유지되는 싱글톤 공통 기반 (첫 사용 시 자동 생성)</summary>
-/// <remarks>상속 클래스에서는 Awake / OnDestroy 대신 OnInitialize / OnRelease를 재정의</remarks>
 public abstract class PersistentSingleton<T> : MonoBehaviour where T : PersistentSingleton<T>
 {
     private static T _instance;
