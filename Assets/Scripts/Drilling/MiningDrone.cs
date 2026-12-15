@@ -1,7 +1,14 @@
-using System;
+﻿using System;
 
 namespace MallangDriller.Drilling
 {
+	public enum DroneState
+	{
+		Stopped,
+		Searching,
+		Mining
+	}
+
 	/// <summary>LSH : 드론 한 대의 탐지와 채굴 완료 시점을 관리</summary>
 	public sealed class MiningDrone
 	{
@@ -10,15 +17,20 @@ namespace MallangDriller.Drilling
 		private readonly Func<double, OreData> _selectOre;
 		private double _nextTime;
 
+		internal double NextWorkTime => _nextTime;
+		public int Number { get; }
+		public DroneState State { get; private set; }
 		public OreData Target { get; private set; }
 		public OreData LastMined { get; private set; }
 		public int CompletedCount { get; private set; }
+
 		// 출격 ID / 보상 ID / 광물 ID / 수량
 		public event Action<Guid, Guid, int, int> OreMined;
 
 		/// <summary>LSH : 드론의 작업 시간과 탐지 깊이별 광물 조회를 연결</summary>
-		public MiningDrone(double searchSeconds, double miningSeconds, Func<double, OreData> selectOre)
+		public MiningDrone(double searchSeconds, double miningSeconds, Func<double, OreData> selectOre, int number = 1)
 		{
+			Number = number;
 			_selectOre = selectOre ?? throw new ArgumentNullException(nameof(selectOre));
 			SetWorkTimes(searchSeconds, miningSeconds);
 		}
@@ -41,6 +53,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 출격 기록을 비우고 첫 탐지를 시작</summary>
 		internal void StartSearch()
 		{
+			State = DroneState.Searching;
 			Target = null;
 			LastMined = null;
 			CompletedCount = 0;
@@ -55,12 +68,14 @@ namespace MallangDriller.Drilling
 				if (Target == null)
 				{
 					Target = _selectOre(_nextTime * speed);
+					State = DroneState.Mining;
 					_nextTime += _miningSeconds;
 				}
 				else
 				{
 					LastMined = Target;
 					Target = null;
+					State = DroneState.Searching;
 					CompletedCount++;
 					_nextTime += _searchSeconds;
 					OreMined?.Invoke(runId, Guid.NewGuid(), LastMined.ID, 1);
@@ -71,6 +86,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 출격 종료 시 미완료 채굴 대상을 해제</summary>
 		internal void Stop()
 		{
+			State = DroneState.Stopped;
 			Target = null;
 		}
 	}
