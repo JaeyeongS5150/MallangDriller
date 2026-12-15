@@ -39,17 +39,22 @@ namespace MallangDriller.Drilling
 
 		private double _speed;
 		private double _fuelEndTime;
+		private double _targetTime = double.PositiveInfinity;
+		private bool _processingDrones;
+		private bool _returnRequested;
 		private readonly List<MiningDrone> _drones = new List<MiningDrone>();
 		private readonly HashSet<Guid> _processedRewards = new HashSet<Guid>();
 		private readonly List<FuelRecoveryRecord> _fuelHistory = new List<FuelRecoveryRecord>();
 
 		public DrillRunState State { get; private set; }
 		public Guid RunId { get; private set; }
+		public string EndReason { get; private set; }
 		public IReadOnlyList<MiningDrone> Drones => _drones;
 		public MiningDrone Drone => _drones.Count > 0 ? _drones[0] : null;
 		public IReadOnlyList<FuelRecoveryRecord> FuelHistory => _fuelHistory;
 		public double Elapsed { get; private set; }
-		public double Depth => _speed * Elapsed;
+		public bool IsMaxDepthReached => Elapsed >= _targetTime;
+		public double Depth => IsMaxDepthReached ? DepthController.MaxDepth : _speed * Elapsed;
 		public double MaxFuel { get; private set; }
 		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
 		public double RecoveredFuel => _fuelEndTime - MaxFuel;
@@ -70,7 +75,10 @@ namespace MallangDriller.Drilling
 			}
 
 			RunId = Guid.NewGuid();
+			EndReason = null;
+			_returnRequested = false;
 			_speed = speed;
+			_targetTime = DepthController.MaxDepth / _speed;
 			MaxFuel = fuelCapacity;
 			_fuelEndTime = MaxFuel;
 			Elapsed = 0d;
@@ -97,7 +105,7 @@ namespace MallangDriller.Drilling
 			double frameEnd = Elapsed + seconds;
 			while (Elapsed < frameEnd && State == DrillRunState.Drilling)
 			{
-				double nextTime = _fuelEndTime;
+				double nextTime = Math.Min(_fuelEndTime, _targetTime);
 				foreach (MiningDrone drone in _drones)
 				{
 					nextTime = Math.Min(nextTime, drone.NextWorkTime);
@@ -112,7 +120,7 @@ namespace MallangDriller.Drilling
 				Elapsed = nextTime;
 
 				UpdateDrones();
-				if (Fuel <= 0d)
+				if (IsMaxDepthReached || Fuel <= 0d || _returnRequested)
 				{
 					EndRun();
 					return;
@@ -149,15 +157,23 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 같은 시각에 완료된 드론 작업을 모두 반영하고 광맥에 작업 상태를 전달</summary>
 		private void UpdateDrones()
 		{
-			foreach (MiningDrone drone in _drones)
+			_processingDrones = true;
+			try
 			{
-				if (drone.NextWorkTime > Elapsed)
+				foreach (MiningDrone drone in _drones)
 				{
-					continue;
-				}
+					if (drone.NextWorkTime > Elapsed)
+					{
+						continue;
+					}
 
-				drone.Advance(RunId, Elapsed, _speed);
-				DroneWorkChanged?.Invoke(drone);
+					drone.Advance(RunId, Elapsed, _speed);
+					DroneWorkChanged?.Invoke(drone);
+				}
+			}
+			finally
+			{
+				_processingDrones = false;
 			}
 		}
 
@@ -188,10 +204,39 @@ namespace MallangDriller.Drilling
 
 		#region ===== 출격 상태 전환 =====
 
+		/// <summary>LSH : 현재 굴착 중인 출격에 한해 수동 귀환 요청을 처리</summary>
+		internal bool TryReturn(Guid runId)
+		{
+			if (State != DrillRunState.Drilling || RunId != runId || _returnRequested)
+			{
+				return false;
+			}
+
+			_returnRequested = true;
+			if (!_processingDrones)
+			{
+				EndRun();
+			}
+
+			return true;
+		}
+
 		/// <summary>LSH : 출격을 종료하고 미완료 드론 작업을 취소</summary>
 		private void EndRun()
 		{
 			State = DrillRunState.Result;
+			if (IsMaxDepthReached)
+			{
+				EndReason = "엔딩";
+			}
+			else if (Fuel <= 0d)
+			{
+				EndReason = "연료 소진";
+			}
+			else
+			{
+				EndReason = "수동 귀환";
+			}
 
 			foreach (MiningDrone drone in _drones)
 			{
@@ -199,7 +244,10 @@ namespace MallangDriller.Drilling
 			}
 
 			NotifyDroneStates();
-			FuelDepleted?.Invoke(RunId);
+			if (!IsMaxDepthReached && Fuel <= 0d)
+			{
+				FuelDepleted?.Invoke(RunId);
+			}
 		}
 
 		/// <summary>LSH : 현재 출격의 굴착을 일시정지하거나 재개</summary>

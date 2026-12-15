@@ -173,7 +173,7 @@ namespace MallangDriller.Drilling
 			UpdateDrilling(Time.deltaTime);
 		}
 
-		/// <summary>LSH : 실제 굴착한 시간만 지층 깊이에 반영하고 소진 결과를 전달</summary>
+		/// <summary>LSH : 실제 굴착한 시간만 지층 깊이에 반영하고 출격 결과를 전달</summary>
 		private void UpdateDrilling(double seconds)
 		{
 			if (Run.State != DrillRunState.Drilling)
@@ -183,14 +183,57 @@ namespace MallangDriller.Drilling
 
 			double previousTime = Run.Elapsed;
 			Run.Advance(seconds);
-			_depth?.AdvanceDrilling(Run.Elapsed - previousTime);
+			UpdateDepth(Run.Elapsed - previousTime);
+
 			if (Run.State == DrillRunState.Result)
 			{
-				_depth?.StopDrilling();
-				double previousBest = _depth != null ? _depth.HighestDepth : LastResult?.HighestDepth ?? 0d;
-				LastResult = new DrillRunResult(Run.RunId, "연료 소진", Run.Elapsed, Run.Depth, Math.Max(previousBest, Run.Depth));
-				RunEnded?.Invoke(LastResult);
+				FinishRun();
 			}
+		}
+
+		/// <summary>LSH : 마지막 프레임에는 지층에 남은 거리까지만 굴착</summary>
+		private void UpdateDepth(double activeTime)
+		{
+			if (_depth == null)
+			{
+				return;
+			}
+
+			if (Run.IsMaxDepthReached && _depth.DrillSpeed > 0f)
+			{
+				activeTime = (DepthController.MaxDepth - _depth.CurrentDepth) / _depth.DrillSpeed;
+			}
+
+			_depth.AdvanceDrilling(activeTime);
+		}
+
+		/// <summary>LSH : HUD에서 받은 출격 ID로 수동 귀환을 요청</summary>
+		public bool TryReturn(Guid runId)
+		{
+			if (!Run.TryReturn(runId))
+			{
+				return false;
+			}
+
+			if (Run.State == DrillRunState.Result)
+			{
+				FinishRun();
+			}
+
+			return true;
+		}
+
+		/// <summary>LSH : 출격별 굴착 기록과 광물 정산을 한 번만 확정해 결과 화면에 전달</summary>
+		private void FinishRun()
+		{
+			if (LastResult?.RunId == Run.RunId)
+			{
+				return;
+			}
+
+			LastResult = new DrillRunResult(Run, HighestDepth, _stored, _overflow);
+			_depth?.StopDrilling();
+			RunEnded?.Invoke(LastResult);
 		}
 
 		/// <summary>LSH : 설정된 드릴 속도와 연료통 용량으로 출격 요청</summary>
@@ -239,20 +282,48 @@ namespace MallangDriller.Drilling
 	/// <summary>LSH : 출격 종료 시점의 굴착 기록</summary>
 	public sealed class DrillRunResult
 	{
+		private readonly Dictionary<EOre, int> _stored;
+		private readonly Dictionary<EOre, int> _overflow;
+
 		public Guid RunId { get; }
 		public string EndReason { get; }
+		public bool IsEnding { get; }
 		public double Elapsed { get; }
 		public double Depth { get; }
 		public double HighestDepth { get; }
+		public int CoalCount { get; }
 
 		/// <summary>LSH : 결과 화면에 전달할 종료 사유와 굴착 수치를 보관</summary>
 		public DrillRunResult(Guid runId, string endReason, double elapsed, double depth, double highestDepth)
 		{
 			RunId = runId;
 			EndReason = endReason;
+			IsEnding = depth >= DepthController.MaxDepth;
 			Elapsed = elapsed;
 			Depth = depth;
 			HighestDepth = highestDepth;
+		}
+
+		/// <summary>LSH : 다음 출격과 분리해 종료 시점의 기록과 광물별 수량을 보관</summary>
+		internal DrillRunResult(DrillRun run, double highestDepth,
+			Dictionary<EOre, int> stored, Dictionary<EOre, int> overflow)
+			: this(run.RunId, run.EndReason, run.Elapsed, run.Depth, highestDepth)
+		{
+			CoalCount = run.FuelHistory.Count;
+			_stored = new Dictionary<EOre, int>(stored);
+			_overflow = new Dictionary<EOre, int>(overflow);
+		}
+
+		/// <summary>LSH : 출격 종료 시 확정한 광물별 획득량 조회</summary>
+		public int GetStoredAmount(EOre ore)
+		{
+			return _stored != null && _stored.TryGetValue(ore, out int amount) ? amount : 0;
+		}
+
+		/// <summary>LSH : 해당 출격에서 창고 한도를 초과한 수량 조회</summary>
+		public int GetOverflowAmount(EOre ore)
+		{
+			return _overflow != null && _overflow.TryGetValue(ore, out int amount) ? amount : 0;
 		}
 	}
 }
