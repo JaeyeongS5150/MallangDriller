@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 
 namespace MallangDriller.Drilling
 {
@@ -10,23 +11,55 @@ namespace MallangDriller.Drilling
 		Result
 	}
 
+	/// <summary>LSH : 석탄 보상 한 건의 획득 시각과 연료 변화를 기록</summary>
+	public readonly struct FuelRecoveryRecord
+	{
+		public Guid RewardId { get; }
+		public double Elapsed { get; }
+		public double Before { get; }
+		public double After { get; }
+
+		/// <summary>LSH : 최대 용량을 적용한 실제 회복 결과를 보관</summary>
+		public FuelRecoveryRecord(Guid rewardId, double elapsed, double before, double after)
+		{
+			RewardId = rewardId;
+			Elapsed = elapsed;
+			Before = before;
+			After = after;
+		}
+	}
+
 	/// <summary>LSH : 출격 상태와 가동 시간에 따른 굴착 깊이를 관리</summary>
 	public sealed class DrillRun
 	{
 		#region ===== 출격 상태 =====
 
-		// 프레임 시간 합산 오차를 고려해 소진 판정에 1마이크로초 여유를 둠
-		private const double FuelTimeToleranceSeconds = 0.000001d;
+		// 프레임 시간을 더하면서 생긴 오차는 프레임 끝을 비교할 때만 허용
+		private const double TimeToleranceSeconds = 0.000001d;
 
 		private double _speed;
+		private double _fuelEndTime;
+		private double _targetTime = double.PositiveInfinity;
+		private bool _processingDrones;
+		private bool _returnRequested;
+		private readonly List<MiningDrone> _drones = new List<MiningDrone>();
+		private readonly HashSet<Guid> _processedRewards = new HashSet<Guid>();
+		private readonly List<FuelRecoveryRecord> _fuelHistory = new List<FuelRecoveryRecord>();
+
 		public DrillRunState State { get; private set; }
 		public Guid RunId { get; private set; }
-		public MiningDrone Drone { get; internal set; }
+		public string EndReason { get; private set; }
+		public IReadOnlyList<MiningDrone> Drones => _drones;
+		public MiningDrone Drone => _drones.Count > 0 ? _drones[0] : null;
+		public IReadOnlyList<FuelRecoveryRecord> FuelHistory => _fuelHistory;
 		public double Elapsed { get; private set; }
-		public double Depth => _speed * Elapsed;
+		public bool IsMaxDepthReached => Elapsed >= _targetTime;
+		public double Depth => IsMaxDepthReached ? DepthController.MaxDepth : _speed * Elapsed;
 		public double MaxFuel { get; private set; }
-		public double Fuel => Math.Max(0d, MaxFuel - Elapsed);
+		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
+		public double RecoveredFuel => _fuelEndTime - MaxFuel;
 		public event Action<Guid> FuelDepleted;
+		public event Action<MiningDrone> DroneWorkChanged;
 
 		#endregion ===== 출격 상태 =====
 
@@ -42,10 +75,21 @@ namespace MallangDriller.Drilling
 			}
 
 			RunId = Guid.NewGuid();
+			EndReason = null;
+			_returnRequested = false;
 			_speed = speed;
+			_targetTime = DepthController.MaxDepth / _speed;
 			MaxFuel = fuelCapacity;
+			_fuelEndTime = MaxFuel;
 			Elapsed = 0d;
-			Drone?.StartSearch();
+			_processedRewards.Clear();
+			_fuelHistory.Clear();
+
+			foreach (MiningDrone drone in _drones)
+			{
+				drone.StartSearch();
+			}
+
 			State = DrillRunState.Drilling;
 			return true;
 		}
@@ -58,15 +102,150 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			double nextTime = Elapsed + seconds;
-			double remainingSeconds = MaxFuel - nextTime;
-			bool depleted = remainingSeconds <= FuelTimeToleranceSeconds;
-			Elapsed = depleted ? MaxFuel : nextTime;
-			Drone?.Advance(RunId, Elapsed, _speed);
-			if (depleted)
+			double frameEnd = Elapsed + seconds;
+			while (Elapsed < frameEnd && State == DrillRunState.Drilling)
 			{
-				Drone?.Stop();
-				State = DrillRunState.Result;
+				double nextTime = Math.Min(_fuelEndTime, _targetTime);
+				foreach (MiningDrone drone in _drones)
+				{
+					nextTime = Math.Min(nextTime, drone.NextWorkTime);
+				}
+
+				if (nextTime - frameEnd > TimeToleranceSeconds)
+				{
+					Elapsed = frameEnd;
+					return;
+				}
+
+				Elapsed = nextTime;
+
+				UpdateDrones();
+				if (IsMaxDepthReached || Fuel <= 0d || _returnRequested)
+				{
+					EndRun();
+					return;
+				}
+			}
+		}
+
+		#endregion ===== 굴착 처리 =====
+
+		#region ===== 드론과 채굴 보상 =====
+
+		/// <summary>LSH : 출격 전에 시설 레벨에 맞는 수의 드론을 준비</summary>
+		internal void InitializeDrones(int count, double searchSeconds, double miningSeconds,
+			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
+		{
+			_drones.Clear();
+			for (int i = 0; i < count; i++)
+			{
+				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, selectOre, i + 1);
+				drone.OreMined += onOreMined;
+				_drones.Add(drone);
+			}
+		}
+
+		/// <summary>LSH : 출격 시작과 종료 시 모든 드론의 상태를 광맥 연출에 전달</summary>
+		internal void NotifyDroneStates()
+		{
+			foreach (MiningDrone drone in _drones)
+			{
+				DroneWorkChanged?.Invoke(drone);
+			}
+		}
+
+		/// <summary>LSH : 같은 시각에 완료된 드론 작업을 모두 반영하고 광맥에 작업 상태를 전달</summary>
+		private void UpdateDrones()
+		{
+			_processingDrones = true;
+			try
+			{
+				foreach (MiningDrone drone in _drones)
+				{
+					if (drone.NextWorkTime > Elapsed)
+					{
+						continue;
+					}
+
+					drone.Advance(RunId, Elapsed, _speed);
+					DroneWorkChanged?.Invoke(drone);
+				}
+			}
+			finally
+			{
+				_processingDrones = false;
+			}
+		}
+
+		/// <summary>LSH : 출격별 중복 보상을 걸러내고 석탄 획득 시 회복 전후 잔량을 기록</summary>
+		internal bool TryRecordReward(Guid runId, Guid rewardId, OreData ore, int quantity)
+		{
+			if (State != DrillRunState.Drilling || RunId != runId || quantity != 1 || ore == null)
+			{
+				return false;
+			}
+
+			if (rewardId == Guid.Empty || !_processedRewards.Add(rewardId))
+			{
+				return false;
+			}
+
+			if (ore.Type == OreType.Coal)
+			{
+				double before = Fuel;
+				_fuelEndTime = Math.Min(_fuelEndTime + ore.FuelRecovery, Elapsed + MaxFuel);
+				_fuelHistory.Add(new FuelRecoveryRecord(rewardId, Elapsed, before, Fuel));
+			}
+
+			return true;
+		}
+
+		#endregion ===== 드론과 채굴 보상 =====
+
+		#region ===== 출격 상태 전환 =====
+
+		/// <summary>LSH : 현재 굴착 중인 출격에 한해 수동 귀환 요청을 처리</summary>
+		internal bool TryReturn(Guid runId)
+		{
+			if (State != DrillRunState.Drilling || RunId != runId || _returnRequested)
+			{
+				return false;
+			}
+
+			_returnRequested = true;
+			if (!_processingDrones)
+			{
+				EndRun();
+			}
+
+			return true;
+		}
+
+		/// <summary>LSH : 출격을 종료하고 미완료 드론 작업을 취소</summary>
+		private void EndRun()
+		{
+			State = DrillRunState.Result;
+			if (IsMaxDepthReached)
+			{
+				EndReason = "엔딩";
+			}
+			else if (Fuel <= 0d)
+			{
+				EndReason = "연료 소진";
+			}
+			else
+			{
+				EndReason = "수동 귀환";
+			}
+
+			foreach (MiningDrone drone in _drones)
+			{
+				drone.Stop();
+			}
+
+			NotifyDroneStates();
+			if (!IsMaxDepthReached && Fuel <= 0d)
+			{
 				FuelDepleted?.Invoke(RunId);
 			}
 		}
@@ -93,6 +272,6 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		#endregion ===== 굴착 처리 =====
+		#endregion ===== 출격 상태 전환 =====
 	}
 }
