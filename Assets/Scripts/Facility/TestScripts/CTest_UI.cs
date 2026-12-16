@@ -33,7 +33,7 @@ public class CTest_UI : MonoBehaviour
 
     private void Start()
     {
-        RevealGold();
+        RefreshGold();
         RevealDrillCost();
         RevealFuelTankCost();
         RevealStorageCost();
@@ -65,11 +65,9 @@ public class CTest_UI : MonoBehaviour
         Debug.Log($"+{_howMuch}G");
 
         _goldManager.EarnGold(_howMuch);
-
-        RevealGold();
     }
 
-    private void RevealGold()
+    public void RefreshGold()
     {
         _goldAmount.text = $"{_goldManager.GetGold()}G";
     }
@@ -103,34 +101,34 @@ public class CTest_UI : MonoBehaviour
     {
         _facilityManager.FacilityLevelUp(EFacility.Drill);
         RevealDrillCost();
-        RevealGold();
+        RefreshGold();
     }
 
     private void OnClickUpgradeFuelTank()
     {
         _facilityManager.FacilityLevelUp(EFacility.FuelTank);
         RevealFuelTankCost();
-        RevealGold();
+        RefreshGold();
     }
 
     private void OnClickUpgradeStorage()
     {
         _facilityManager.FacilityLevelUp(EFacility.Storage);
         RevealStorageCost();
-        RevealGold();
+        RefreshGold();
     }
 
     private void OnClickUpgradeDrone()
     {
         _facilityManager.FacilityLevelUp(EFacility.Drone);
         RevealDroneCost();
-        RevealGold();
+        RefreshGold();
     }
 
     private void OnClickUpgradeExchange()
     {
         _facilityManager.FacilityLevelUp(EFacility.Exchange);
         RevealExchangeCost();
-        RevealGold();
+        RefreshGold();
     }
 }

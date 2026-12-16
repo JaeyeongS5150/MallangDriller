@@ -60,12 +60,16 @@ public enum EFacility
 public class CFacilityManager : MonoBehaviour
 {
     #region 인스펙터
+    [Header("테스트")]
+    [SerializeField] private CTest_StorageUI _testStorageUI;
 
+    [Header("기본 정보 : 최대 레벨, 업그레이드 비용 테이블, 골드 관리자")]
     [SerializeField] private int _maxLevel = 15;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
 
-    [SerializeField, SerializeReference] private CRuntimeFacility_Storage _storage = new CRuntimeFacility_Storage();
+    [Header("시설의 UI 데이터 넣기")]
+    [SerializeField] private CRuntimeFacility_Storage _storage = new CRuntimeFacility_Storage();
 
     #endregion
 
@@ -142,9 +146,15 @@ public class CFacilityManager : MonoBehaviour
         _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
         _costTable.SetUpgradeCost(EFacility.Exchange, _exchangeLevel);
 
-        // 시설에 데이터 설정
-
+        // 런타임 시설에 데이터 설정
         _storage.Initialize(_data);
+
+
+        #region 테스트 UI
+
+        _testStorageUI.InputStorageRuntimeData(_storage);
+
+        #endregion
 
         Debug.Log("초기화 완료");
     }

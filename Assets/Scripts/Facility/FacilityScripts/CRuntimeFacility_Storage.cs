@@ -40,7 +40,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
         {
             EOre ore = ores[i];
 
-            if (ore == EOre.None)
+            if (ore == EOre.None || ore == EOre.Coal)
             {
                 continue;
             }
@@ -57,6 +57,8 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 _runtimeData[ore] = new CStorage_Data(ore, 0);
             }
         }
+
+        _storageUI.SetUIData(_runtimeData);
     }
 
     protected override void InputRuntimeData()
@@ -69,7 +71,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
         {
             EOre ore = ores[i];
 
-            if (ore == EOre.None)
+            if (ore == EOre.None || ore == EOre.Coal)
             {
                 continue;
             }
@@ -79,6 +81,8 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 runtimeOreData.SetMaximum(maxCount);
             }
         }
+
+        _storageUI.RefreshUI();
     }
 
     /// <summary>
@@ -94,16 +98,83 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
     /// BSU : 외부에서 광물 획득했을 때 호출
     /// </summary>
     /// <param name="ore"></param>
-    public void AddOre(EOre ore)
+    public bool AddOre(EOre ore)
     {
         if (ore == EOre.None)
         {
             Debug.Log("AddOre : 잘못된 광물 추가 입니다");
+            return false;
+        }
 
+        if (!_runtimeData.TryGetValue(ore, out CStorage_Data targetData) || targetData == null)
+        {
+            Debug.LogWarning($"AddOre : _runtimeData에 {ore} 키가 없습니다.");
+            return false;
+        }
+
+        if (targetData.IncreaseCount())
+        {
+            _storageUI.RefreshUI();
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool RemoveOre(EOre ore)
+    {
+        if (ore == EOre.None)
+        {
+            Debug.Log("RemoveOre : 잘못된 광물 감소 입니다");
+            return false;
+        }
+
+        if (!_runtimeData.TryGetValue(ore, out CStorage_Data targetData) || targetData == null)
+        {
+            Debug.LogWarning($"RemoveOre : _runtimeData에 {ore} 키가 없습니다.");
+            return false;
+        }
+
+        if (targetData.DcreaseCount())
+        {
+            _storageUI.RefreshUI();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// BSU : everything => true일 때 모든 광물을 0으로 false면 해당 광물만
+    /// </summary>
+    /// <param name="ore"></param>
+    /// <param name="everything"></param>
+    public void RemoveEveryOre(EOre ore, bool everything = false)
+    {
+        if (everything)
+        {
+            foreach (var pair in _runtimeData)
+            {
+                pair.Value?.MakeZero();
+            }
+            _storageUI.RefreshUI();
             return;
         }
 
-        _runtimeData[ore].IncreaseCount();
+        if (ore == EOre.None)
+        {
+            return;
+        }
+
+        if (_runtimeData.TryGetValue(ore, out CStorage_Data targetData) && targetData != null)
+        {
+            targetData.MakeZero();
+            _storageUI.RefreshUI();
+        }
+        else
+        {
+            Debug.LogWarning($"RemoveEveryOre : _runtimeData에 {ore} 키가 없습니다.");
+        }
     }
 }
 
@@ -134,7 +205,12 @@ public class CStorage_Data
         return _count;
     }
 
-    public void IncreaseCount(int amount = 1)
+    public int GetMaximum()
+    {
+        return _max;
+    }
+
+    public bool IncreaseCount(int amount = 1)
     {
         int n = _count;
 
@@ -145,8 +221,44 @@ public class CStorage_Data
             Debug.Log($"광물의 획득 수량이 최대치를 넘겼습니다 : {_ore}");
 
             n = _max;
+
+            _count = n;
+
+            return false;
+        }
+
+        else
+        {
+            Debug.Log($"광물 갯수 증가 : {_ore} => +{amount}");
+
+            _count = n;
+
+            return true;
+        }
+    }
+
+    public bool DcreaseCount(int amount = 1)
+    {
+        int n = _count;
+
+        n -= amount;
+
+        if (n < 0)
+        {
+            Debug.Log("Storage_Data : decreaseCount => 보유량이 감소량보다 적습니다");
+
+            return false;
         }
 
         _count = n;
+
+        Debug.Log($"갯수 감소 : {_ore} => -{amount}");
+
+        return true;
+    }
+
+    public void MakeZero()
+    {
+        _count = 0;
     }
 }

@@ -83,7 +83,7 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
         {
             Debug.Log("시설 레벨이 만렙입니다");
 
-            return 0;
+            return _drillCurrentCost = 0;
         }
 
         switch (facility)
