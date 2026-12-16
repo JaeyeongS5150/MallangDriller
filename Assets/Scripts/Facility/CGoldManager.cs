@@ -6,6 +6,8 @@ public class CGoldManager : MonoBehaviour
 {
     #region 인스펙터
 
+    [SerializeField] private CTest_UI _testUI;
+
     #endregion
 
     #region 내부변수
@@ -19,10 +21,11 @@ public class CGoldManager : MonoBehaviour
         _gold = 0;
     }
 
-
     public void EarnGold(int gold)
     {
         _gold += gold;
+
+        _testUI.RefreshGold();
     }
 
     public bool UseGold(int gold)
@@ -32,6 +35,8 @@ public class CGoldManager : MonoBehaviour
             Debug.Log($"골드 사용 : {gold}");
 
             _gold -= gold;
+
+            _testUI.RefreshGold();
 
             return true;
         }

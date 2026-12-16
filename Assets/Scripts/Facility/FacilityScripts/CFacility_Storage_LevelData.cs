@@ -23,8 +23,6 @@ public class CFacility_Storage_LevelData : IFacilityLevelData<EOre, int>
             return true;
         }
 
-        Debug.Log("창고 : 레벨 데이터 체크 실패");
-
         return false;
     }
 
