@@ -1153,11 +1153,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _depthController: {fileID: 174954252}
   _drillSprites:
-  - {fileID: -1308579145, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
-  - {fileID: 1341998196, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
-  - {fileID: -825378064, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
-  - {fileID: 319548085, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
   - {fileID: -1361838185, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: 319548085, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: -825378064, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: 1341998196, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: -1308579145, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
   _frameInterval: 0.08
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
