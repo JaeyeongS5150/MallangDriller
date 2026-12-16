@@ -1,0 +1,147 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MallangDriller.Drilling
+{
+	/// <summary>LSH : 실제 굴착 상태와 출격 결과를 HUD와 정산 화면에 전달</summary>
+	[DisallowMultipleComponent]
+	public sealed class DrillRunDataSource : MiningDataSource
+	{
+		#region ===== 굴착 정보 =====
+
+		[SerializeField] private DrillRunController _controller;
+		[SerializeField] private DepthController _depth;
+		[SerializeField] private StratumController _strata;
+		[SerializeField] private DroneFlightView _droneView;
+
+		private readonly Dictionary<OreType, int> _oreCounts = new Dictionary<OreType, int>();
+		private double _highestDepthAtStart;
+		private Transform _rewardDrone;
+
+		public override Transform DroneTransform => _rewardDrone;
+		public override bool IsRunning => _controller.Run.State == DrillRunState.Drilling;
+		public override double CurrentDepth => _controller.Run.Depth;
+		public override double HighestDepth => _controller.HighestDepth;
+		public override double CurrentFuel => _controller.Run.Fuel;
+		public override double MaxFuel => _controller.Run.MaxFuel;
+		public override StratumData CurrentStratum => _strata.CurrentStratum;
+		public override IReadOnlyList<StratumData> StratumDatas => _strata.StratumDatas;
+		public override IReadOnlyDictionary<OreType, int> OreCounts => _oreCounts;
+
+		#endregion ===== 굴착 정보 =====
+
+		#region ===== 이벤트 연결 =====
+
+		/// <summary>LSH : 굴착과 지층 변경 이벤트 등록</summary>
+		private void OnEnable()
+		{
+			SubscribeEvents();
+		}
+
+		/// <summary>LSH : 굴착과 지층 변경 이벤트 해제</summary>
+		private void OnDisable()
+		{
+			UnsubscribeEvents();
+		}
+
+		/// <summary>LSH : 출격부터 정산까지 화면에 표시할 정보 연결</summary>
+		private void SubscribeEvents()
+		{
+			_depth.OnExpeditionStarted += HandleRunStarted;
+			_depth.OnDepthChanged += HandleDepthChanged;
+			_depth.OnHighestDepthChanged += RaiseHighestDepthChanged;
+			_strata.OnStratumChanged += RaiseStratumChanged;
+			_controller.RewardProcessed += HandleReward;
+			_controller.RunEnded += HandleRunEnded;
+		}
+
+		/// <summary>LSH : 재활성화 시 같은 보상과 결과가 중복 전달되지 않도록 구독 해제</summary>
+		private void UnsubscribeEvents()
+		{
+			_depth.OnExpeditionStarted -= HandleRunStarted;
+			_depth.OnDepthChanged -= HandleDepthChanged;
+			_depth.OnHighestDepthChanged -= RaiseHighestDepthChanged;
+			_strata.OnStratumChanged -= RaiseStratumChanged;
+			_controller.RewardProcessed -= HandleReward;
+			_controller.RunEnded -= HandleRunEnded;
+		}
+
+		#endregion ===== 이벤트 연결 =====
+
+		#region ===== 출격 / 정산 =====
+
+		/// <summary>LSH : 이번 출격의 광물 표시와 최고 기록 비교 기준 초기화</summary>
+		private void HandleRunStarted()
+		{
+			_oreCounts.Clear();
+			_rewardDrone = null;
+			_highestDepthAtStart = HighestDepth;
+			RaiseRunStarted();
+		}
+
+		/// <summary>LSH : 같은 가동 시점의 깊이와 잔여 연료 전달</summary>
+		private void HandleDepthChanged(double depth)
+		{
+			RaiseDepthChanged(depth);
+			RaiseFuelChanged(CurrentFuel, MaxFuel);
+		}
+
+		/// <summary>LSH : 실제 입고량만 정산에 반영하고 석탄과 초과 광물은 획득 연출로 구분</summary>
+		private void HandleReward(Guid runId, Guid rewardId, EOre ore, bool overflow)
+		{
+			_rewardDrone = _droneView != null ? _droneView.GetRewardTransform(rewardId) : null;
+			if (ore == EOre.Coal)
+			{
+				RaiseOreGained(new OreGainResult(OreType.Coal, 1, 1, 0, 0));
+				return;
+			}
+
+			OreType type = ore switch
+			{
+				EOre.Copper => OreType.Copper,
+				EOre.Iron => OreType.Iron,
+				EOre.Gold => OreType.Gold,
+				EOre.Diamond => OreType.Diamond,
+				EOre.Abyssite => OreType.AbyssStone,
+				_ => throw new ArgumentOutOfRangeException(nameof(ore))
+			};
+
+			int count = _controller.GetStoredAmount(ore);
+			if (!overflow)
+			{
+				_oreCounts[type] = count;
+				RaiseOreCountChanged(type, count);
+			}
+
+			RaiseOreGained(new OreGainResult(type, 1, overflow ? 0 : 1, overflow ? 1 : 0, count));
+		}
+
+		/// <summary>LSH : 현재 굴착 중인 출격에만 수동 귀환 요청</summary>
+		public override void RequestReturn()
+		{
+			if (IsRunning)
+			{
+				_controller.TryReturn(_controller.Run.RunId);
+			}
+		}
+
+		/// <summary>LSH : 확정된 출격 기록을 정산 화면의 결과 형식으로 전달</summary>
+		private void HandleRunEnded(DrillRunResult result)
+		{
+			_rewardDrone = null;
+			RunEndReason reason = result.EndReason switch
+			{
+				"연료 소진" => RunEndReason.FuelEmpty,
+				"수동 귀환" => RunEndReason.ManualReturn,
+				"엔딩" => RunEndReason.GoalReached,
+				_ => throw new ArgumentOutOfRangeException(nameof(result.EndReason))
+			};
+
+			RaiseRunEnded(new RunResult(result.RunId.ToString(), reason, result.Elapsed,
+				result.Depth, result.HighestDepth, result.HighestDepth > _highestDepthAtStart));
+		}
+
+		#endregion ===== 출격 / 정산 =====
+	}
+}
