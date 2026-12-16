@@ -21,6 +21,13 @@ public class CFacility_UpgradeCostSO : ScriptableObject
             return 0;
         }
 
+        if (level >= 15)
+        {
+            Debug.Log("UpgradeCostSO : 레벨 최대");
+
+            return 0;
+        }
+
         return _cost[level - 1];
     }
 }

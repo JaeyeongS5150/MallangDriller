@@ -51,7 +51,6 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
             case EFacility.Drill:
 
-
                 return _drillCurrentCost;
 
             case EFacility.FuelTank:
@@ -80,6 +79,13 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
     public int SetUpgradeCost(EFacility facility, int level)
     {
+        if (level >= 15)
+        {
+            Debug.Log("시설 레벨이 만렙입니다");
+
+            return 0;
+        }
+
         switch (facility)
         {
             case EFacility.None:
