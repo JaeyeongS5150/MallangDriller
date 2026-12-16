@@ -87,6 +87,12 @@ public class CFacilityManager : MonoBehaviour
 
     #endregion
 
+    #region 프로퍼티
+
+    public CRuntimeFacility_Storage Storage => _storage;
+
+    #endregion
+
     private void Awake()
     {
         LoadFacilityLevelData();

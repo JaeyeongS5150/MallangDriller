@@ -26,7 +26,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
     #region 내부변수
 
-    private Dictionary<EOre, CStorage_Data> _runtimeData;
+    private Dictionary<EOre, CStorage_Data> _runtimeData = new Dictionary<EOre, CStorage_Data>();
 
     #endregion
 
