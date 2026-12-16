@@ -21,7 +21,7 @@ namespace MallangDriller.Drilling
 		private readonly OreTable _ores = new OreTable();
 		private readonly Dictionary<EOre, int> _stored = new Dictionary<EOre, int>();
 		private readonly Dictionary<EOre, int> _overflow = new Dictionary<EOre, int>();
-		private IReadOnlyDictionary<EOre, int> _storageLimits;
+		private CRuntimeFacility_Storage _storage;
 		private OreSelector _oreSelector;
 
 		public DrillRun Run { get; } = new DrillRun();
@@ -58,8 +58,8 @@ namespace MallangDriller.Drilling
 			_oreSelector = new OreSelector(_ores, weights, _strata);
 		}
 
-		/// <summary>LSH : 출격 시 드론 수와 작업 시간 및 광물별 한도를 적용</summary>
-		private bool InitializeDrones()
+		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
+		private bool InitializeDrones(CFacilityDataStore facilities)
 		{
 			if (_strata.StratumDatas == null || _strata.GetStratumAtDepth(0d) == null)
 			{
@@ -69,19 +69,10 @@ namespace MallangDriller.Drilling
 			int count = 1;
 			float searchSeconds = _searchSeconds;
 			float miningSeconds = _miningSeconds;
-			_storageLimits = null;
 
-			if (_facilities != null)
+			if (facilities != null)
 			{
-				CFacilityDataStore drone = _facilities.GetFacilityData(EFacility.Drone);
-				CFacilityDataStore storage = _facilities.GetFacilityData(EFacility.Storage);
-				if (drone == null || storage?.StorageData == null)
-				{
-					return false;
-				}
-
-				(count, searchSeconds, miningSeconds) = drone.DroneData;
-				_storageLimits = new Dictionary<EOre, int>(storage.StorageData);
+				(count, searchSeconds, miningSeconds) = facilities.DroneData;
 			}
 
 			if (count < 1 || !(searchSeconds > 0f) || float.IsInfinity(searchSeconds)
@@ -112,7 +103,43 @@ namespace MallangDriller.Drilling
 			return _overflow.TryGetValue(ore, out int amount) ? amount : 0;
 		}
 
-		/// <summary>LSH : 채굴 보상 한 건을 연료 회복 또는 출격별 광물 집계에 반영</summary>
+		/// <summary>LSH : 출격 전에 석탄을 제외한 광물별 재고가 준비됐는지 확인</summary>
+		private bool IsStorageReady(CRuntimeFacility_Storage storage)
+		{
+			Dictionary<EOre, CStorage_Data> inventory = storage?.GetStorageRuntimeData();
+			if (inventory == null || !_ores.IsLoaded)
+			{
+				return false;
+			}
+
+			foreach (OreData ore in _ores.Map.Values)
+			{
+				EOre type = GetStorageOre(ore.Type);
+				if (type != EOre.Coal && (!inventory.TryGetValue(type, out CStorage_Data item) || item == null))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/// <summary>LSH : 창고에 광물 한 개를 전달하고 실제 수량 증가 여부를 확인</summary>
+		private bool TryStoreOre(EOre ore)
+		{
+			if (_storage == null)
+			{
+				// 시설 매니저가 없는 단독 테스트에서는 출격 기록만 집계
+				return true;
+			}
+
+			CStorage_Data item = _storage.GetStorageRuntimeData()[ore];
+			int before = item.GetCount();
+			_storage.AddOre(ore);
+			return item.GetCount() > before;
+		}
+
+		/// <summary>LSH : 중복 보상을 제외하고 석탄 회복과 광물 입고 / 초과를 구분</summary>
 		private void OnOreMined(Guid runId, Guid rewardId, int oreId, int quantity)
 		{
 			if (!_ores.Map.TryGetValue(oreId, out OreData ore))
@@ -132,17 +159,14 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			int stored = GetStoredAmount(storageOre);
-			bool overflow = _storageLimits != null &&
-				(!_storageLimits.TryGetValue(storageOre, out int limit) || stored >= limit);
-
+			bool overflow = !TryStoreOre(storageOre);
 			if (overflow)
 			{
 				_overflow[storageOre] = GetOverflowAmount(storageOre) + 1;
 			}
 			else
 			{
-				_stored[storageOre] = stored + 1;
+				_stored[storageOre] = GetStoredAmount(storageOre) + 1;
 			}
 
 			RewardProcessed?.Invoke(runId, rewardId, storageOre, overflow);
@@ -236,39 +260,49 @@ namespace MallangDriller.Drilling
 			RunEnded?.Invoke(LastResult);
 		}
 
-		/// <summary>LSH : 설정된 드릴 속도와 연료통 용량으로 출격 요청</summary>
+		/// <summary>LSH : 시설 매니저의 지하 창고를 연결해 출격</summary>
 		public bool TryStartRun()
+		{
+			return _facilities != null ? TryStartRun(_facilities.Storage) : StartRun(null);
+		}
+
+		/// <summary>LSH : 기지에서 전달받은 지하 창고와 현재 시설 수치로 출격</summary>
+		public bool TryStartRun(CRuntimeFacility_Storage storage)
+		{
+			return IsStorageReady(storage) && StartRun(storage);
+		}
+
+		/// <summary>LSH : 시설 강화 수치를 적용하고 이번 출격의 입고 / 초과 기록을 초기화</summary>
+		private bool StartRun(CRuntimeFacility_Storage storage)
 		{
 			if (Run.State != DrillRunState.Base)
 			{
 				return false;
 			}
 
-			float speed = _drillSpeed;
-			float capacity = _fuelCapacity;
+			CFacilityDataStore facilities = null;
 			if (_facilities != null)
 			{
-				CFacilityDataStore drill = _facilities.GetFacilityData(EFacility.Drill);
-				CFacilityDataStore tank = _facilities.GetFacilityData(EFacility.FuelTank);
-				if (drill == null || tank == null)
+				facilities = _facilities.GetFacilityData();
+				if (facilities == null || facilities.StorageData == null)
 				{
 					return false;
 				}
-
-				speed = drill.DrillData;
-				capacity = tank.FuelTankData;
 			}
 
-			if (_oreSelector != null && !InitializeDrones())
+			if (_oreSelector != null && !InitializeDrones(facilities))
 			{
 				return false;
 			}
 
+			float speed = facilities?.DrillData ?? _drillSpeed;
+			float capacity = facilities?.FuelTankData ?? _fuelCapacity;
 			if (!Run.TryStart(speed, capacity))
 			{
 				return false;
 			}
 
+			_storage = storage;
 			_stored.Clear();
 			_overflow.Clear();
 			_depth?.StartExpedition(speed);
