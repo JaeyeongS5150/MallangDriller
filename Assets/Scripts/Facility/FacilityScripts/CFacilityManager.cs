@@ -52,7 +52,7 @@ public enum EFacility
     FuelTank,
     Storage,
     Drone,
-    Exchnage
+    Exchange
 }
 
 #endregion
@@ -84,12 +84,6 @@ public class CFacilityManager : MonoBehaviour
     private int _storageLevel = 1;
     private int _droneLevel = 1;
     private int _exchangeLevel = 1;
-
-    private bool _drillLevelChanged = false;
-    private bool _fuelTankLevelChanged = false;
-    private bool _storageLevelChanged = false;
-    private bool _droneLevelChanged = false;
-    private bool _exchangeLevelChanged = false;
 
     #endregion
 
@@ -140,20 +134,13 @@ public class CFacilityManager : MonoBehaviour
         _costTable.SetUpgradeCost(EFacility.FuelTank, _fuelTankLevel);
         _costTable.SetUpgradeCost(EFacility.Storage, _storageLevel);
         _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
-        _costTable.SetUpgradeCost(EFacility.Exchnage, _exchangeLevel);
-
-        // 레벨 변경 여부 설정
-        _drillLevelChanged = false;
-        _fuelTankLevelChanged = false;
-        _storageLevelChanged = false;
-        _droneLevelChanged = false;
-        _exchangeLevelChanged = false;
+        _costTable.SetUpgradeCost(EFacility.Exchange, _exchangeLevel);
 
         Debug.Log("초기화 완료");
     }
 
     /// <summary>
-    /// BSU : 시설 레벨 업 & 레벨 변경을 변수에 반영
+    /// BSU : 시설 레벨 업 & 변경된 레벨을 기반으로 _data에 시설의 데이터를 반영
     /// </summary>
     /// <param name="facility"></param>
     public void FacilityLevelUp(EFacility facility)
@@ -178,8 +165,7 @@ public class CFacilityManager : MonoBehaviour
 
                         _drillLevel++;
 
-                        _drillLevelChanged = true;
-
+                        _data.SetFacilityData_Drill(_drillLevelData.GetFacilityLevelData(_drillLevel));
                         _costTable.SetUpgradeCost(EFacility.Drill, _drillLevel);
                     }
                     else
@@ -206,8 +192,7 @@ public class CFacilityManager : MonoBehaviour
 
                         _fuelTankLevel++;
 
-                        _fuelTankLevelChanged = true;
-
+                        _data.SetFacilityData_FuelTank(_fuelTankLevelData.GetFacilityLevelData(_fuelTankLevel));
                         _costTable.SetUpgradeCost(EFacility.FuelTank, _fuelTankLevel);
                     }
                     else
@@ -234,8 +219,7 @@ public class CFacilityManager : MonoBehaviour
 
                         _storageLevel++;
 
-                        _storageLevelChanged = true;
-
+                        _data.SetFacilityData_Storage(_storageLevelData.GetFacilityLevelData(_storageLevel));
                         _costTable.SetUpgradeCost(EFacility.Storage, _storageLevel);
                     }
                     else
@@ -262,8 +246,7 @@ public class CFacilityManager : MonoBehaviour
 
                         _droneLevel++;
 
-                        _droneLevelChanged = true;
-
+                        _data.SetFacilityData_Drone(_droneLevelData.GetFacilityLevelData(_droneLevel));
                         _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
                     }
                     else
@@ -278,25 +261,24 @@ public class CFacilityManager : MonoBehaviour
 
                 break;
 
-            case EFacility.Exchnage:
+            case EFacility.Exchange:
 
                 if (_exchangeLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Exchnage))
+                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Exchange))
                     {
                         Debug.Log("교환소 시설 레벨 업");
 
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Exchnage));
+                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Exchange));
 
                         _exchangeLevel++;
 
-                        _exchangeLevelChanged = true;
-
-                        _costTable.SetUpgradeCost(EFacility.Exchnage, _exchangeLevel);
+                        _data.SetFacilityData_Exchange(_exchangeLevelData.GetFacilityLevelData(_exchangeLevel));
+                        _costTable.SetUpgradeCost(EFacility.Exchange, _exchangeLevel);
                     }
                     else
                     {
-                        Debug.Log($"교환소 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Exchnage) - _goldManager.GetGold()}");
+                        Debug.Log($"교환소 업그레이드 비용 부족 {_costTable.GetUpgradeCost(EFacility.Exchange) - _goldManager.GetGold()}");
                     }
                 }
                 else
@@ -313,97 +295,11 @@ public class CFacilityManager : MonoBehaviour
     }
 
     /// <summary>
-    /// BSU : 시설 데이터 가져오기 (레벨 기반) , 이전에 데이터를 가져왔을 때와 동일하다면 굳이 가져오지 않고 넘기기
+    /// BSU : 현 시점의 시설 데이터 가져오기
     /// </summary>
     /// <param name="facility"></param>
-    public CFacilityDataStore GetFacilityData(EFacility facility)
+    public CFacilityDataStore GetFacilityData()
     {
-        switch (facility)
-        {
-            case EFacility.None:
-
-                Debug.Log("FacilityManager/GetFacilityData : 올바른 시설을 지정하지 않았습니다");
-
-                return _data;
-
-            case EFacility.Drill:
-
-                if (_drillLevelChanged)
-                {
-                    _data.SetFacilityData(_drillLevelData.GetFacilityLevelData(_drillLevel));
-
-                    _drillLevelChanged = false;
-
-                    return _data;
-                }
-                else
-                {
-                    return _data;
-                }
-
-            case EFacility.FuelTank:
-
-                if (_fuelTankLevelChanged)
-                {
-                    _data.SetFacilityData(_fuelTankLevelData.GetFacilityLevelData(_fuelTankLevel));
-
-                    _fuelTankLevelChanged = false;
-
-                    return _data;
-                }
-                else
-                {
-                    return _data;
-                }
-
-            case EFacility.Storage:
-
-                if (_storageLevelChanged)
-                {
-                    _data.SetFacilityData(_storageLevelData.GetFacilityLevelData(_storageLevel));
-
-                    _storageLevelChanged = false;
-
-                    return _data;
-                }
-                else
-                {
-                    return _data;
-                }
-
-            case EFacility.Drone:
-
-                if (_droneLevelChanged)
-                {
-                    _data.SetFacilityData(_droneLevelData.GetFacilityLevelData(_droneLevel));
-
-                    _droneLevelChanged = false;
-
-                    return _data;
-                }
-                else
-                {
-                    return _data;
-                }
-
-            case EFacility.Exchnage:
-
-                if (_exchangeLevelChanged)
-                {
-                    _data.SetFacilityData(_exchangeLevelData.GetFacilityLevelData(_exchangeLevel));
-
-                    _exchangeLevelChanged = false;
-
-                    return _data;
-                }
-                else
-                {
-                    return _data;
-                }
-
-            default:
-
-                return _data;
-        }
+        return _data;
     }
 }

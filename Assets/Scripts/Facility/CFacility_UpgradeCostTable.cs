@@ -66,7 +66,7 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
                 return _droneCurrentCost;
 
-            case EFacility.Exchnage:
+            case EFacility.Exchange:
 
                 return _exchangeCurrentCost;
 
@@ -104,7 +104,7 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 
                 return _droneCurrentCost = _droneUpgradeCost.ReturnCost(level);
 
-            case EFacility.Exchnage:
+            case EFacility.Exchange:
 
                 return _exchangeCurrentCost = _exchangeUpgradeCost.ReturnCost(level);
 

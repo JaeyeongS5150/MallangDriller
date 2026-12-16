@@ -96,7 +96,7 @@ public class CTest_UI : MonoBehaviour
 
     private void RevealExchangeCost()
     {
-        _exchangeCost.text = $"{_costTable.GetUpgradeCost(EFacility.Exchnage)}G";
+        _exchangeCost.text = $"{_costTable.GetUpgradeCost(EFacility.Exchange)}G";
     }
 
     private void OnClickUpgradeDrill()
@@ -129,7 +129,7 @@ public class CTest_UI : MonoBehaviour
 
     private void OnClickUpgradeExchange()
     {
-        _facilityManager.FacilityLevelUp(EFacility.Exchnage);
+        _facilityManager.FacilityLevelUp(EFacility.Exchange);
         RevealExchangeCost();
         RevealGold();
     }
