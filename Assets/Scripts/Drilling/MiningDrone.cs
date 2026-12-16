@@ -18,6 +18,7 @@ namespace MallangDriller.Drilling
 		private double _nextTime;
 
 		internal double NextWorkTime => _nextTime;
+		internal Guid LastRewardId { get; private set; }
 		public int Number { get; }
 		public DroneState State { get; private set; }
 		public OreData Target { get; private set; }
@@ -56,8 +57,16 @@ namespace MallangDriller.Drilling
 			State = DroneState.Searching;
 			Target = null;
 			LastMined = null;
+			LastRewardId = Guid.Empty;
 			CompletedCount = 0;
 			_nextTime = _searchSeconds;
+		}
+
+		/// <summary>LSH : 굴착 가동 시간을 기준으로 현재 탐지 / 채굴 진행률을 계산</summary>
+		internal double GetWorkProgress(double elapsed)
+		{
+			double duration = State == DroneState.Mining ? _miningSeconds : _searchSeconds;
+			return 1d - (_nextTime - elapsed) / duration;
 		}
 
 		/// <summary>LSH : 가동 시간 안에 끝난 탐지와 채굴을 발생 순서대로 처리</summary>
@@ -78,7 +87,8 @@ namespace MallangDriller.Drilling
 					State = DroneState.Searching;
 					CompletedCount++;
 					_nextTime += _searchSeconds;
-					OreMined?.Invoke(runId, Guid.NewGuid(), LastMined.ID, 1);
+					LastRewardId = Guid.NewGuid();
+					OreMined?.Invoke(runId, LastRewardId, LastMined.ID, 1);
 				}
 			}
 		}
