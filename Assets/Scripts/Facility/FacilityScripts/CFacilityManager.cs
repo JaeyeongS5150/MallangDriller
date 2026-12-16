@@ -65,7 +65,7 @@ public class CFacilityManager : MonoBehaviour
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
 
-    [SerializeField] private CStorage _storage;
+    [SerializeField, SerializeReference] private CRuntimeFacility_Storage _storage = new CRuntimeFacility_Storage();
 
     #endregion
 
@@ -92,7 +92,7 @@ public class CFacilityManager : MonoBehaviour
         LoadFacilityLevelData();
 
         // BSU TODO : 세이브/로드 시스템이 만들어지면 연동해서 초기화 시점이나 구조를 변경해야 함
-        Initilaize();
+        Initialize();
     }
 
     private void LoadFacilityLevelData()
@@ -104,7 +104,7 @@ public class CFacilityManager : MonoBehaviour
         _exchangeLevelData = Resources.Load<CFacility_Exchange_LevelDataSO>("SO/Facility_LevelDataSO/Facility_Exchange_LevelDataSO");
     }
 
-    private void Initilaize()
+    private void Initialize()
     {
         if (_drillLevelData == null || _fuelTankLevelData == null || _storageLevelData == null || _droneLevelData == null || _exchangeLevelData == null)
         {
@@ -136,6 +136,10 @@ public class CFacilityManager : MonoBehaviour
         _costTable.SetUpgradeCost(EFacility.Drone, _droneLevel);
         _costTable.SetUpgradeCost(EFacility.Exchange, _exchangeLevel);
 
+        // 시설에 데이터 설정
+
+        _storage.Initialize(_data);
+
         Debug.Log("초기화 완료");
     }
 
@@ -157,11 +161,9 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_drillLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Drill))
+                    if (_goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drill)))
                     {
                         Debug.Log("드릴 시설 레벨 업");
-
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drill));
 
                         _drillLevel++;
 
@@ -184,11 +186,9 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_fuelTankLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.FuelTank))
+                    if (_goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.FuelTank)))
                     {
                         Debug.Log("연료통 시설 레벨 업");
-
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.FuelTank));
 
                         _fuelTankLevel++;
 
@@ -211,16 +211,17 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_storageLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Storage))
+                    if (_goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Storage)))
                     {
                         Debug.Log("창고 시설 레벨 업");
-
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Storage));
 
                         _storageLevel++;
 
                         _data.SetFacilityData_Storage(_storageLevelData.GetFacilityLevelData(_storageLevel));
                         _costTable.SetUpgradeCost(EFacility.Storage, _storageLevel);
+
+                        // 창고 시설에 직접 데이터 넣기
+                        _storage.Input(_data);
                     }
                     else
                     {
@@ -238,11 +239,9 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_droneLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Drone))
+                    if (_goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drone)))
                     {
                         Debug.Log("드론 시설 레벨 업");
-
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Drone));
 
                         _droneLevel++;
 
@@ -265,11 +264,9 @@ public class CFacilityManager : MonoBehaviour
 
                 if (_exchangeLevel < _maxLevel)
                 {
-                    if (_goldManager.GetGold() >= _costTable.GetUpgradeCost(EFacility.Exchange))
+                    if (_goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Exchange)))
                     {
                         Debug.Log("교환소 시설 레벨 업");
-
-                        _goldManager.UseGold(_costTable.GetUpgradeCost(EFacility.Exchange));
 
                         _exchangeLevel++;
 
