@@ -108,6 +108,8 @@ public class OreTable
     {
         _spriteMap.Clear();
 
+        Dictionary<string, Sprite[]> spriteSheets = new Dictionary<string, Sprite[]>();
+
         foreach (OreData oreData in _map.Values)
         {
             if (string.IsNullOrWhiteSpace(oreData.SpritePath))
@@ -115,7 +117,14 @@ public class OreTable
                 continue;
             }
 
-            Sprite sprite = Resources.Load<Sprite>(oreData.SpritePath);
+            if (!spriteSheets.TryGetValue(oreData.SpritePath, out Sprite[] sprites))
+            {
+                sprites = Resources.LoadAll<Sprite>(oreData.SpritePath);
+                spriteSheets.Add(oreData.SpritePath, sprites);
+            }
+
+            string spriteName = ((OreType)oreData.ID).ToString();
+            Sprite sprite = Array.Find(sprites, item => item.name == spriteName);
 
             if (sprite == null)
             {

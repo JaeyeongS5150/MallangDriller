@@ -97,7 +97,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Core
+      name: Coal
       rect:
         serializedVersion: 2
         x: 0
@@ -234,8 +234,8 @@ TextureImporter:
     secondaryTextures: []
     nameFileIdTable:
       AbyssStone: -824529035
+      Coal: 617671393
       Copper: -1474132135
-      Core: 617671393
       Diamond: -339340026
       Gold: 430612831
       Iron: 1530721969

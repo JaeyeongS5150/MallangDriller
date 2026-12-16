@@ -58,9 +58,6 @@ public class StratumBackground : MonoBehaviour
         {
             SetSprite(_stratumData.BackgroundSprite);
         }
-
-        // 추후 제거 필요
-        _spriteRenderer.color = _stratumData.BackgroundColor;
     }
 
     /// <summary>SJY : 지층 배경의 마스크 및 렌더링 순서 결정</summary>
