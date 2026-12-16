@@ -434,6 +434,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1487800601018182924, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _drillTip
+      value: 
+      objectReference: {fileID: 1810597796}
+    - target: {fileID: 1487800601018182924, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _mainCamera
+      value: 
+      objectReference: {fileID: 836110463}
+    - target: {fileID: 1487800601018182924, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _depthController
+      value: 
+      objectReference: {fileID: 174954252}
+    - target: {fileID: 1545243499841011676, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _depthController
+      value: 
+      objectReference: {fileID: 174954252}
     - target: {fileID: 1860462722088756319, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -484,6 +504,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5958978361821178612, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _mainCamera
+      value: 
+      objectReference: {fileID: 836110463}
+    - target: {fileID: 5958978361821178612, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
+        type: 3}
+      propertyPath: _depthController
+      value: 
+      objectReference: {fileID: 174954252}
     - target: {fileID: 7808480669178455449, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec,
         type: 3}
       propertyPath: m_Name
@@ -494,6 +524,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 86d9b9b3ae1d6f440af40ab7da5a08ec, type: 3}
+--- !u!4 &1810597796 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1010339843042337159, guid: 0e673c45899f2d34cacc111f3f0ea37e,
+    type: 3}
+  m_PrefabInstance: {fileID: 3936364598174332558}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3936364598174332558
 PrefabInstance:
   m_ObjectHideFlags: 0
