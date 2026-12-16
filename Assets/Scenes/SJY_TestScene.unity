@@ -1063,6 +1063,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1954025568}
   - component: {fileID: 1954025569}
+  - component: {fileID: 1954025570}
   m_Layer: 0
   m_Name: Drill
   m_TagString: Untagged
@@ -1138,6 +1139,26 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1954025570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954025567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf59f8ae61af180488bc01b02f195104, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _depthController: {fileID: 174954252}
+  _drillSprites:
+  - {fileID: -1308579145, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: 1341998196, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: -825378064, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: 319548085, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - {fileID: -1361838185, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  _frameInterval: 0.08
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
