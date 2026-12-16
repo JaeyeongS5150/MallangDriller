@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5117678232971048866
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 49887697635081038}
+  - component: {fileID: 3095391525323778346}
+  - component: {fileID: 4247182775691764512}
+  - component: {fileID: 7162352590584268804}
+  - component: {fileID: 1129771675735914860}
+  - component: {fileID: 4353941766814051990}
+  - component: {fileID: 2195090489895473040}
+  - component: {fileID: 8848225335321387841}
+  m_Layer: 0
+  m_Name: DrillingController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &49887697635081038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3095391525323778346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65fe03d1e2df536787f4e10125f8d6da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilities: {fileID: 1129771675735914860}
+  _depth: {fileID: 8848225335321387841}
+  _drillSpeed: 20
+  _fuelCapacity: 60
+  _strata: {fileID: 7162352590584268804}
+  _searchSeconds: 2
+  _miningSeconds: 3
+--- !u!114 &4247182775691764512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ee1d51dc62f59aeb7e3593be487f1e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &7162352590584268804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a77df6a272fc8744383622ddd73ec260, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _depthController: {fileID: 8848225335321387841}
+  _stratumDatas:
+  - {fileID: 11400000, guid: bfc428e6788ac7249bd3282ce26c519e, type: 2}
+  - {fileID: 11400000, guid: b4bbc46612acb5e4c9f3e55878a0a738, type: 2}
+  - {fileID: 11400000, guid: e69e6333c7f33074596624cd1625236b, type: 2}
+  - {fileID: 11400000, guid: 92c08801d8bbeed46a1fa8673d39c8c4, type: 2}
+  - {fileID: 11400000, guid: 4dee9f65824dd7a41af16b1a3128758c, type: 2}
+  _currentStratum: {fileID: 0}
+--- !u!114 &1129771675735914860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493931586df3df14298d3305d3f4ffed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _maxLevel: 15
+  _costTable: {fileID: 4353941766814051990}
+  _goldManager: {fileID: 2195090489895473040}
+  _storage:
+    rid: 2749305005702643716
+  references:
+    version: 2
+    RefIds:
+    - rid: 2749305005702643716
+      type: {class: CRuntimeFacility_Storage, ns: , asm: Assembly-CSharp}
+      data:
+        _storageUI: {fileID: 0}
+--- !u!114 &4353941766814051990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d57fc178d91796646a0692c96607f5a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _drillUpgradeCost: {fileID: 11400000, guid: b904fecc7f3cdb14db1dbe1aab5a09ee, type: 2}
+  _fuelTankUpgradeCost: {fileID: 11400000, guid: 89c9dfc165a22dc489e4c8e441a360ef,
+    type: 2}
+  _storageUpgradeCost: {fileID: 11400000, guid: 766501b67ce2de749b2c2abc54216416,
+    type: 2}
+  _droneUpgradeCost: {fileID: 11400000, guid: 8e500ca064ed8324b830fb08ec157e52, type: 2}
+  _exchangeUpgradeCost: {fileID: 11400000, guid: 6878da5247025ef43a2b742d3c7437ca,
+    type: 2}
+--- !u!114 &2195090489895473040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e3e1f034f1ec3847a6e750a9fa6c9ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8848225335321387841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5117678232971048866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c48cc81b46234c418e875af92577f1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _currentDepth: 0
+  _highestDepth: 0
+  _drillSpeed: 20
+  _isDrilling: 0
+  _isTestMode: 0

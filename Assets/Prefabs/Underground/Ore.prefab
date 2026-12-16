@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3662421513153824772}
   - component: {fileID: 2943903853627856003}
   m_Layer: 0
-  m_Name: TestOre
+  m_Name: Ore
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
