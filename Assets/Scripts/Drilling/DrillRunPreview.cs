@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MallangDriller.Drilling
 {
@@ -7,22 +8,102 @@ namespace MallangDriller.Drilling
 	[RequireComponent(typeof(DrillRunController))]
 	public sealed class DrillRunPreview : MonoBehaviour
 	{
+		private const string MenuScene = "BuildTestScene";
+		private const int DemoDroneLevel = 13;
+		private const int DemoDroneCount = 5;
+
+		[SerializeField] private DrillRunDataSource _dataSource;
+		[SerializeField] private GameHUD _hud;
+		[SerializeField] private CFacilityManager _facilities;
+		[SerializeField] private CGoldManager _gold;
+		[SerializeField] private DepthController _depth;
+
 		private DrillRunController _controller;
+		private CFacility_UpgradeCostTable _costTable;
+		private SettlementPopup _settlement;
 		private string _fuelCheck;
 		private bool _showLastResult;
+		private bool _showDetails;
 
 		#region ===== 출격 정보 =====
 
-		/// <summary>LSH : 테스트 대상 굴착 컨트롤러 참조</summary>
+		/// <summary>LSH : 테스트에 필요한 굴착 컨트롤러와 강화 비용표 연결</summary>
 		private void Awake()
 		{
+			InitializeComponents();
+		}
+
+		/// <summary>LSH : 개인 씬에서 사용하는 컴포넌트 조회</summary>
+		private void InitializeComponents()
+		{
 			_controller = GetComponent<DrillRunController>();
+			_costTable = GetComponent<CFacility_UpgradeCostTable>();
+		}
+
+		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결</summary>
+		private void OnEnable()
+		{
+			_dataSource.OnRunEnded += ShowSettlement;
+			if (_hud != null)
+			{
+				_hud.OnReturnClicked += _dataSource.RequestReturn;
+				_hud.SetInteractable(_dataSource.IsRunning);
+			}
+		}
+
+		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결 해제</summary>
+		private void OnDisable()
+		{
+			_dataSource.OnRunEnded -= ShowSettlement;
+			if (_hud != null)
+			{
+				_hud.OnReturnClicked -= _dataSource.RequestReturn;
+			}
+		}
+
+		/// <summary>LSH : 실제 정산 팝업에 이번 출격 기록과 광물을 표시하고 확인 시 기지로 복귀</summary>
+		private void ShowSettlement(RunResult result)
+		{
+			_hud?.SetInteractable(false);
+			_settlement = PopupManager.Instance.Open<SettlementPopup>();
+			if (_settlement != null)
+			{
+				_settlement.Setup(result, _dataSource.OreCounts, _controller.Run.ReturnToBase);
+			}
 		}
 
 		/// <summary>LSH : 굴착 수치와 상태별 조작 버튼 표시</summary>
 		private void OnGUI()
 		{
-			DrillRun run = _controller.Run;
+			if (_settlement != null && _settlement.IsOpen)
+			{
+				return;
+			}
+
+			float width = Mathf.Min(460f, Screen.width * 0.55f);
+			GUILayout.BeginArea(new Rect((Screen.width - width) * 0.5f, 8f, width, Screen.height - 8f));
+			GUILayout.BeginVertical(GUI.skin.box);
+			DrawPanel(_controller.Run);
+			GUILayout.EndVertical();
+			GUILayout.EndArea();
+		}
+
+		/// <summary>LSH : 드론 이동을 가리지 않도록 굴착 중 상세 수치는 선택해서 표시</summary>
+		private void DrawPanel(DrillRun run)
+		{
+			if (_hud != null && (run.State == DrillRunState.Drilling || run.State == DrillRunState.Paused))
+			{
+				if (GUILayout.Button(_showDetails ? "상세 정보 닫기" : "상세 정보"))
+				{
+					_showDetails = !_showDetails;
+				}
+				if (!_showDetails)
+				{
+					DrawPauseButton(run);
+					return;
+				}
+			}
+
 			GUILayout.Label($"깊이 {run.Depth:F1}m   역대 최고 {_controller.HighestDepth:F1}m   " +
 				$"{(int)_controller.CurrentStratum}구역   가동 {run.Elapsed:F1}초   연료 {run.Fuel:F1}/{run.MaxFuel:F0}");
 			DrawControls(run);
@@ -107,24 +188,43 @@ namespace MallangDriller.Drilling
 
 		#region ===== 테스트 입력 =====
 
-		/// <summary>LSH : 실제 출격과 분리해 석탄 회복 상한과 보상 중복 처리를 확인</summary>
+		/// <summary>LSH : 석탄 회복 상한과 중복 보상을 각각 별도 출격으로 검수</summary>
 		private void CheckFuelRecovery(OreData coal)
 		{
-			DrillRun sample = new DrillRun();
-			sample.TryStart(20d, 60d);
-			sample.Advance(1d);
-			sample.TryRecordReward(sample.RunId, Guid.NewGuid(), coal, 1);
-			double capped = sample.Fuel;
+			DrillRun limitRun = new DrillRun();
+			limitRun.TryStart(20d, 60d);
+			limitRun.Advance(1d);
+			string limit = CheckCoalReward(limitRun, coal, Guid.NewGuid(), 59, 60);
 
-			sample.Advance(10d);
+			DrillRun rewardRun = new DrillRun();
+			rewardRun.TryStart(20d, 60d);
+			rewardRun.Advance(10d);
 			Guid rewardId = Guid.NewGuid();
-			sample.TryRecordReward(sample.RunId, rewardId, coal, 1);
-			double first = sample.Fuel;
-			sample.TryRecordReward(sample.RunId, rewardId, coal, 1);
-			double repeated = sample.Fuel;
-			sample.TryRecordReward(sample.RunId, Guid.NewGuid(), coal, 1);
-			_fuelCheck = $"최대 60   잔량 59 → {capped}   잔량 50 → {first}   " +
-				$"같은 보상 재요청 → {repeated}   다른 보상 추가 → {sample.Fuel}";
+			string first = CheckCoalReward(rewardRun, coal, rewardId, 50, 52);
+			string repeated = CheckCoalReward(rewardRun, coal, rewardId, 52, 52, shouldApply: false);
+			string next = CheckCoalReward(rewardRun, coal, Guid.NewGuid(), 52, 54);
+
+			_fuelCheck = $"최대 {limitRun.MaxFuel}   회복 상한   {limit}\n" +
+				$"석탄 1개 획득   {first}\n같은 보상 재요청   {repeated}\n다른 보상 추가   {next}";
+		}
+
+		/// <summary>LSH : 석탄 보상 처리 여부와 회복 전후 잔량을 검수</summary>
+		private static string CheckCoalReward(DrillRun run, OreData coal, Guid rewardId,
+			int expectedBefore, int expectedAfter, bool shouldApply = true)
+		{
+			double before = run.Fuel;
+			bool applied = run.TryRecordReward(run.RunId, rewardId, coal, 1);
+			string change = $"{before} → {run.Fuel}";
+			if (applied != shouldApply)
+			{
+				return change + (applied ? "   실패 (중복 보상 적용)" : "   실패 (보상 미적용)");
+			}
+			if (before != expectedBefore || run.Fuel != expectedAfter)
+			{
+				return $"{change}   실패 (예상 {expectedBefore} → {expectedAfter})";
+			}
+
+			return $"{change}   통과";
 		}
 
 		/// <summary>LSH : 기지에서 새 출격과 직전 결과 조회 및 연료 검수 처리</summary>
@@ -133,6 +233,13 @@ namespace MallangDriller.Drilling
 			if (GUILayout.Button("출격") && _controller.TryStartRun())
 			{
 				_showLastResult = false;
+				_showDetails = false;
+				return;
+			}
+
+			if (GUILayout.Button("테스트 씬 목록으로"))
+			{
+				ReturnToMenu();
 				return;
 			}
 
@@ -145,6 +252,8 @@ namespace MallangDriller.Drilling
 				DrawResult(_controller.LastResult);
 			}
 
+			DrawFacilityControls();
+
 			if (_controller.Coal != null && GUILayout.Button("석탄 회복 검수"))
 			{
 				CheckFuelRecovery(_controller.Coal);
@@ -152,6 +261,90 @@ namespace MallangDriller.Drilling
 			if (!string.IsNullOrEmpty(_fuelCheck))
 			{
 				GUILayout.Label(_fuelCheck);
+			}
+		}
+
+		/// <summary>LSH : 개인 씬 기지에서 테스트 골드를 지급하고 시설을 각각 강화</summary>
+		private void DrawFacilityControls()
+		{
+			if (_gold == null || _facilities == null)
+			{
+				return;
+			}
+
+			CFacilityDataStore data = _facilities.GetFacilityData();
+			if (data == null)
+			{
+				return;
+			}
+
+			GUILayout.Label($"보유 골드 {_gold.GetGold()}G   드론 {data.DroneData.droneAmount}대");
+			if (_costTable != null && data.DroneData.droneAmount < DemoDroneCount
+				&& GUILayout.Button($"드론 Lv {DemoDroneLevel} 강화 ({DemoDroneCount}대)"))
+			{
+				UpgradeDemoDrones(data);
+			}
+			if (GUILayout.Button("테스트 골드 +1,000G"))
+			{
+				_gold.EarnGold(1000);
+			}
+			if (GUILayout.Button("드릴 강화"))
+			{
+				_facilities.FacilityLevelUp(EFacility.Drill);
+			}
+			if (GUILayout.Button("연료통 강화"))
+			{
+				_facilities.FacilityLevelUp(EFacility.FuelTank);
+			}
+			if (GUILayout.Button("드론 강화"))
+			{
+				_facilities.FacilityLevelUp(EFacility.Drone);
+			}
+		}
+
+		/// <summary>LSH : 현재 단계의 강화 비용만 지원해 드론 5대가 되는 단계까지 강화</summary>
+		private void UpgradeDemoDrones(CFacilityDataStore data)
+		{
+			for (int i = 1; i < DemoDroneLevel && data.DroneData.droneAmount < DemoDroneCount; i++)
+			{
+				int cost = _costTable.GetUpgradeCost(EFacility.Drone);
+				if (cost <= 0)
+				{
+					return;
+				}
+
+				int gold = _gold.GetGold();
+				_gold.EarnGold(cost);
+				_facilities.FacilityLevelUp(EFacility.Drone);
+				if (_gold.GetGold() > gold)
+				{
+					_gold.UseGold(_gold.GetGold() - gold);
+					return;
+				}
+			}
+		}
+
+		/// <summary>LSH : 기지에서 빌드의 테스트 씬 선택 화면으로 복귀</summary>
+		private void ReturnToMenu()
+		{
+			if (!Application.CanStreamedLevelBeLoaded(MenuScene))
+			{
+				Debug.LogWarning("빌드 목록에 테스트 씬 선택 화면이 없습니다");
+				return;
+			}
+
+			Time.timeScale = 1f;
+			SceneManager.LoadScene(MenuScene);
+		}
+
+		/// <summary>LSH : 일시정지 중에는 HUD의 수동 귀환 입력도 중단</summary>
+		private void DrawPauseButton(DrillRun run)
+		{
+			bool paused = run.State == DrillRunState.Paused;
+			if (GUILayout.Button(paused ? "재개" : "일시정지"))
+			{
+				run.SetPaused(!paused);
+				_hud?.SetInteractable(_dataSource.IsRunning);
 			}
 		}
 
@@ -165,12 +358,9 @@ namespace MallangDriller.Drilling
 					break;
 				case DrillRunState.Drilling:
 				case DrillRunState.Paused:
-					bool paused = run.State == DrillRunState.Paused;
-					if (GUILayout.Button(paused ? "재개" : "일시정지"))
-					{
-						run.SetPaused(!paused);
-					}
-					if (!paused && GUILayout.Button("수동 귀환"))
+					GUILayout.Label($"굴착 속도 {_depth.DrillSpeed}m/s   최대 연료 {run.MaxFuel}");
+					DrawPauseButton(run);
+					if (_hud == null && run.State == DrillRunState.Drilling && GUILayout.Button("수동 귀환"))
 					{
 						_controller.TryReturn(run.RunId);
 					}
