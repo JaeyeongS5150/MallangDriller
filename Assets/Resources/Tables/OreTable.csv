@@ -1,7 +1,7 @@
 ID,Name,Type,Price,FuelRecovery,SpritePath
-0,석탄,Coal,0,2,
-1,구리,Copper,10,0,
-2,철,Iron,45,0,
-3,금,Gold,180,0,
-4,다이아몬드,Diamond,600,0,
-5,심연석,AbyssStone,1800,0,
+0,석탄,Coal,0,2,Sprites/Ore
+1,구리,Copper,10,0,Sprites/Ore
+2,철,Iron,45,0,Sprites/Ore
+3,금,Gold,180,0,Sprites/Ore
+4,다이아몬드,Diamond,600,0,Sprites/Ore
+5,심연석,AbyssStone,1800,0,Sprites/Ore
