@@ -11,6 +11,7 @@ namespace MallangDriller.Drilling
 		private const string MenuScene = "BuildTestScene";
 		private const int DemoDroneLevel = 13;
 		private const int DemoDroneCount = 5;
+		private const string ReturnReasonField = "ReturnReason";
 
 		[SerializeField] private DrillRunDataSource _dataSource;
 		[SerializeField] private GameHUD _hud;
@@ -212,6 +213,7 @@ namespace MallangDriller.Drilling
 			DrawOreResult(result, EOre.Gold, "금");
 			DrawOreResult(result, EOre.Diamond, "다이아몬드");
 			DrawOreResult(result, EOre.Abyssite, "심연석");
+			GUILayout.Label($"채굴 완료 {result.CompletedCount}건 / {_controller.Log.Summary}");
 		}
 
 		/// <summary>LSH : 이번 출격의 광물별 획득량과 초과량을 표시</summary>
@@ -414,6 +416,14 @@ namespace MallangDriller.Drilling
 			}
 		}
 
+		/// <summary>LSH : 일반 플레이 검수 중 수동 귀환 사유를 선택적으로 입력</summary>
+		private void DrawReturnReason()
+		{
+			GUILayout.Label("수동 귀환 사유 (선택)");
+			GUI.SetNextControlName(ReturnReasonField);
+			_controller.Log.ReturnReason = GUILayout.TextField(_controller.Log.ReturnReason, 50);
+		}
+
 		/// <summary>LSH : 출격 상태에 맞는 테스트 입력 처리</summary>
 		private void DrawControls(DrillRun run)
 		{
@@ -424,7 +434,11 @@ namespace MallangDriller.Drilling
 					break;
 				case DrillRunState.Drilling:
 				case DrillRunState.Paused:
-					GUILayout.Label($"굴착 속도 {_depth.DrillSpeed}m/s   최대 연료 {run.MaxFuel}");
+					if (_depth != null)
+					{
+						GUILayout.Label($"굴착 속도 {_depth.DrillSpeed}m/s   최대 연료 {run.MaxFuel}");
+					}
+					DrawReturnReason();
 					DrawPauseButton(run);
 					if ((_hud == null || _dataSource == null) && run.State == DrillRunState.Drilling && GUILayout.Button("수동 귀환"))
 					{

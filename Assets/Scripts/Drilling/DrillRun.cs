@@ -34,8 +34,9 @@ namespace MallangDriller.Drilling
 	{
 		#region ===== 출격 상태 =====
 
-		// 프레임 시간을 더하면서 생긴 오차는 프레임 끝을 비교할 때만 허용
+		// 프레임과 드론 작업 시간을 더하면서 생긴 오차를 비교할 때 사용
 		private const double TimeToleranceSeconds = 0.000001d;
+		private const int DepthDecimalPlaces = 6;
 
 		private double _speed;
 		private double _fuelEndTime;
@@ -52,9 +53,10 @@ namespace MallangDriller.Drilling
 		public IReadOnlyList<MiningDrone> Drones => _drones;
 		public MiningDrone Drone => _drones.Count > 0 ? _drones[0] : null;
 		public IReadOnlyList<FuelRecoveryRecord> FuelHistory => _fuelHistory;
+		public int CompletedCount => _processedRewards.Count;
 		public double Elapsed { get; private set; }
 		public bool IsMaxDepthReached => Elapsed >= _targetTime;
-		public double Depth => IsMaxDepthReached ? DepthController.MaxDepth : _speed * Elapsed;
+		public double Depth => IsMaxDepthReached ? DepthController.MaxDepth : CalculateDepth(_speed, Elapsed);
 		public double MaxFuel { get; private set; }
 		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
 		public double RecoveredFuel { get; private set; }
@@ -65,6 +67,12 @@ namespace MallangDriller.Drilling
 		#endregion ===== 출격 상태 =====
 
 		#region ===== 굴착 처리 =====
+
+		/// <summary>LSH : 지층 경계에서 굴착 깊이와 드론 탐지 깊이를 같은 기준으로 계산</summary>
+		internal static double CalculateDepth(double speed, double elapsed)
+		{
+			return Math.Round(speed * elapsed, DepthDecimalPlaces);
+		}
 
 		/// <summary>LSH : 기지에서 새 출격을 시작하고 시간과 연료를 초기화</summary>
 		public bool TryStart(double speed, double fuelCapacity)
@@ -249,12 +257,12 @@ namespace MallangDriller.Drilling
 			{
 				foreach (MiningDrone drone in _drones)
 				{
-					if (drone.NextWorkTime > Elapsed)
+					if (drone.NextWorkTime - Elapsed > TimeToleranceSeconds)
 					{
 						continue;
 					}
 
-					drone.Advance(RunId, Elapsed, _speed);
+					drone.Advance(RunId, Math.Max(Elapsed, drone.NextWorkTime), _speed);
 					DroneWorkChanged?.Invoke(drone);
 				}
 

@@ -126,6 +126,7 @@ namespace MallangDriller.Drilling
 			_rewardDrone = _droneView != null ? _droneView.GetRewardTransform(rewardId) : null;
 			if (ore == EOre.Coal)
 			{
+				RaiseFuelChanged(CurrentFuel, MaxFuel);
 				RaiseOreGained(new OreGainResult(OreType.Coal, 1, 1, 0, 0));
 				return;
 			}
