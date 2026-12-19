@@ -76,7 +76,7 @@ namespace MallangDriller.Drilling
 			{
 				if (Target == null)
 				{
-					Target = _selectOre(_nextTime * speed);
+					Target = _selectOre(DrillRun.CalculateDepth(speed, _nextTime));
 					State = DroneState.Mining;
 					_nextTime += _miningSeconds;
 				}

@@ -10,6 +10,8 @@ namespace MallangDriller.Drilling
 	{
 		#region ===== 출격 상태 =====
 
+		private const int WorkTimeDecimalPlaces = 6;
+
 		[SerializeField] private CFacilityManager _facilities;
 		[SerializeField] private DepthController _depth;
 		[SerializeField] private float _drillSpeed = 20f;
@@ -23,6 +25,7 @@ namespace MallangDriller.Drilling
 		private readonly Dictionary<EOre, int> _overflow = new Dictionary<EOre, int>();
 		private CRuntimeFacility_Storage _storage;
 		private OreSelector _oreSelector;
+		private int _lastDrillingFrame;
 
 		public DrillRun Run { get; } = new DrillRun();
 		internal OreData Coal => _ores.IsLoaded ? _ores.GetOreData(OreType.Coal) : null;
@@ -81,7 +84,10 @@ namespace MallangDriller.Drilling
 				return false;
 			}
 
-			Run.InitializeDrones(count, searchSeconds, miningSeconds, SelectOre, OnOreMined);
+			// 시설 수치의 오차가 쌓여 마지막 채굴이 늦어지지 않도록 출격 전에 한 번만 반올림
+			double searchTime = Math.Round(searchSeconds, WorkTimeDecimalPlaces);
+			double miningTime = Math.Round(miningSeconds, WorkTimeDecimalPlaces);
+			Run.InitializeDrones(count, searchTime, miningTime, SelectOre, OnOreMined);
 			return true;
 		}
 
@@ -194,7 +200,10 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 현재 프레임의 가동 시간을 전달</summary>
 		private void Update()
 		{
-			UpdateDrilling(Time.deltaTime);
+			if (_lastDrillingFrame != Time.frameCount)
+			{
+				UpdateDrilling(Time.deltaTime);
+			}
 		}
 
 		/// <summary>LSH : 실제 굴착한 시간만 지층 깊이에 반영하고 출격 결과를 전달</summary>
@@ -205,9 +214,9 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			double previousTime = Run.Elapsed;
+			_lastDrillingFrame = Time.frameCount;
 			Run.Advance(seconds);
-			UpdateDepth(Run.Elapsed - previousTime);
+			UpdateDepth();
 
 			if (Run.State == DrillRunState.Result)
 			{
@@ -215,23 +224,18 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		/// <summary>LSH : 마지막 프레임에는 지층에 남은 거리까지만 굴착</summary>
-		private void UpdateDepth(double activeTime)
+		/// <summary>LSH : 지층에 아직 반영되지 않은 깊이만큼 굴착</summary>
+		private void UpdateDepth()
 		{
-			if (_depth == null)
+			if (_depth == null || _depth.DrillSpeed <= 0f)
 			{
 				return;
 			}
 
-			if (Run.IsMaxDepthReached && _depth.DrillSpeed > 0f)
-			{
-				activeTime = (DepthController.MaxDepth - _depth.CurrentDepth) / _depth.DrillSpeed;
-			}
-
-			_depth.AdvanceDrilling(activeTime);
+			_depth.AdvanceDrilling((Run.Depth - _depth.CurrentDepth) / _depth.DrillSpeed);
 		}
 
-		/// <summary>LSH : HUD에서 받은 출격 ID로 수동 귀환을 요청</summary>
+		/// <summary>LSH : 귀환 버튼이 굴착 갱신보다 먼저 눌려도 입력 시점까지의 작업을 반영</summary>
 		public bool TryReturn(Guid runId)
 		{
 			if (!Run.TryReturn(runId))
@@ -240,6 +244,16 @@ namespace MallangDriller.Drilling
 			}
 
 			if (Run.State == DrillRunState.Result)
+			if (Run.State != DrillRunState.Drilling || Run.RunId != runId)
+			{
+				return false;
+			}
+
+			if (_lastDrillingFrame != Time.frameCount)
+			{
+				UpdateDrilling(Time.deltaTime);
+			}
+
 			{
 				FinishRun();
 			}
@@ -310,6 +324,7 @@ namespace MallangDriller.Drilling
 			return true;
 		}
 
+			_lastDrillingFrame = Time.frameCount;
 		#endregion ===== 출격 / 굴착 처리 =====
 	}
 
