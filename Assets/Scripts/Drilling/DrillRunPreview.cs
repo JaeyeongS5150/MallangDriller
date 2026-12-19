@@ -17,6 +17,7 @@ namespace MallangDriller.Drilling
 		[SerializeField] private CFacilityManager _facilities;
 		[SerializeField] private CGoldManager _gold;
 		[SerializeField] private DepthController _depth;
+		[SerializeField] private bool _testHologram;
 
 		private DrillRunController _controller;
 		private CFacility_UpgradeCostTable _costTable;
@@ -24,6 +25,7 @@ namespace MallangDriller.Drilling
 		private string _fuelCheck;
 		private bool _showLastResult;
 		private bool _showDetails;
+		private bool _inputFocused;
 
 		#region ===== 출격 정보 =====
 
@@ -38,11 +40,32 @@ namespace MallangDriller.Drilling
 		{
 			_controller = GetComponent<DrillRunController>();
 			_costTable = GetComponent<CFacility_UpgradeCostTable>();
+			if (_dataSource == null)
+			{
+				_dataSource = GetComponent<DrillRunDataSource>();
+			}
+			if (_depth == null)
+			{
+				_depth = GetComponent<DepthController>();
+			}
+			if (_facilities == null)
+			{
+				_facilities = GetComponent<CFacilityManager>();
+			}
+			if (_gold == null)
+			{
+				_gold = GetComponent<CGoldManager>();
+			}
 		}
 
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결</summary>
 		private void OnEnable()
 		{
+			if (_dataSource == null)
+			{
+				return;
+			}
+
 			_dataSource.OnRunEnded += ShowSettlement;
 			if (_hud != null)
 			{
@@ -54,6 +77,11 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결 해제</summary>
 		private void OnDisable()
 		{
+			if (_dataSource == null)
+			{
+				return;
+			}
+
 			_dataSource.OnRunEnded -= ShowSettlement;
 			if (_hud != null)
 			{
@@ -84,6 +112,7 @@ namespace MallangDriller.Drilling
 			GUILayout.BeginArea(new Rect((Screen.width - width) * 0.5f, 8f, width, Screen.height - 8f));
 			GUILayout.BeginVertical(GUI.skin.box);
 			DrawPanel(_controller.Run);
+			_inputFocused = !string.IsNullOrEmpty(GUI.GetNameOfFocusedControl());
 			GUILayout.EndVertical();
 			GUILayout.EndArea();
 		}
@@ -91,7 +120,13 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 드론 이동을 가리지 않도록 굴착 중 상세 수치는 선택해서 표시</summary>
 		private void DrawPanel(DrillRun run)
 		{
-			if (_hud != null && (run.State == DrillRunState.Drilling || run.State == DrillRunState.Paused))
+			bool inRun = run.State == DrillRunState.Drilling || run.State == DrillRunState.Paused;
+			if (_testHologram && inRun)
+			{
+				DrawHologramControl(run);
+			}
+
+			if (_hud != null && _dataSource != null && inRun)
 			{
 				if (GUILayout.Button(_showDetails ? "상세 정보 닫기" : "상세 정보"))
 				{
@@ -132,7 +167,8 @@ namespace MallangDriller.Drilling
 					DroneState.Mining => $"{drone.Target.Name} 채굴 중",
 					_ => "종료"
 				};
-				GUILayout.Label($"드론 {drone.Number}   {task}   완료 {drone.CompletedCount}건   최근 광물 {drone.LastMined?.Name}");
+				string name = drone.IsHologram ? "홀로그램" : "드론";
+				GUILayout.Label($"{name} {drone.Number}   {task}   완료 {drone.CompletedCount}건   최근 광물 {drone.LastMined?.Name}");
 			}
 		}
 
@@ -187,6 +223,36 @@ namespace MallangDriller.Drilling
 		#endregion ===== 출격 정보 =====
 
 		#region ===== 테스트 입력 =====
+
+		/// <summary>LSH : 개인 씬에서 H 키로 홀로그램 드론 테스트</summary>
+		private void Update()
+		{
+			if (_testHologram && !_inputFocused && Input.GetKeyDown(KeyCode.H))
+			{
+				_controller.Run.TryActivateHologram(_testHologram);
+			}
+		}
+
+		/// <summary>LSH : 테스트용 발동 버튼과 남은 효과 시간 / 재사용 대기시간 표시</summary>
+		private void DrawHologramControl(DrillRun run)
+		{
+			if (run.IsHologramActive)
+			{
+				GUILayout.Label($"홀로그램 {run.HologramRemaining:F1}초   드론 {run.Drones.Count}대   탐지 속도 1.5배");
+			}
+			else if (run.HologramCooldownRemaining > 0d)
+			{
+				GUILayout.Label($"홀로그램 재사용까지 {run.HologramCooldownRemaining:F1}초");
+			}
+			else if (run.Fuel <= DrillRun.HologramFuelCost)
+			{
+				GUILayout.Label("홀로그램 드론   연료 부족");
+			}
+			else if (run.State == DrillRunState.Drilling && GUILayout.Button($"홀로그램 드론 [H]   연료 -{DrillRun.HologramFuelCost}"))
+			{
+				run.TryActivateHologram(_testHologram);
+			}
+		}
 
 		/// <summary>LSH : 석탄 회복 상한과 중복 보상을 각각 별도 출격으로 검수</summary>
 		private void CheckFuelRecovery(OreData coal)
@@ -344,7 +410,7 @@ namespace MallangDriller.Drilling
 			if (GUILayout.Button(paused ? "재개" : "일시정지"))
 			{
 				run.SetPaused(!paused);
-				_hud?.SetInteractable(_dataSource.IsRunning);
+				_hud?.SetInteractable(_dataSource != null && _dataSource.IsRunning);
 			}
 		}
 
@@ -360,7 +426,7 @@ namespace MallangDriller.Drilling
 				case DrillRunState.Paused:
 					GUILayout.Label($"굴착 속도 {_depth.DrillSpeed}m/s   최대 연료 {run.MaxFuel}");
 					DrawPauseButton(run);
-					if (_hud == null && run.State == DrillRunState.Drilling && GUILayout.Button("수동 귀환"))
+					if ((_hud == null || _dataSource == null) && run.State == DrillRunState.Drilling && GUILayout.Button("수동 귀환"))
 					{
 						_controller.TryReturn(run.RunId);
 					}
