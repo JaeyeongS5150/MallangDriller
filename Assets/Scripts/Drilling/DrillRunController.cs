@@ -28,6 +28,7 @@ namespace MallangDriller.Drilling
 		private int _lastDrillingFrame;
 
 		public DrillRun Run { get; } = new DrillRun();
+		internal DrillRunLog Log { get; } = new DrillRunLog();
 		internal OreData Coal => _ores.IsLoaded ? _ores.GetOreData(OreType.Coal) : null;
 		public DrillRunResult LastResult { get; private set; }
 		public double HighestDepth => Math.Max(Run.Depth, _depth?.HighestDepth ?? LastResult?.HighestDepth ?? 0d);
@@ -173,6 +174,10 @@ namespace MallangDriller.Drilling
 			else
 			{
 				_stored[storageOre] = GetStoredAmount(storageOre) + 1;
+				if (storageOre == EOre.Iron && _storage != null)
+				{
+					Log.RecordIron(Run.Elapsed);
+				}
 			}
 
 			RewardProcessed?.Invoke(runId, rewardId, storageOre, overflow);
@@ -216,6 +221,7 @@ namespace MallangDriller.Drilling
 
 			_lastDrillingFrame = Time.frameCount;
 			Run.Advance(seconds);
+			Log.RecordDepth(Run.Depth, _strata?.StratumDatas);
 			UpdateDepth();
 
 			if (Run.State == DrillRunState.Result)
@@ -238,12 +244,6 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 귀환 버튼이 굴착 갱신보다 먼저 눌려도 입력 시점까지의 작업을 반영</summary>
 		public bool TryReturn(Guid runId)
 		{
-			if (!Run.TryReturn(runId))
-			{
-				return false;
-			}
-
-			if (Run.State == DrillRunState.Result)
 			if (Run.State != DrillRunState.Drilling || Run.RunId != runId)
 			{
 				return false;
@@ -254,6 +254,12 @@ namespace MallangDriller.Drilling
 				UpdateDrilling(Time.deltaTime);
 			}
 
+			if (!Run.TryReturn(runId))
+			{
+				return false;
+			}
+
+			if (Run.State == DrillRunState.Result)
 			{
 				FinishRun();
 			}
@@ -270,6 +276,7 @@ namespace MallangDriller.Drilling
 			}
 
 			LastResult = new DrillRunResult(Run, HighestDepth, _stored, _overflow);
+			Log.FinishRun(LastResult);
 			_depth?.StopDrilling();
 			RunEnded?.Invoke(LastResult);
 		}
@@ -317,14 +324,16 @@ namespace MallangDriller.Drilling
 			}
 
 			_storage = storage;
+			_lastDrillingFrame = Time.frameCount;
 			_stored.Clear();
 			_overflow.Clear();
+			Log.StartRun(speed);
+			Log.RecordDepth(0d, _strata?.StratumDatas);
 			_depth?.StartExpedition(speed);
 			Run.NotifyDroneStates();
 			return true;
 		}
 
-			_lastDrillingFrame = Time.frameCount;
 		#endregion ===== 출격 / 굴착 처리 =====
 	}
 
@@ -341,6 +350,7 @@ namespace MallangDriller.Drilling
 		public double Depth { get; }
 		public double HighestDepth { get; }
 		public int CoalCount { get; }
+		public int CompletedCount { get; }
 
 		/// <summary>LSH : 결과 화면에 전달할 종료 사유와 굴착 수치를 보관</summary>
 		public DrillRunResult(Guid runId, string endReason, double elapsed, double depth, double highestDepth)
@@ -359,6 +369,7 @@ namespace MallangDriller.Drilling
 			: this(run.RunId, run.EndReason, run.Elapsed, run.Depth, highestDepth)
 		{
 			CoalCount = run.FuelHistory.Count;
+			CompletedCount = run.CompletedCount;
 			_stored = new Dictionary<EOre, int>(stored);
 			_overflow = new Dictionary<EOre, int>(overflow);
 		}
