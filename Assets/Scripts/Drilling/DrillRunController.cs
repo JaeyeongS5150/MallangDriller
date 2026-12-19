@@ -91,6 +91,12 @@ namespace MallangDriller.Drilling
 			return _oreSelector.SelectOre(_strata.GetStratumAtDepth(depth).StratumType);
 		}
 
+		/// <summary>LSH : 화면 광물을 대신 표시할 때 채굴 대상과 같은 스프라이트를 조회</summary>
+		internal Sprite GetOreSprite(int oreId)
+		{
+			return _ores.GetSpriteByOreID(oreId);
+		}
+
 		/// <summary>LSH : 이번 출격에서 한도 안에 획득한 광물 수량을 조회</summary>
 		public int GetStoredAmount(EOre ore)
 		{

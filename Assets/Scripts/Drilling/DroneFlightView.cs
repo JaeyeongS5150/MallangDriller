@@ -41,6 +41,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 작업 변경을 구독하고 진행 중인 드론을 다시 표시</summary>
 		private void OnEnable()
 		{
+			_controller.GetComponent<DrillRunDataSource>()?.ConnectDroneView(this);
 			_controller.Run.DroneWorkChanged += HandleWorkChanged;
 			if (_controller.Run.State == DrillRunState.Drilling || _controller.Run.State == DrillRunState.Paused)
 			{
@@ -111,6 +112,7 @@ namespace MallangDriller.Drilling
 			Flight flight = GetFlight(drone.Number);
 			ReleaseOre(flight);
 			flight.Body.enabled = drone.State != DroneState.Stopped;
+			flight.Body.color = drone.IsHologram ? new Color(0.4f, 0.9f, 1f, 0.7f) : Color.white;
 
 			if (drone.State == DroneState.Mining)
 			{
@@ -177,7 +179,8 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 화면에서 광물이 사라져도 기존 보상 종류를 유지해 채굴 위치를 표시</summary>
 		private void ShowMarker(Flight flight, OreData ore)
 		{
-			flight.Marker.Initialize(ore, _controller.CurrentStratum, null, flight.OrePosition);
+			Sprite sprite = _controller.GetOreSprite(ore.ID);
+			flight.Marker.Initialize(ore, _controller.CurrentStratum, sprite, flight.OrePosition);
 			flight.Marker.gameObject.SetActive(true);
 		}
 
