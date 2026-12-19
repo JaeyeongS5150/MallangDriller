@@ -57,7 +57,8 @@ namespace MallangDriller.Drilling
 		public double Depth => IsMaxDepthReached ? DepthController.MaxDepth : _speed * Elapsed;
 		public double MaxFuel { get; private set; }
 		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
-		public double RecoveredFuel => _fuelEndTime - MaxFuel;
+		public double RecoveredFuel { get; private set; }
+		internal event Action<double, double> FuelSpent;
 		public event Action<Guid> FuelDepleted;
 		public event Action<MiningDrone> DroneWorkChanged;
 
@@ -81,6 +82,7 @@ namespace MallangDriller.Drilling
 			_targetTime = DepthController.MaxDepth / _speed;
 			MaxFuel = fuelCapacity;
 			_fuelEndTime = MaxFuel;
+			RecoveredFuel = 0d;
 			Elapsed = 0d;
 			_processedRewards.Clear();
 			_fuelHistory.Clear();
@@ -106,6 +108,11 @@ namespace MallangDriller.Drilling
 			while (Elapsed < frameEnd && State == DrillRunState.Drilling)
 			{
 				double nextTime = Math.Min(_fuelEndTime, _targetTime);
+				if (IsHologramActive)
+				{
+					nextTime = Math.Min(nextTime, _hologramEndTime);
+				}
+
 				foreach (MiningDrone drone in _drones)
 				{
 					nextTime = Math.Min(nextTime, drone.NextWorkTime);
@@ -130,6 +137,84 @@ namespace MallangDriller.Drilling
 
 		#endregion ===== 굴착 처리 =====
 
+		#region ===== 홀로그램 드론 =====
+
+		public const double HologramFuelCost = 10d;
+		private const double HologramDuration = 10d;
+		private const double HologramCooldown = 30d;
+		private const double HologramSearchSpeed = 1.5d;
+
+		private double _hologramEndTime;
+		private double _hologramReadyTime;
+		private int _baseDroneCount;
+		private Action<Guid, Guid, int, int> _onOreMined;
+
+		public bool IsHologramActive => _hologramEndTime > 0d;
+		public double HologramRemaining => Math.Max(0d, _hologramEndTime - Elapsed);
+		public double HologramCooldownRemaining => _hologramReadyTime - Elapsed > TimeToleranceSeconds
+			? _hologramReadyTime - Elapsed : 0d;
+
+		/// <summary>LSH : 홀로그램 드론 발동 조건 확인</summary>
+		public bool CanActivateHologram(bool isUnlocked)
+		{
+			if (!isUnlocked || State != DrillRunState.Drilling)
+			{
+				return false;
+			}
+
+			if (_processingDrones || _baseDroneCount <= 0)
+			{
+				return false;
+			}
+
+			return !IsHologramActive && HologramCooldownRemaining == 0d && Fuel > HologramFuelCost;
+		}
+
+		/// <summary>LSH : 연료를 차감하고 운용 중인 드론 수만큼 홀로그램을 투입</summary>
+		public bool TryActivateHologram(bool isUnlocked)
+		{
+			if (!CanActivateHologram(isUnlocked))
+			{
+				return false;
+			}
+
+			_fuelEndTime -= HologramFuelCost;
+			_hologramEndTime = Elapsed + HologramDuration;
+			_hologramReadyTime = Elapsed + HologramCooldown;
+
+			for (int i = 0; i < _baseDroneCount; i++)
+			{
+				MiningDrone drone = _drones[i];
+				drone.SetSearchSpeed(Elapsed, HologramSearchSpeed);
+
+				MiningDrone hologram = drone.CreateHologram(_drones.Count + 1);
+				hologram.OreMined += _onOreMined;
+				hologram.SetSearchSpeed(Elapsed, HologramSearchSpeed);
+				hologram.StartSearch(Elapsed);
+				_drones.Add(hologram);
+			}
+
+			NotifyDroneStates(_baseDroneCount);
+			FuelSpent?.Invoke(Fuel, MaxFuel);
+			return true;
+		}
+
+		/// <summary>LSH : 원본의 탐지 속도를 복구하고 홀로그램의 미완료 작업과 광물 예약을 해제</summary>
+		private void EndHologram()
+		{
+			_hologramEndTime = 0d;
+			for (int i = 0; i < _baseDroneCount; i++)
+			{
+				_drones[i].SetSearchSpeed(Elapsed, 1d);
+				_drones[_baseDroneCount + i].Stop();
+			}
+
+			NotifyDroneStates(_baseDroneCount);
+			_drones.RemoveRange(_baseDroneCount, _baseDroneCount);
+		}
+
+		#endregion ===== 홀로그램 드론 =====
+
 		#region ===== 드론과 채굴 보상 =====
 
 		/// <summary>LSH : 출격 전에 시설 레벨에 맞는 수의 드론을 준비</summary>
@@ -137,20 +222,22 @@ namespace MallangDriller.Drilling
 			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
 		{
 			_drones.Clear();
+			_onOreMined = onOreMined;
 			for (int i = 0; i < count; i++)
 			{
 				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, selectOre, i + 1);
 				drone.OreMined += onOreMined;
 				_drones.Add(drone);
 			}
+			_baseDroneCount = _drones.Count;
 		}
 
-		/// <summary>LSH : 출격 시작과 종료 시 모든 드론의 상태를 광맥 연출에 전달</summary>
-		internal void NotifyDroneStates()
+		/// <summary>LSH : 투입하거나 회수한 드론의 상태를 광맥 연출에 전달</summary>
+		internal void NotifyDroneStates(int startIndex = 0)
 		{
-			foreach (MiningDrone drone in _drones)
+			for (int i = startIndex; i < _drones.Count; i++)
 			{
-				DroneWorkChanged?.Invoke(drone);
+				DroneWorkChanged?.Invoke(_drones[i]);
 			}
 		}
 
@@ -169,6 +256,12 @@ namespace MallangDriller.Drilling
 
 					drone.Advance(RunId, Elapsed, _speed);
 					DroneWorkChanged?.Invoke(drone);
+				}
+
+				// 효과 종료 시각에 끝난 채굴까지 보상을 지급
+				if (IsHologramActive && Elapsed >= _hologramEndTime)
+				{
+					EndHologram();
 				}
 			}
 			finally
@@ -194,6 +287,7 @@ namespace MallangDriller.Drilling
 			{
 				double before = Fuel;
 				_fuelEndTime = Math.Min(_fuelEndTime + ore.FuelRecovery, Elapsed + MaxFuel);
+				RecoveredFuel += Fuel - before;
 				_fuelHistory.Add(new FuelRecoveryRecord(rewardId, Elapsed, before, Fuel));
 			}
 
@@ -225,6 +319,12 @@ namespace MallangDriller.Drilling
 		private void EndRun()
 		{
 			State = DrillRunState.Result;
+			_hologramReadyTime = 0d;
+			if (IsHologramActive)
+			{
+				EndHologram();
+			}
+
 			if (IsMaxDepthReached)
 			{
 				EndReason = "엔딩";

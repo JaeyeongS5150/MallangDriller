@@ -13,13 +13,16 @@ namespace MallangDriller.Drilling
 	public sealed class MiningDrone
 	{
 		private double _searchSeconds;
+		private double _searchSpeed = 1d;
 		private double _miningSeconds;
 		private readonly Func<double, OreData> _selectOre;
 		private double _nextTime;
 
+		private double SearchDuration => _searchSeconds / _searchSpeed;
 		internal double NextWorkTime => _nextTime;
 		internal Guid LastRewardId { get; private set; }
 		public int Number { get; }
+		public bool IsHologram { get; private set; }
 		public DroneState State { get; private set; }
 		public OreData Target { get; private set; }
 		public OreData LastMined { get; private set; }
@@ -51,21 +54,42 @@ namespace MallangDriller.Drilling
 			_miningSeconds = miningSeconds;
 		}
 
-		/// <summary>LSH : 출격 기록을 비우고 첫 탐지를 시작</summary>
-		internal void StartSearch()
+		/// <summary>LSH : 원본의 작업 시간과 광물 추첨 방식만 복사해 새 드론을 생성</summary>
+		internal MiningDrone CreateHologram(int number)
+		{
+			return new MiningDrone(_searchSeconds, _miningSeconds, _selectOre, number)
+			{
+				IsHologram = true
+			};
+		}
+
+		/// <summary>LSH : 현재 탐지 진행률을 유지하면서 탐지 속도만 변경</summary>
+		internal void SetSearchSpeed(double elapsed, double speed)
+		{
+			if (State == DroneState.Searching)
+			{
+				double remaining = (_nextTime - elapsed) * _searchSpeed;
+				_nextTime = elapsed + remaining / speed;
+			}
+
+			_searchSpeed = speed;
+		}
+
+		/// <summary>LSH : 작업 기록을 비우고 드론 투입 시점부터 첫 탐지를 시작</summary>
+		internal void StartSearch(double elapsed = 0d)
 		{
 			State = DroneState.Searching;
 			Target = null;
 			LastMined = null;
 			LastRewardId = Guid.Empty;
 			CompletedCount = 0;
-			_nextTime = _searchSeconds;
+			_nextTime = elapsed + SearchDuration;
 		}
 
 		/// <summary>LSH : 굴착 가동 시간을 기준으로 현재 탐지 / 채굴 진행률을 계산</summary>
 		internal double GetWorkProgress(double elapsed)
 		{
-			double duration = State == DroneState.Mining ? _miningSeconds : _searchSeconds;
+			double duration = State == DroneState.Mining ? _miningSeconds : SearchDuration;
 			return 1d - (_nextTime - elapsed) / duration;
 		}
 
@@ -86,7 +110,7 @@ namespace MallangDriller.Drilling
 					Target = null;
 					State = DroneState.Searching;
 					CompletedCount++;
-					_nextTime += _searchSeconds;
+					_nextTime += SearchDuration;
 					LastRewardId = Guid.NewGuid();
 					OreMined?.Invoke(runId, LastRewardId, LastMined.ID, 1);
 				}

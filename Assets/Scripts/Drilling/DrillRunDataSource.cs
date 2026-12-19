@@ -31,7 +31,38 @@ namespace MallangDriller.Drilling
 
 		#endregion ===== 굴착 정보 =====
 
+		#region ===== 홀로그램 드론 =====
+
+		private bool _hologramUnlocked;
+
+		public bool CanActivateHologram => _controller.Run.CanActivateHologram(_hologramUnlocked);
+		public double HologramRemaining => _controller.Run.HologramRemaining;
+		public double HologramCooldownRemaining => _controller.Run.HologramCooldownRemaining;
+
+		/// <summary>LSH : AS02 퀘스트 완료 여부를 받아 홀로그램 드론 사용을 허용</summary>
+		public void SetHologramUnlocked(bool unlocked)
+		{
+			_hologramUnlocked = unlocked;
+		}
+
+		/// <summary>LSH : HUD에서 홀로그램 드론 발동을 요청</summary>
+		public bool TryActivateHologram()
+		{
+			return _controller.Run.TryActivateHologram(_hologramUnlocked);
+		}
+
+		#endregion ===== 홀로그램 드론 =====
+
 		#region ===== 이벤트 연결 =====
+
+		/// <summary>LSH : 프리팹에 드론 위치 참조가 없으면 같은 출격의 드론 연출을 연결</summary>
+		internal void ConnectDroneView(DroneFlightView view)
+		{
+			if (_droneView == null || !_droneView.isActiveAndEnabled)
+			{
+				_droneView = view;
+			}
+		}
 
 		/// <summary>LSH : 굴착과 지층 변경 이벤트 등록</summary>
 		private void OnEnable()
@@ -52,6 +83,7 @@ namespace MallangDriller.Drilling
 			_depth.OnDepthChanged += HandleDepthChanged;
 			_depth.OnHighestDepthChanged += RaiseHighestDepthChanged;
 			_strata.OnStratumChanged += RaiseStratumChanged;
+			_controller.Run.FuelSpent += RaiseFuelChanged;
 			_controller.RewardProcessed += HandleReward;
 			_controller.RunEnded += HandleRunEnded;
 		}
@@ -63,6 +95,7 @@ namespace MallangDriller.Drilling
 			_depth.OnDepthChanged -= HandleDepthChanged;
 			_depth.OnHighestDepthChanged -= RaiseHighestDepthChanged;
 			_strata.OnStratumChanged -= RaiseStratumChanged;
+			_controller.Run.FuelSpent -= RaiseFuelChanged;
 			_controller.RewardProcessed -= HandleReward;
 			_controller.RunEnded -= HandleRunEnded;
 		}
