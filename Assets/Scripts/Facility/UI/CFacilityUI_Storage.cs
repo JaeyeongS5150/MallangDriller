@@ -6,21 +6,16 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CFacilityUI_Storage : MonoBehaviour
+public class CFacilityUI_Storage : CFacilityPopupUI
 {
     #region 인스펙터
 
     [Header("창고 UI / 각 갯수를 표시할 텍스트 오브젝트")]
-    [SerializeField] private Canvas _storageUI;
-
     [SerializeField] private TMP_Text _copperCount;
     [SerializeField] private TMP_Text _ironCount;
     [SerializeField] private TMP_Text _goldCount;
     [SerializeField] private TMP_Text _diamondCount;
     [SerializeField] private TMP_Text _abyssiteCount;
-
-    [SerializeField] private Button _enableUIButton;
-    [SerializeField] private Button _disableUIButton;
 
     #endregion
 
@@ -34,9 +29,6 @@ public class CFacilityUI_Storage : MonoBehaviour
     public void SetUIData(Dictionary<EOre, CStorage_Data> runtimeData)
     {
         _runtimeData = runtimeData;
-
-        _enableUIButton.onClick.AddListener(OnClickEnableStorageUI);
-        _disableUIButton.onClick.AddListener(OnClickDisableStorageUI);
 
         EOre[] ores = (EOre[])Enum.GetValues(typeof(EOre));
 
@@ -90,8 +82,6 @@ public class CFacilityUI_Storage : MonoBehaviour
         }
 
         RefreshUI();
-
-        _storageUI.enabled = false;
     }
 
     public void RefreshUI()
@@ -126,15 +116,5 @@ public class CFacilityUI_Storage : MonoBehaviour
 
             _UIData[ore].text = $"{count}/{max}";
         }
-    }
-
-    private void OnClickEnableStorageUI()
-    {
-        _storageUI.enabled = true;
-    }
-
-    private void OnClickDisableStorageUI()
-    {
-        _storageUI.enabled = false;
     }
 }

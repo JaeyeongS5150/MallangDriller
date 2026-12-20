@@ -4,12 +4,6 @@ using UnityEngine;
 
 public class CGoldManager : MonoBehaviour
 {
-    #region 인스펙터
-
-    [SerializeField] private CTest_UI _testUI;
-
-    #endregion
-
     #region 내부변수
 
     private int _gold = 0;
@@ -25,7 +19,9 @@ public class CGoldManager : MonoBehaviour
     {
         _gold += gold;
 
-        _testUI.RefreshGold();
+        CGoldUI.Instance.Refresh();
+
+        Debug.Log($"골드 벌음 : {gold}");
     }
 
     public bool UseGold(int gold)
@@ -36,7 +32,7 @@ public class CGoldManager : MonoBehaviour
 
             _gold -= gold;
 
-            _testUI.RefreshGold();
+            CGoldUI.Instance.Refresh();
 
             return true;
         }

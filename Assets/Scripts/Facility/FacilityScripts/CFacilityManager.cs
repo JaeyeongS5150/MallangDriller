@@ -60,16 +60,16 @@ public enum EFacility
 public class CFacilityManager : MonoBehaviour
 {
     #region 인스펙터
-    [Header("테스트")]
-    [SerializeField] private CTest_StorageUI _testStorageUI;
 
     [Header("기본 정보 : 최대 레벨, 업그레이드 비용 테이블, 골드 관리자")]
     [SerializeField] private int _maxLevel = 15;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
+    [SerializeField] private CFacilityUIManager _UIManager;
 
     [Header("시설의 UI 데이터 넣기")]
-    [SerializeField] private CRuntimeFacility_Storage _storage = new CRuntimeFacility_Storage();
+    [SerializeField] private CRuntimeFacility_Storage _storage;
+    [SerializeField] private CRuntimeFacility_Exchange _exchange;
 
     #endregion
 
@@ -93,7 +93,7 @@ public class CFacilityManager : MonoBehaviour
 
     #region 프로퍼티
 
-    public CRuntimeFacility_Storage Storage => _storage;
+    public CFacilityDataStore Data => _data;
 
     #endregion
 
@@ -148,15 +148,17 @@ public class CFacilityManager : MonoBehaviour
 
         // 런타임 시설에 데이터 설정
         _storage.Initialize(_data);
+        _exchange.Initialize(_data);
 
-
-        #region 테스트 UI
-
-        _testStorageUI.InputStorageRuntimeData(_storage);
-
-        #endregion
+        // 시설 UI 설정
+        _UIManager.InitializeUIManager();
 
         Debug.Log("초기화 완료");
+    }
+
+    private void OnDisable()
+    {
+        _UIManager.DisableManager();
     }
 
     /// <summary>
@@ -306,6 +308,41 @@ public class CFacilityManager : MonoBehaviour
                 break;
         }
     }
+
+    /// <summary>
+    /// BSU : 시설의 레벨만 가지고 오기
+    /// </summary>
+    /// <param name="facility"></param>
+    /// <returns></returns>
+    public int GetFacilityLevel(EFacility facility)
+    {
+        switch (facility)
+        {
+            case EFacility.None:
+                Debug.Log("GetFacilityLevel : None");
+                return 0;
+
+            case EFacility.Drill:
+                return _drillLevel;
+
+            case EFacility.FuelTank:
+                return _fuelTankLevel;
+
+            case EFacility.Storage:
+                return _storageLevel;
+
+            case EFacility.Drone:
+                return _droneLevel;
+
+            case EFacility.Exchange:
+                return _exchangeLevel;
+
+            default:
+                Debug.LogWarning($"GetFacilityLevel : 처리되지 않은 시설 타입 ({facility})");
+                return 0;
+        }
+    }
+
 
     /// <summary>
     /// BSU : 현 시점의 시설 데이터 가져오기
