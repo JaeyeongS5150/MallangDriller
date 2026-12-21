@@ -15,6 +15,5 @@ MonoBehaviour:
   _stratumType: 1
   _stratumName: "\uAD6C\uAC041"
   _startDepth: 0
-  _backgroundSprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6,
-    type: 3}
+  _backgroundSprite: {fileID: 425290928, guid: e0aa2401233ea1142b22868abb10eb4d, type: 3}
   _backgroundColor: {r: 0.97735846, g: 0.41122815, b: 0.41122815, a: 1}

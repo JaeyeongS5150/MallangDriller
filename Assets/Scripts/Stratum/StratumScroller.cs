@@ -41,9 +41,12 @@ public class StratumScroller : MonoBehaviour
     public float ScrollSpeed => _scrollSpeed;
     public float ScrollDelta => _scrollDelta;
 
-    private float DisplayTop => _mainCamera.transform.position.y + _mainCamera.orthographicSize + _verticalPadding;
-    private float DisplayBottom => _mainCamera.transform.position.y - _mainCamera.orthographicSize - _verticalPadding;
-    private float DisplayWidth => _mainCamera.orthographicSize * 2f * _mainCamera.aspect + _horizontalPadding * 2f;
+    public float DisplayTop => _mainCamera.transform.position.y + _mainCamera.orthographicSize + _verticalPadding;
+    public float DisplayBottom => _mainCamera.transform.position.y - _mainCamera.orthographicSize - _verticalPadding;
+    public float DisplayWidth => _mainCamera.orthographicSize * 2f * _mainCamera.aspect + _horizontalPadding * 2f;
+
+    public bool IsInitialized => _isInitialized;
+    public float ActualDisplayWidth => Mathf.Min(DisplayWidth, _backgroundWidth);
 
     #endregion ==== 프로퍼티 ====
 
@@ -305,6 +308,29 @@ public class StratumScroller : MonoBehaviour
         Vector2 spriteSize = spriteMask.sprite.bounds.size;
 
         spriteMask.transform.localScale = new Vector3(width / spriteSize.x, height / spriteSize.y, 1f);
+    }
+
+    /// <summary>SJY : 월드 Y 좌표에 해당하는 굴착 깊이 반환</summary>
+    public double GetDepthAtWorldY(float worldY)
+    {
+        double scrollRatio = GetScrollRatio();
+
+        if (scrollRatio <= 0d)
+        {
+            return _depthController.CurrentDepth;
+        }
+
+        double depth = _depthController.CurrentDepth + (_drillTip.position.y - worldY) / scrollRatio;
+
+        return Math.Min(Math.Max(depth, 0d), DepthController.MaxDepth);
+    }
+
+    /// <summary>SJY : 월드 Y 좌표에 해당하는 지층 데이터 반환</summary>
+    public StratumData GetStratumAtWorldY(float worldY)
+    {
+        double depth = GetDepthAtWorldY(worldY);
+
+        return _stratumController.GetStratumAtDepth(depth);
     }
 
     #endregion ==== 레이어 마스크 ====
