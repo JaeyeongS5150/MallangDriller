@@ -57,7 +57,11 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
             }
         }
 
-        _storageUI.SetUIData(_runtimeData);
+        // 지하 굴착 씬은 창고 팝업 없이 재고만 사용
+        if (_storageUI != null)
+        {
+            _storageUI.SetUIData(_runtimeData);
+        }
     }
 
     protected override void InputRuntimeData()
@@ -81,7 +85,15 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
             }
         }
 
-        _storageUI.RefreshUI();
+        RefreshStorageUI();
+    }
+
+    private void RefreshStorageUI()
+    {
+        if (_storageUI != null)
+        {
+            _storageUI.RefreshUI();
+        }
     }
 
     /// <summary>
@@ -122,7 +134,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
         if (targetData.IncreaseCount())
         {
-            _storageUI.RefreshUI();
+            RefreshStorageUI();
             return true;
         }
 
@@ -145,7 +157,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
         if (targetData.DcreaseCount(amount))
         {
-            _storageUI.RefreshUI();
+            RefreshStorageUI();
             return true;
         }
 
@@ -165,7 +177,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
             {
                 pair.Value?.MakeZero();
             }
-            _storageUI.RefreshUI();
+            RefreshStorageUI();
             return;
         }
 
@@ -177,7 +189,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
         if (_runtimeData.TryGetValue(ore, out CStorage_Data targetData) && targetData != null)
         {
             targetData.MakeZero();
-            _storageUI.RefreshUI();
+            RefreshStorageUI();
         }
         else
         {
