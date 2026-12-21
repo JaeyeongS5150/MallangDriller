@@ -2,10 +2,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable]
-public abstract class CRuntimeFacility
+public abstract class CRuntimeFacility : MonoBehaviour
 {
     protected CFacilityDataStore _data;
+
+    #region 프로퍼티
+
+    public CFacilityDataStore Data => _data;
+
+    #endregion
 
     /// <summary>
     /// BSU : 외부에서 초기화 호출용

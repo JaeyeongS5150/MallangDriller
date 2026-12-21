@@ -15,7 +15,6 @@ public enum EOre
 }
 
 // CStorage => CRuntimeFacility_Storage로 변경
-[System.Serializable]
 public class CRuntimeFacility_Storage : CRuntimeFacility
 {
     #region 인스펙터
@@ -95,6 +94,15 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
     }
 
     /// <summary>
+    /// BSU : 광물의 현재 보유량만 표시
+    /// </summary>
+    /// <returns></returns>
+    public int GetOreAmount(EOre ore)
+    {
+        return _runtimeData[ore].GetCount();
+    }
+
+    /// <summary>
     /// BSU : 외부에서 광물 획득했을 때 호출
     /// </summary>
     /// <param name="ore"></param>
@@ -121,7 +129,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
         return false;
     }
 
-    public bool RemoveOre(EOre ore)
+    public bool RemoveOre(EOre ore, int amount = 1)
     {
         if (ore == EOre.None)
         {
@@ -135,7 +143,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
             return false;
         }
 
-        if (targetData.DcreaseCount())
+        if (targetData.DcreaseCount(amount))
         {
             _storageUI.RefreshUI();
             return true;
