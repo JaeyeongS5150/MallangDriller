@@ -2039,7 +2039,7 @@ MonoBehaviour:
   _currentGold: {fileID: 146084367}
   _earnGold: {fileID: 302136829}
   _goldManager: {fileID: 2017403615}
-  _earnGoldAmount: 1000
+  _earnGoldAmount: 100000
 --- !u!1 &1480000501
 GameObject:
   m_ObjectHideFlags: 0
@@ -2593,7 +2593,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba5c9eeb5df09634b83ef22065a89648, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _storageUI: {fileID: 0}
 --- !u!114 &2017403619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2625,6 +2624,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d57fc178d91796646a0692c96607f5a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _maxLevel: 15
+  _facilityManager: {fileID: 2017403617}
   _drillUpgradeCost: {fileID: 11400000, guid: b904fecc7f3cdb14db1dbe1aab5a09ee, type: 2}
   _fuelTankUpgradeCost: {fileID: 11400000, guid: 89c9dfc165a22dc489e4c8e441a360ef,
     type: 2}

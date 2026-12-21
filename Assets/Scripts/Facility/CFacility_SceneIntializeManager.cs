@@ -16,7 +16,7 @@ public class CFacility_SceneInitializeManager : MonoBehaviour
 
     #endregion
 
-    private void Awake()
+    private void Start()
     {
         InitializeScene();
     }
@@ -31,9 +31,19 @@ public class CFacility_SceneInitializeManager : MonoBehaviour
             _facilityManager.Initialize();
         }
 
+        else
+        {
+            Debug.Log("SceneInitializeManager : 시설 매니저가 null입니다");
+        }
+
         if (_facilityUIManager != null)
         {
             _facilityUIManager.Initialize();
+        }
+
+        else
+        {
+            Debug.Log("SceneInitializeManager : UI 매니저가 null입니다");
         }
     }
 }

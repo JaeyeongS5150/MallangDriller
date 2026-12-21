@@ -91,7 +91,7 @@ public class CFacilityManager : MonoBehaviour
     private bool _isInitialized;
     private Dictionary<EFacility, FacilityUpgradeHandler> _upgradeHandlers;
 
-    private sealed class FacilityUpgradeHandler
+    private class FacilityUpgradeHandler
     {
         public string Label;
         public Func<int> GetLevel;
@@ -245,44 +245,46 @@ public class CFacilityManager : MonoBehaviour
         };
     }
 
-    private void OnDisable()
-    {
-    }
-
     /// <summary>
     /// BSU : 시설 레벨 업 & 변경된 레벨을 기반으로 _data 및 UI에 반영
     /// </summary>
     /// <param name="facility"></param>
     public void FacilityLevelUp(EFacility facility)
     {
-        EnsureInitialized();
+        EnsureInitialized(); // 이니셜라이즈 이전에 레벨업 호출 막기 위함
 
         if (facility == EFacility.None)
         {
             Debug.Log("시설 변수가 비었음 체크 요망");
+
             return;
         }
 
         if (_upgradeHandlers == null || !_upgradeHandlers.TryGetValue(facility, out FacilityUpgradeHandler handler))
         {
             Debug.LogWarning($"FacilityLevelUp : 처리되지 않은 시설 타입 ({facility})");
+
             return;
         }
 
         int currentLevel = handler.GetLevel();
+
         if (currentLevel >= _maxLevel)
         {
             Debug.Log($"{handler.Label} 시설 레벨 최대");
+
             return;
         }
 
         int cost = 0;
+
         if (_costTable != null)
         {
-            cost = _costTable.GetUpgradeCost(facility);
+            _costTable.GetUpgradeCost(facility, out cost);
         }
 
         bool paid = false;
+
         if (_goldManager != null)
         {
             paid = _goldManager.UseGold(cost);
@@ -291,13 +293,16 @@ public class CFacilityManager : MonoBehaviour
         if (!paid)
         {
             int currentGold = _goldManager != null ? _goldManager.GetGold() : 0;
+
             Debug.Log($"{handler.Label} 업그레이드 비용 부족 {cost - currentGold}");
+
             return;
         }
 
         Debug.Log($"{handler.Label} 시설 레벨 업");
 
         int nextLevel = currentLevel + 1;
+
         handler.SetLevel(nextLevel);
         handler.ApplyLevelDataToStore();
 
@@ -334,26 +339,35 @@ public class CFacilityManager : MonoBehaviour
         switch (facility)
         {
             case EFacility.None:
+
                 Debug.Log("GetFacilityLevel : None");
+
                 return 0;
 
             case EFacility.Drill:
+
                 return _drillLevel;
 
             case EFacility.FuelTank:
+
                 return _fuelTankLevel;
 
             case EFacility.Storage:
+
                 return _storageLevel;
 
             case EFacility.Drone:
+
                 return _droneLevel;
 
             case EFacility.Exchange:
+
                 return _exchangeLevel;
 
             default:
+
                 Debug.LogWarning($"GetFacilityLevel : 처리되지 않은 시설 타입 ({facility})");
+
                 return 0;
         }
     }

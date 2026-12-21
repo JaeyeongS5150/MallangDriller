@@ -73,8 +73,29 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
             return;
         }
 
-        int cost = _upgradeCostTable.GetUpgradeCost(_currentFacility);
-        _upgradeCostText.text = $"{cost}G";
+        if (_upgradeCostTable == null || _facilityManager == null)
+        {
+            return;
+        }
+
+        if (_upgradeCostTable.GetUpgradeCost(_currentFacility, out int cost))
+        {
+            _upgradeCostText.text = $"{cost}G";
+
+            if (_upgradeButton != null)
+            {
+                _upgradeButton.interactable = true;
+            }
+        }
+        else
+        {
+            _upgradeCostText.text = "Lv Max";
+
+            if (_upgradeButton != null)
+            {
+                _upgradeButton.interactable = false;
+            }
+        }
 
         if (!_displayMap.TryGetValue(_currentFacility, out var meta))
         {
