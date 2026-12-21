@@ -1,96 +1,184 @@
-﻿using System.Collections;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class CFacilityUpgradeUI : CFacilityPopupUI
+public class CFacilityUpgradeUI : CFacilityPopupUIBase
 {
     #region 인스펙터
 
     [Header("Upgrade")]
-    [SerializeField] protected Button _upgrade;
+    [SerializeField] private Button _upgradeButton;
 
     [Header("텍스트")]
-    [SerializeField] protected TMP_Text _upgradeCostText;
-    [SerializeField] protected TMP_Text _facilityInformation;
+    [SerializeField] private TMP_Text _upgradeCostText;
+    [SerializeField] private TMP_Text _facilityInformation;
 
-    [Header("FacilityManager와 연동할 시설")]
-    [SerializeField] protected CFacilityManager _facilityManager;
-    [SerializeField] protected CFacility_UpgradeCostTable _upgradeCostTable;
-    [SerializeField] protected EFacility _facility;
+    [Header("연동 데이터")]
+    [SerializeField] private CFacilityManager _facilityManager;
+    [SerializeField] private CFacility_UpgradeCostTable _upgradeCostTable;
+    [SerializeField] private List<CFacilityDisplaySO> _displayDataList = new();
 
     #endregion
 
     #region 내부변수
 
+    private EFacility _currentFacility = EFacility.None;
+    private readonly Dictionary<EFacility, CFacilityDisplaySO> _displayMap = new(); // 초기에 이니셜라이즈 하고 변경 없음
+    private Dictionary<EFacility, Func<CFacilityManager, string>> _statFormatters;
+
     #endregion
 
-    public override void EnablePopup()
+    /// <summary>
+    /// BSU : UI 이니셜라이저
+    /// </summary>
+    /// <param name="uiManager"></param>
+    public override void Initialize(CFacilityUIManager uiManager)
     {
-        base.EnablePopup();
+        base.Initialize(uiManager);
 
-        _upgrade.onClick.AddListener(FacilityUpgrade);
+        BuildDisplayMap();
+        BuildStatFormatters();
 
-        SetUIData();
-    }
-
-    public override void DisablePopup()
-    {
-        base.DisablePopup();
-
-        _upgrade.onClick.RemoveListener(FacilityUpgrade);
-    }
-
-    private void SetUIData()
-    {
-        _upgradeCostText.text = $"{_upgradeCostTable.GetUpgradeCost(_facility)}G";
-
-        switch (_facility)
+        if (_upgradeButton != null)
         {
-            case EFacility.None:
-
-                Debug.Log("팝업 UI : None");
-
-                break;
-            case EFacility.Drill:
-
-                _facilityInformation.text = $"드릴 \n레벨 : {_facilityManager.GetFacilityLevel(_facility)} Lv \n드릴을 강화하면 드릴의 채굴 속도가 빨라집니다. \n현재 속도 : {_facilityManager.Data.DrillData}m/s";
-
-                break;
-            case EFacility.FuelTank:
-
-                _facilityInformation.text = $"연료통 \n레벨 : {_facilityManager.GetFacilityLevel(_facility)} Lv \n연료통을 강화하면 연료 용량이 늘어납니다. \n현재 용량 : {_facilityManager.Data.FuelTankData}";
-
-                break;
-            case EFacility.Storage:
-
-                _facilityInformation.text = $"창고 \n레벨 : {_facilityManager.GetFacilityLevel(_facility)} Lv \n창고를 강화하면 각 광물의 최대 보관 가능 수치가 늘어납니다. \n구리 : {_facilityManager.Data.StorageData[EOre.Copper]}개, 철 : {_facilityManager.Data.StorageData[EOre.Iron]}개, 금 : {_facilityManager.Data.StorageData[EOre.Gold]}개, \n다이아몬드 : {_facilityManager.Data.StorageData[EOre.Diamond]}개, 심연석 : {_facilityManager.Data.StorageData[EOre.Abyssite]}개";
-
-                break;
-            case EFacility.Drone:
-
-                _facilityInformation.text = $"드론 \n레벨 : {_facilityManager.GetFacilityLevel(_facility)} Lv \n드론을 강화하면 드론의 탐지, 채굴 시간이 줄고 갯수가 늘어납니다. \n현재 갯수 : {_facilityManager.Data.DroneData.droneAmount}개, 탐지 시간 {_facilityManager.Data.DroneData.cooldown}초, 채굴 시간 {_facilityManager.Data.DroneData.miningTime}초";
-
-                break;
-            case EFacility.Exchange:
-
-                _facilityInformation.text = $"교환소 \n레벨 : {_facilityManager.GetFacilityLevel(_facility)} Lv \n교환소를 강화하면 더 비싸게 팔 수 있습니다. \n현재 판매율 : {_facilityManager.Data.ExchangeData}%";
-
-                break;
-            default:
-
-                Debug.Log("팝업 UI : default");
-
-                break;
+            _upgradeButton.onClick.RemoveAllListeners();
+            _upgradeButton.onClick.AddListener(OnClickUpgrade);
         }
     }
 
-    protected void FacilityUpgrade()
+    /// <summary>
+    /// BSU : 팝업 UI 오픈 시 호출
+    /// </summary>
+    /// <param name="facility"></param>
+    public void OpenFacility(EFacility facility)
     {
-        _facilityManager.FacilityLevelUp(_facility);
-        _upgradeCostTable.GetUpgradeCost(_facility);
-        SetUIData();
-        CGoldUI.Instance.Refresh();
+        if (facility == EFacility.None)
+        {
+            return;
+        }
+
+        _currentFacility = facility;
+        _uiManager.OpenPopup(this);
+    }
+
+    /// <summary>
+    /// BSU : UI의 데이터를 갱신함
+    /// </summary>
+    public override void Refresh()
+    {
+        if (_currentFacility == EFacility.None)
+        {
+            return;
+        }
+
+        int cost = _upgradeCostTable.GetUpgradeCost(_currentFacility);
+        _upgradeCostText.text = $"{cost}G";
+
+        if (!_displayMap.TryGetValue(_currentFacility, out var meta))
+        {
+            _facilityInformation.text = $"{_currentFacility} 정보 없음";
+            return;
+        }
+
+        int level = _facilityManager.GetFacilityLevel(_currentFacility);
+        string statSummary = string.Empty;
+
+        if (_statFormatters.TryGetValue(_currentFacility, out var formatter))
+        {
+            statSummary = formatter(_facilityManager);
+        }
+
+        _facilityInformation.text = $"{meta.displayName}\n" + string.Format(meta.descriptionFormat, level, statSummary);
+    }
+
+    /// <summary>
+    /// BSU : 버튼 연동 => 업그레이드
+    /// </summary>
+    private void OnClickUpgrade()
+    {
+        if (_currentFacility == EFacility.None)
+        {
+            return;
+        }
+
+        _facilityManager.FacilityLevelUp(_currentFacility);
+        Refresh();
+        CGoldUI.Instance?.Refresh();
+    }
+
+    /// <summary>
+    /// BSU : 디스플레이 SO 데이터를 시설 enum과 묶어서 내부변수화
+    /// </summary>
+    private void BuildDisplayMap()
+    {
+        _displayMap.Clear();
+
+        foreach (var data in _displayDataList)
+        {
+            if (data != null && data.facility != EFacility.None)
+            {
+                _displayMap[data.facility] = data;
+            }
+        }
+    }
+
+    /// <summary>
+    /// BSU : 디스플레이 SO 를 기반으로 람다식을 활용해서 
+    /// </summary>
+    private void BuildStatFormatters()
+    {
+        _statFormatters = new Dictionary<EFacility, Func<CFacilityManager, string>>
+        {
+            [EFacility.Drill] = m => $"현재 속도 : {m.Data.DrillData}m/s",
+            [EFacility.FuelTank] = m => $"현재 용량 : {m.Data.FuelTankData}",
+            [EFacility.Exchange] = m => $"현재 판매율 : {m.Data.ExchangeData}%",
+            [EFacility.Drone] = m =>
+            {
+                var d = m.Data.DroneData;
+                return $"현재 갯수 : {d.droneAmount}개, 탐지 시간 {d.cooldown}초, 채굴 시간 {d.miningTime}초";
+            },
+            [EFacility.Storage] = m => BuildStorageSummary(m.Data.StorageData),
+        };
+    }
+
+    private string BuildStorageSummary(IDictionary<EOre, int> storageData)
+    {
+        var parts = new List<string>();
+
+        foreach (EOre ore in Enum.GetValues(typeof(EOre)))
+        {
+            if (ore == EOre.None || ore == EOre.Coal)
+            {
+                continue;
+            }
+
+            if (storageData.TryGetValue(ore, out int count))
+            {
+                parts.Add($"{GetOreLabel(ore)} : {count}개");
+            }
+        }
+
+        return string.Join(", ", parts);
+    }
+
+    private string GetOreLabel(EOre ore)
+    {
+        switch (ore)
+        {
+            case EOre.Copper:
+                return "구리";
+            case EOre.Iron:
+                return "철";
+            case EOre.Gold:
+                return "금";
+            case EOre.Diamond:
+                return "다이아몬드";
+            case EOre.Abyssite:
+                return "심연석";
+            default:
+                return ore.ToString();
+        }
     }
 }

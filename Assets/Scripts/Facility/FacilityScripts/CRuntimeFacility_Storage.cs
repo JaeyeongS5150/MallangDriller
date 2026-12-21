@@ -19,7 +19,8 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 {
     #region 인스펙터
 
-    [SerializeField] private CFacilityUI_Storage _storageUI;
+    // BSU : 나중에 UI 추가
+    // [SerializeField] private CFacilityUI_Storage _storageUI; 
 
     #endregion
 
@@ -56,8 +57,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 _runtimeData[ore] = new CStorage_Data(ore, 0);
             }
         }
-
-        _storageUI.SetUIData(_runtimeData);
     }
 
     protected override void InputRuntimeData()
@@ -80,8 +79,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 runtimeOreData.SetMaximum(maxCount);
             }
         }
-
-        _storageUI.RefreshUI();
     }
 
     /// <summary>
@@ -122,7 +119,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
         if (targetData.IncreaseCount())
         {
-            _storageUI.RefreshUI();
             return true;
         }
 
@@ -145,7 +141,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
         if (targetData.DcreaseCount(amount))
         {
-            _storageUI.RefreshUI();
             return true;
         }
 
@@ -165,7 +160,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
             {
                 pair.Value?.MakeZero();
             }
-            _storageUI.RefreshUI();
             return;
         }
 
@@ -177,7 +171,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
         if (_runtimeData.TryGetValue(ore, out CStorage_Data targetData) && targetData != null)
         {
             targetData.MakeZero();
-            _storageUI.RefreshUI();
         }
         else
         {
