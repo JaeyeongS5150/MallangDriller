@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 8737329018093737622}
   - component: {fileID: 4379656820788764124}
   - component: {fileID: 7014707348459524529}
+  - component: {fileID: 3926710013352459101}
+  - component: {fileID: 3926710013352459102}
+  - component: {fileID: 3926710013352459103}
   - component: {fileID: 9030797382204256724}
   - component: {fileID: 2073687762131943224}
   - component: {fileID: 572024050230639788}
@@ -52,6 +55,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _facilities: {fileID: 7014707348459524529}
+  _baseStorage: {fileID: 3926710013352459101}
   _depth: {fileID: 572024050230639788}
   _drillSpeed: 20
   _fuelCapacity: 60
@@ -110,15 +114,49 @@ MonoBehaviour:
   _maxLevel: 15
   _costTable: {fileID: 9030797382204256724}
   _goldManager: {fileID: 2073687762131943224}
-  _storage:
-    rid: 2749305007192408066
-  references:
-    version: 2
-    RefIds:
-    - rid: 2749305007192408066
-      type: {class: CRuntimeFacility_Storage, ns: , asm: Assembly-CSharp}
-      data:
-        _storageUI: {fileID: 0}
+  _UIManager: {fileID: 3926710013352459103}
+  _storage: {fileID: 3926710013352459101}
+  _exchange: {fileID: 3926710013352459102}
+--- !u!114 &3926710013352459101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4364132023677706040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba5c9eeb5df09634b83ef22065a89648, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _storageUI: {fileID: 0}
+--- !u!114 &3926710013352459102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4364132023677706040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65b42076fe06c12488dbac36c2027186, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _storage: {fileID: 3926710013352459101}
+  _goldManager: {fileID: 2073687762131943224}
+--- !u!114 &3926710013352459103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4364132023677706040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d31e1ba70cd08449afcf52179f5fe50, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _uI: []
 --- !u!114 &9030797382204256724
 MonoBehaviour:
   m_ObjectHideFlags: 0

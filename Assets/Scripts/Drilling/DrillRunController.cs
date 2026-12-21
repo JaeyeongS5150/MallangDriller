@@ -13,6 +13,7 @@ namespace MallangDriller.Drilling
 		private const int WorkTimeDecimalPlaces = 6;
 
 		[SerializeField] private CFacilityManager _facilities;
+		[SerializeField] private CRuntimeFacility_Storage _baseStorage;
 		[SerializeField] private DepthController _depth;
 		[SerializeField] private float _drillSpeed = 20f;
 		[SerializeField] private float _fuelCapacity = 60f;
@@ -119,8 +120,13 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 출격 전에 석탄을 제외한 광물별 재고가 준비됐는지 확인</summary>
 		private bool IsStorageReady(CRuntimeFacility_Storage storage)
 		{
-			Dictionary<EOre, CStorage_Data> inventory = storage?.GetStorageRuntimeData();
-			if (inventory == null || !_ores.IsLoaded)
+			if (storage == null || !_ores.IsLoaded)
+			{
+				return false;
+			}
+
+			Dictionary<EOre, CStorage_Data> inventory = storage.GetStorageRuntimeData();
+			if (inventory == null)
 			{
 				return false;
 			}
@@ -287,10 +293,10 @@ namespace MallangDriller.Drilling
 			RunEnded?.Invoke(LastResult);
 		}
 
-		/// <summary>LSH : 시설 매니저의 지하 창고를 연결해 출격</summary>
+		/// <summary>LSH : 연결된 지하 창고로 출격하고 시설과 창고가 모두 없는 단독 테스트만 예외 처리</summary>
 		public bool TryStartRun()
 		{
-			return _facilities != null ? TryStartRun(_facilities.Storage) : StartRun(null);
+			return _facilities == null && _baseStorage == null ? StartRun(null) : TryStartRun(_baseStorage);
 		}
 
 		/// <summary>LSH : 기지에서 전달받은 지하 창고와 현재 시설 수치로 출격</summary>
