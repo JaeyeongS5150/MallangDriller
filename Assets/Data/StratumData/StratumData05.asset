@@ -14,6 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _stratumType: 5
   _stratumName: "\uAD6C\uAC045"
-  _startDepth: 5000
+  _startDepth: 500000
   _backgroundSprite: {fileID: 832631279, guid: e0aa2401233ea1142b22868abb10eb4d, type: 3}
-  _backgroundColor: {r: 0.8246125, g: 0.33018857, b: 1, a: 1}
