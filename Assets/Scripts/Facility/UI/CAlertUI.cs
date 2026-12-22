@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-public class CAlertUI : CFacilityPopupUI
+public class CAlertUI : CFacilityPopupUIBase
 {
 	#region 인스펙터
 

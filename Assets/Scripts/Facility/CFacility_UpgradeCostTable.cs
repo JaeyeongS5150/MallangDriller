@@ -6,20 +6,26 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
 {
     #region 인스펙터
 
+    [Header("시설 최대 레벨")]
+    [SerializeField] private int _maxLevel = 15;
+
+    [Header("시설 매니저")]
+    [SerializeField] private CFacilityManager _facilityManager;
+
     [Header("드릴")]
-    [SerializeField] CFacility_UpgradeCostSO _drillUpgradeCost;
+    [SerializeField] private CFacility_UpgradeCostSO _drillUpgradeCost;
 
     [Header("연료통")]
-    [SerializeField] CFacility_UpgradeCostSO _fuelTankUpgradeCost;
+    [SerializeField] private CFacility_UpgradeCostSO _fuelTankUpgradeCost;
 
     [Header("창고")]
-    [SerializeField] CFacility_UpgradeCostSO _storageUpgradeCost;
+    [SerializeField] private CFacility_UpgradeCostSO _storageUpgradeCost;
 
     [Header("드론")]
-    [SerializeField] CFacility_UpgradeCostSO _droneUpgradeCost;
+    [SerializeField] private CFacility_UpgradeCostSO _droneUpgradeCost;
 
     [Header("교환소")]
-    [SerializeField] CFacility_UpgradeCostSO _exchangeUpgradeCost;
+    [SerializeField] private CFacility_UpgradeCostSO _exchangeUpgradeCost;
 
     #endregion
 
@@ -39,86 +45,178 @@ public class CFacility_UpgradeCostTable : MonoBehaviour
     /// <param name="facility"></param>
     /// <param name="level"></param>
     /// <returns></returns>
-    public int GetUpgradeCost(EFacility facility)
+    public bool GetUpgradeCost(EFacility facility, out int cost)
     {
+        cost = 0;
+
+        if (_facilityManager == null)
+        {
+            Debug.Log("GetUpgradeCost : 시설 매니저가 null입니다");
+
+            return false;
+        }
+
         switch (facility)
         {
             case EFacility.None:
 
-                Debug.Log("시설명 지정하지 않음");
+                Debug.Log("시설명 지정하지 않음 : cost = 0");
 
-                return 0;
+                return false;
 
             case EFacility.Drill:
 
-                return _drillCurrentCost;
+                if (_facilityManager.GetFacilityLevel(facility) >= _maxLevel)
+                {
+                    Debug.Log("GetUpgradeCost : 드릴 최대 레벨");
+
+                    return false;
+                }
+
+                cost = _drillCurrentCost;
+
+                return true;
 
             case EFacility.FuelTank:
 
-                return _fuelTankCurrentCost;
+                if (_facilityManager.GetFacilityLevel(facility) >= _maxLevel)
+                {
+                    Debug.Log("GetUpgradeCost : 연료통 최대 레벨");
+
+                    return false;
+                }
+
+                cost = _fuelTankCurrentCost;
+
+                return true;
 
             case EFacility.Storage:
 
-                return _storageCurrentCost;
+                if (_facilityManager.GetFacilityLevel(facility) >= _maxLevel)
+                {
+                    Debug.Log("GetUpgradeCost : 창고 최대 레벨");
+
+                    return false;
+                }
+
+                cost = _storageCurrentCost;
+
+                return true;
 
             case EFacility.Drone:
 
-                return _droneCurrentCost;
+                if (_facilityManager.GetFacilityLevel(facility) >= _maxLevel)
+                {
+                    Debug.Log("GetUpgradeCost : 드론 최대 레벨");
+
+                    return false;
+                }
+
+                cost = _droneCurrentCost;
+
+                return true;
 
             case EFacility.Exchange:
 
-                return _exchangeCurrentCost;
+                if (_facilityManager.GetFacilityLevel(facility) >= _maxLevel)
+                {
+                    Debug.Log("GetUpgradeCost : 교환소 최대 레벨");
+
+                    return false;
+                }
+
+                cost = _exchangeCurrentCost;
+
+                return true;
 
             default:
 
                 Debug.Log("Facility_UpgradeCost : default 체크 요망");
 
-                return 0;
+                return false;
         }
     }
 
-    public int SetUpgradeCost(EFacility facility, int level)
+    public bool SetUpgradeCost(EFacility facility, int level)
     {
-        if (level >= 15)
-        {
-            Debug.Log("시설 레벨이 만렙입니다");
-
-            return _drillCurrentCost = 0;
-        }
-
         switch (facility)
         {
             case EFacility.None:
 
                 Debug.Log("시설명 지정하지 않음");
 
-                return 0;
+                return false;
 
             case EFacility.Drill:
 
-                return _drillCurrentCost = _drillUpgradeCost.ReturnCost(level);
+                if (level >= _maxLevel)
+                {
+                    Debug.Log("드릴 시설 레벨이 만렙입니다");
+
+                    return false;
+                }
+
+                _drillCurrentCost = _drillUpgradeCost.ReturnCost(level);
+
+                return true;
 
             case EFacility.FuelTank:
 
-                return _fuelTankCurrentCost = _fuelTankUpgradeCost.ReturnCost(level);
+                if (level >= _maxLevel)
+                {
+                    Debug.Log("연료통 시설 레벨이 만렙입니다");
+
+                    return false;
+                }
+
+                _fuelTankCurrentCost = _fuelTankUpgradeCost.ReturnCost(level);
+
+                return true;
 
             case EFacility.Storage:
 
-                return _storageCurrentCost = _storageUpgradeCost.ReturnCost(level);
+                if (level >= _maxLevel)
+                {
+                    Debug.Log("창고 시설 레벨이 만렙입니다");
+
+                    return false;
+                }
+
+                _storageCurrentCost = _storageUpgradeCost.ReturnCost(level);
+
+                return true;
 
             case EFacility.Drone:
 
-                return _droneCurrentCost = _droneUpgradeCost.ReturnCost(level);
+                if (level >= _maxLevel)
+                {
+                    Debug.Log("드론 시설 레벨이 만렙입니다");
+
+                    return false;
+                }
+
+                _droneCurrentCost = _droneUpgradeCost.ReturnCost(level);
+
+                return true;
 
             case EFacility.Exchange:
 
-                return _exchangeCurrentCost = _exchangeUpgradeCost.ReturnCost(level);
+                if (level >= _maxLevel)
+                {
+                    Debug.Log("교환소 시설 레벨이 만렙입니다");
+
+                    return false;
+                }
+
+                _exchangeCurrentCost = _exchangeUpgradeCost.ReturnCost(level);
+
+                return true;
 
             default:
 
                 Debug.Log("Facility_UpgradeCost : default 체크 요망");
 
-                return 0;
+                return false;
         }
     }
 }
