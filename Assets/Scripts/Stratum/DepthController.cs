@@ -13,6 +13,7 @@ public class DepthController : MonoBehaviour
     [Header("Drilling")]
     [SerializeField] private float _drillSpeed = 20f;
     [SerializeField] private bool _isDrilling;
+    private bool _isPaused;
 
     [Header("Test Setting")]
     [SerializeField] private bool _isTestMode = true;
@@ -22,7 +23,8 @@ public class DepthController : MonoBehaviour
     public double CurrentDepth => _currentDepth;
     public double HighestDepth => _highestDepth;
     public float DrillSpeed => _drillSpeed;
-    public bool IsDrilling => _isDrilling;
+    public bool IsDrilling => _isDrilling && !_isPaused;
+    public bool IsDashing { get; private set; }
     public bool IsMaxDepthReached => _currentDepth >= MaxDepth;
 
     #endregion ==== 프로퍼티 ====
@@ -33,6 +35,7 @@ public class DepthController : MonoBehaviour
     public event Action<double> OnHighestDepthChanged;
     public event Action OnMaxDepthReached;
     public event Action OnExpeditionStarted;
+    public event Action OnViewReset;
     public event Action OnDrillingStopped;
 
     #endregion ==== 이벤트====
@@ -48,10 +51,24 @@ public class DepthController : MonoBehaviour
         UpdateTestDrilling();
     }
 
-    /// <summary>SJY : 현재 깊이 초기화 및 새로운 출격 시작</summary>
-    public void StartExpedition(float drillSpeed)
+    /// <summary>LSH : 출격 시작이나 목표 도달을 다시 알리지 않고 저장된 화면 상태만 복원</summary>
+    public void RestoreExpedition(float speed, double depth, double highestDepth, bool active, bool dashing, bool paused = false)
     {
-        if (IsDrilling)
+        SetDrillSpeed(speed);
+        _currentDepth = Math.Min(MaxDepth, Math.Max(0d, depth));
+        _isDrilling = active;
+        _isPaused = paused;
+        IsDashing = dashing;
+        // 복원된 기록은 화면 갱신 때 표시하고 기록 경신 이벤트는 실제 굴착 시에만 전송
+        SetHighestDepth(Math.Max(_highestDepth, highestDepth));
+        OnDepthChanged?.Invoke(_currentDepth);
+        OnViewReset?.Invoke();
+    }
+
+    /// <summary>SJY : 현재 깊이 초기화 및 새로운 출격 시작</summary>
+    public void StartExpedition(float drillSpeed, bool dashing = false)
+    {
+        if (_isDrilling)
         {
             return;
         }
@@ -60,9 +77,34 @@ public class DepthController : MonoBehaviour
 
         _currentDepth = 0d;
         _isDrilling = true;
+        _isPaused = false;
+        IsDashing = dashing;
 
         OnExpeditionStarted?.Invoke();
         OnDepthChanged?.Invoke(_currentDepth);
+    }
+
+    /// <summary>LSH : 대시 중에는 표시 깊이만 변경하고 착지 시점에만 기록과 광맥을 갱신</summary>
+    public void UpdateDash(double depth, bool finished)
+    {
+        if (!IsDashing)
+        {
+            return;
+        }
+        _currentDepth = depth;
+        IsDashing = !finished;
+        OnDepthChanged?.Invoke(depth);
+        if (finished)
+        {
+            UpdateHighestDepth();
+            OnViewReset?.Invoke();
+        }
+    }
+
+    /// <summary>LSH : 출격 종료 신호 없이 현재 깊이와 드릴 프레임을 유지</summary>
+    internal void SetPaused(bool paused)
+    {
+        _isPaused = paused;
     }
 
     /// <summary>SJY : 굴착 중지 및 도달 깊이 유지</summary>
@@ -74,6 +116,8 @@ public class DepthController : MonoBehaviour
         }
 
         _isDrilling = false;
+        _isPaused = false;
+        IsDashing = false;
 
         OnDrillingStopped?.Invoke();
     }
@@ -87,7 +131,7 @@ public class DepthController : MonoBehaviour
     /// <summary>SJY : 실제 가동 시간에 따른 굴착 깊이 증가</summary>
     public double AdvanceDrilling(double activeTime)
     {
-        if (!_isDrilling || activeTime <= 0d || _drillSpeed <= 0f)
+        if (!IsDrilling || IsDashing || activeTime <= 0d || _drillSpeed <= 0f)
         {
             return 0d;
         }
@@ -135,9 +179,14 @@ public class DepthController : MonoBehaviour
     /// <summary>SJY : 저장된 최고 도달 깊이 복원</summary>
     public void RestoreHighestDepth(double highestDepth)
     {
-        _highestDepth = Math.Min(Math.Max(highestDepth, _currentDepth), MaxDepth);
-
+        SetHighestDepth(highestDepth);
         OnHighestDepthChanged?.Invoke(_highestDepth);
+    }
+
+    private void SetHighestDepth(double highestDepth)
+    {
+        double minimum = IsDashing ? 0d : _currentDepth;
+        _highestDepth = Math.Min(Math.Max(highestDepth, minimum), MaxDepth);
     }
 
     #region ==== 테스트 모드 ====

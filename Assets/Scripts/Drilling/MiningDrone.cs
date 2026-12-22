@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace MallangDriller.Drilling
 {
@@ -30,6 +32,90 @@ namespace MallangDriller.Drilling
 
 		// 출격 ID / 보상 ID / 광물 ID / 수량
 		public event Action<Guid, Guid, int, int> OreMined;
+
+		#region ===== 작업 저장 / 복원 =====
+
+		/// <summary>LSH : 광물은 테이블 ID로 보관하고 작업 시간은 저장 시점에 남은 초로 계산</summary>
+		[Serializable]
+		internal sealed class WorkData
+		{
+			// 석탄 ID가 0이라 대상이 없을 때는 -1로 구분
+			private const int NoOre = -1;
+
+			[SerializeField] private DroneState _state;
+			[SerializeField] private int _oreId;
+			[SerializeField] private int _lastOreId;
+			[SerializeField] private int _completedCount;
+			[SerializeField] private double _remaining;
+			[SerializeField] private double _searchSeconds;
+			[SerializeField] private double _miningSeconds;
+
+			internal WorkData(MiningDrone drone, double elapsed)
+			{
+				_state = drone.State;
+				_oreId = drone.Target?.ID ?? NoOre;
+				_lastOreId = drone.LastMined?.ID ?? NoOre;
+				_completedCount = drone.CompletedCount;
+				_remaining = _state == DroneState.Stopped ? 0d : drone.NextWorkTime - elapsed;
+				_searchSeconds = drone._searchSeconds;
+				_miningSeconds = drone._miningSeconds;
+			}
+
+			/// <summary>LSH : 채굴 중이던 광물은 다시 추첨하지 않고 같은 대상으로 작업을 재개</summary>
+			internal MiningDrone Restore(int number, double elapsed, bool isHologram, double searchSpeed,
+				IReadOnlyDictionary<int, OreData> ores, Func<double, OreData> selectOre)
+			{
+				if (!(_searchSeconds > 0d && _searchSeconds < double.PositiveInfinity)
+					|| !(_miningSeconds > 0d && _miningSeconds < double.PositiveInfinity) || _completedCount < 0)
+				{
+					return null;
+				}
+
+				OreData target = null;
+				OreData lastMined = null;
+				if (_state == DroneState.Mining)
+				{
+					if (!ores.TryGetValue(_oreId, out target))
+					{
+						return null;
+					}
+				}
+				else if ((_state != DroneState.Searching && _state != DroneState.Stopped) || _oreId != NoOre)
+				{
+					return null;
+				}
+
+				if ((_completedCount == 0) != (_lastOreId == NoOre)
+					|| (_lastOreId != NoOre && !ores.TryGetValue(_lastOreId, out lastMined)))
+				{
+					return null;
+				}
+
+				double duration = target == null ? _searchSeconds / searchSpeed : _miningSeconds;
+				if (_state == DroneState.Stopped && _remaining != 0d)
+				{
+					return null;
+				}
+				if (_state != DroneState.Stopped && !(elapsed + _remaining > elapsed
+					&& _remaining <= duration + DrillRun.TimeToleranceSeconds))
+				{
+					return null;
+				}
+
+				return new MiningDrone(_searchSeconds, _miningSeconds, selectOre, number)
+				{
+					IsHologram = isHologram,
+					State = _state,
+					Target = target,
+					LastMined = lastMined,
+					CompletedCount = _completedCount,
+					_searchSpeed = searchSpeed,
+					_nextTime = elapsed + _remaining
+				};
+			}
+		}
+
+		#endregion ===== 작업 저장 / 복원 =====
 
 		/// <summary>LSH : 드론의 작업 시간과 탐지 깊이별 광물 조회를 연결</summary>
 		public MiningDrone(double searchSeconds, double miningSeconds, Func<double, OreData> selectOre, int number = 1)
@@ -94,13 +180,13 @@ namespace MallangDriller.Drilling
 		}
 
 		/// <summary>LSH : 가동 시간 안에 끝난 탐지와 채굴을 발생 순서대로 처리</summary>
-		internal void Advance(Guid runId, double elapsed, double speed)
+		internal void Advance(Guid runId, double elapsed, double speed, double startDepth)
 		{
 			while (_nextTime <= elapsed)
 			{
 				if (Target == null)
 				{
-					Target = _selectOre(DrillRun.CalculateDepth(speed, _nextTime));
+					Target = _selectOre(startDepth + DrillRun.CalculateDepth(speed, _nextTime));
 					State = DroneState.Mining;
 					_nextTime += _miningSeconds;
 				}

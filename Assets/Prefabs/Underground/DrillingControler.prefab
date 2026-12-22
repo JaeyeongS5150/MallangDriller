@@ -169,6 +169,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d57fc178d91796646a0692c96607f5a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 7014707348459524529}
   _drillUpgradeCost: {fileID: 11400000, guid: b904fecc7f3cdb14db1dbe1aab5a09ee, type: 2}
   _fuelTankUpgradeCost: {fileID: 11400000, guid: 89c9dfc165a22dc489e4c8e441a360ef,
     type: 2}

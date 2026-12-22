@@ -27,12 +27,22 @@ namespace MallangDriller.Drilling
 		private CRuntimeFacility_Storage _storage;
 		private OreSelector _oreSelector;
 		private int _lastDrillingFrame;
+		private double _previousBest;
+		private DrillStartZones _startZones;
 
 		public DrillRun Run { get; } = new DrillRun();
 		internal DrillRunLog Log { get; } = new DrillRunLog();
 		internal OreData Coal => _ores.IsLoaded ? _ores.GetOreData(OreType.Coal) : null;
 		public DrillRunResult LastResult { get; private set; }
-		public double HighestDepth => Math.Max(Run.Depth, _depth?.HighestDepth ?? LastResult?.HighestDepth ?? 0d);
+		internal double HighestDepthAtStart { get; private set; }
+		public double HighestDepth => Math.Max(Math.Max(_previousBest, _depth?.HighestDepth ?? 0d),
+			Run.State == DrillRunState.Dashing ? 0d : Run.Depth);
+		public bool HologramUnlocked { get; private set; }
+		public int SelectedZone { get; private set; } = 1;
+		private DrillStartZones StartZones => _startZones ??= new DrillStartZones(_strata);
+		public IReadOnlyList<int> AvailableStartZones => StartZones.Available;
+		public string AvailableDashQuest => StartZones.GetNextQuest(HighestDepth);
+
 		public StratumType CurrentStratum => _strata != null && _strata.StratumDatas != null
 			? _strata.GetStratumAtDepth(Run.Depth)?.StratumType ?? StratumType.Layer1
 			: StratumType.Layer1;
@@ -40,17 +50,105 @@ namespace MallangDriller.Drilling
 		// 출격 ID / 보상 ID / 광물 / 이번 출격에서 한도를 초과했는지 여부
 		public event Action<Guid, Guid, EOre, bool> RewardProcessed;
 		public event Action<DrillRunResult> RunEnded;
+		public event Action RunRestored;
+		public event Action DashFinished;
+		public event Action<string> DashQuestAvailable;
+		public event Action ProgressChanged;
 
 		#endregion ===== 출격 상태 =====
 
+		#region ===== 기지 해금 기록 =====
+
+		public int GetStartDepth(int zone) => StartZones.GetDepth(zone);
+
+		/// <summary>LSH : 기지에서만 해금된 출발 구역을 선택</summary>
+		public bool TrySelectStartZone(int zone)
+		{
+			if (Run.State != DrillRunState.Base || !StartZones.CanSelect(zone))
+			{
+				return false;
+			}
+			SelectedZone = zone;
+			return true;
+		}
+
+		/// <summary>LSH : 퀘스트 완료 통지 한 건을 해금 상태에 반영</summary>
+		public bool TryCompleteQuest(string questId)
+		{
+			if (questId == "AS02" && !HologramUnlocked)
+			{
+				SetHologramUnlocked(true);
+				return true;
+			}
+			if (!StartZones.TryUnlock(questId, HighestDepth))
+			{
+				return false;
+			}
+
+			ProgressChanged?.Invoke();
+			string next = AvailableDashQuest;
+			if (next != null)
+			{
+				DashQuestAvailable?.Invoke(next);
+			}
+			return true;
+		}
+
+		internal void SetHologramUnlocked(bool unlocked)
+		{
+			if (HologramUnlocked != unlocked)
+			{
+				HologramUnlocked = unlocked;
+				ProgressChanged?.Invoke();
+			}
+		}
+
+		public DrillProgress CreateProgressData()
+		{
+			return new DrillProgress(HighestDepth, AvailableStartZones.Count, HologramUnlocked);
+		}
+
+		public bool TryRestoreProgress(DrillProgress progress)
+		{
+			if (Run.State != DrillRunState.Base || !StartZones.CanRestore(progress))
+			{
+				return false;
+			}
+			MergeProgress(progress);
+			_depth?.RestoreHighestDepth(HighestDepth);
+			return true;
+		}
+
+		private void MergeProgress(DrillProgress progress)
+		{
+			_previousBest = Math.Max(HighestDepth, progress.HighestDepth);
+			HologramUnlocked |= progress.HologramUnlocked;
+			StartZones.Restore(progress.LastZone);
+		}
+
+		#endregion ===== 기지 해금 기록 =====
+
 		#region ===== 드론 탐지 / 채굴 보상 =====
 
-		/// <summary>LSH : 씬에 연결된 지층으로 드론 탐지를 준비</summary>
+		/// <summary>LSH : 굴착 일시정지를 화면에 연결하고 지층별 드론 탐지를 준비</summary>
 		private void Awake()
 		{
+			if (_depth != null)
+			{
+				Run.PauseChanged += _depth.SetPaused;
+			}
+
 			if (_strata != null)
 			{
 				InitializeOreSelector();
+			}
+		}
+
+		private void OnDestroy()
+		{
+			if (_depth != null)
+			{
+				Run.PauseChanged -= _depth.SetPaused;
 			}
 		}
 
@@ -64,9 +162,9 @@ namespace MallangDriller.Drilling
 		}
 
 		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
-		private bool InitializeDrones(CFacilityDataStore facilities)
+		private bool InitializeDrones(CFacilityDataStore facilities, int startDepth)
 		{
-			if (_strata.StratumDatas == null || _strata.GetStratumAtDepth(0d) == null)
+			if (_strata.StratumDatas == null || _strata.GetStratumAtDepth(startDepth)?.StratumType != (StratumType)SelectedZone)
 			{
 				return false;
 			}
@@ -212,6 +310,78 @@ namespace MallangDriller.Drilling
 
 		#endregion ===== 드론 탐지 / 채굴 보상 =====
 
+		#region ===== 출격 저장 / 이어하기 =====
+
+		/// <summary>LSH : 같은 시각에 완료된 드론 보상을 모두 처리한 뒤 저장 가능</summary>
+		public DrillRunSaveData CreateSaveData()
+		{
+			if (!Run.CanSave || (Run.State == DrillRunState.Result && LastResult?.RunId != Run.RunId))
+			{
+				return null;
+			}
+			return new DrillRunSaveData(this, _storage);
+		}
+
+		/// <summary>LSH : 기지에서 새 출격을 만들지 않고 저장된 출격을 이어서 진행</summary>
+		public bool TryRestoreRun(DrillRunSaveData data)
+		{
+			return TryRestoreRun(data, _baseStorage);
+		}
+
+		/// <summary>LSH : 같은 시점에 복원된 지하 창고를 연결하고 저장된 깊이로 지층을 갱신</summary>
+		public bool TryRestoreRun(DrillRunSaveData data, CRuntimeFacility_Storage storage)
+		{
+			if (data == null || Run.State != DrillRunState.Base)
+			{
+				return false;
+			}
+
+			int zone = StartZones.FindZone(data.StartDepth);
+			if (!StartZones.CanRestore(data.Progress) || !data.IsValid(zone, Coal))
+			{
+				return false;
+			}
+
+			if ((storage != null || _facilities != null || _baseStorage != null) && !IsStorageReady(storage))
+			{
+				return false;
+			}
+
+			if (_oreSelector != null && data.Drones.Count == 0)
+			{
+				return false;
+			}
+
+			if (data.Drones.Count > 0 && (_oreSelector == null || _strata == null || _strata.StratumDatas == null
+				|| _strata.GetStratumAtDepth(data.Depth) == null))
+			{
+				return false;
+			}
+
+			if (!data.MatchesStorage(storage) || !Run.TryRestore(data, _ores.Map, SelectOre, OnOreMined))
+			{
+				return false;
+			}
+
+			_storage = storage;
+			_lastDrillingFrame = Time.frameCount;
+			HighestDepthAtStart = data.HighestDepthAtStart;
+			data.RestoreStorage(storage);
+			data.RestoreOreCounts(_stored, _overflow);
+			data.Log.Restore(Log, Run.Speed, Run.StartDepth);
+			MergeProgress(data.Progress);
+			SelectedZone = zone;
+			bool result = Run.State == DrillRunState.Result;
+			LastResult = result ? new DrillRunResult(Run, data.HighestDepth, _stored, _overflow) : null;
+			_depth?.RestoreExpedition((float)Run.Speed, Run.Depth, HighestDepth,
+				active: !result, dashing: Run.State == DrillRunState.Dashing, paused: Run.State == DrillRunState.Paused);
+			Run.NotifyDroneStates();
+			RunRestored?.Invoke();
+			return true;
+		}
+
+		#endregion ===== 출격 저장 / 이어하기 =====
+
 		#region ===== 출격 / 굴착 처리 =====
 
 		/// <summary>LSH : 현재 프레임의 가동 시간을 전달</summary>
@@ -226,15 +396,38 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 실제 굴착한 시간만 지층 깊이에 반영하고 출격 결과를 전달</summary>
 		private void UpdateDrilling(double seconds)
 		{
-			if (Run.State != DrillRunState.Drilling)
+			bool dashing = Run.State == DrillRunState.Dashing;
+			if (!dashing && Run.State != DrillRunState.Drilling)
 			{
 				return;
 			}
 
 			_lastDrillingFrame = Time.frameCount;
+			int threshold = StartZones.ThirdZoneDepth;
+			bool canReachThird = threshold > 0 && HighestDepth < threshold;
 			Run.Advance(seconds);
+			if (dashing)
+			{
+				_depth?.UpdateDash(Run.Depth, Run.State == DrillRunState.Drilling);
+				if (Run.State == DrillRunState.Dashing)
+				{
+					return;
+				}
+
+				Run.NotifyDroneStates();
+				DashFinished?.Invoke();
+			}
+			else
+			{
+				UpdateDepth();
+			}
+
 			Log.RecordDepth(Run.Depth, _strata?.StratumDatas);
-			UpdateDepth();
+			if (canReachThird && HighestDepth >= threshold)
+			{
+				ProgressChanged?.Invoke();
+				DashQuestAvailable?.Invoke(AvailableDashQuest);
+			}
 
 			if (Run.State == DrillRunState.Result)
 			{
@@ -287,6 +480,7 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
+			_previousBest = HighestDepth;
 			LastResult = new DrillRunResult(Run, HighestDepth, _stored, _overflow);
 			Log.FinishRun(LastResult);
 			_depth?.StopDrilling();
@@ -305,8 +499,14 @@ namespace MallangDriller.Drilling
 			return IsStorageReady(storage) && StartRun(storage);
 		}
 
+		/// <summary>LSH : 개인 테스트 씬에서 시설을 변경하지 않고 한 출격의 속도만 지정</summary>
+		internal bool TryStartPreview(float speed)
+		{
+			return IsStorageReady(_baseStorage) && StartRun(_baseStorage, speed);
+		}
+
 		/// <summary>LSH : 시설 강화 수치를 적용하고 이번 출격의 입고 / 초과 기록을 초기화</summary>
-		private bool StartRun(CRuntimeFacility_Storage storage)
+		private bool StartRun(CRuntimeFacility_Storage storage, float? previewSpeed = null)
 		{
 			if (Run.State != DrillRunState.Base)
 			{
@@ -323,14 +523,21 @@ namespace MallangDriller.Drilling
 				}
 			}
 
-			if (_oreSelector != null && !InitializeDrones(facilities))
+			int startDepth = GetStartDepth(SelectedZone);
+			if (startDepth < 0 || startDepth >= DepthController.MaxDepth)
+			{
+				return false;
+			}
+			if (_oreSelector != null && !InitializeDrones(facilities, startDepth))
 			{
 				return false;
 			}
 
-			float speed = facilities?.DrillData ?? _drillSpeed;
+			float speed = previewSpeed ?? facilities?.DrillData ?? _drillSpeed;
 			float capacity = facilities?.FuelTankData ?? _fuelCapacity;
-			if (!Run.TryStart(speed, capacity))
+			_previousBest = HighestDepth;
+			HighestDepthAtStart = _previousBest;
+			if (!Run.TryStart(speed, capacity, startDepth))
 			{
 				return false;
 			}
@@ -339,63 +546,17 @@ namespace MallangDriller.Drilling
 			_lastDrillingFrame = Time.frameCount;
 			_stored.Clear();
 			_overflow.Clear();
-			Log.StartRun(speed);
-			Log.RecordDepth(0d, _strata?.StratumDatas);
-			_depth?.StartExpedition(speed);
+			LastResult = null;
+			Log.StartRun(speed, Run.StartDepth);
+			if (Run.State == DrillRunState.Drilling)
+			{
+				Log.RecordDepth(0d, _strata?.StratumDatas);
+			}
+			_depth?.StartExpedition(speed, Run.State == DrillRunState.Dashing);
 			Run.NotifyDroneStates();
 			return true;
 		}
 
 		#endregion ===== 출격 / 굴착 처리 =====
-	}
-
-	/// <summary>LSH : 출격 종료 시점의 굴착 기록</summary>
-	public sealed class DrillRunResult
-	{
-		private readonly Dictionary<EOre, int> _stored;
-		private readonly Dictionary<EOre, int> _overflow;
-
-		public Guid RunId { get; }
-		public string EndReason { get; }
-		public bool IsEnding { get; }
-		public double Elapsed { get; }
-		public double Depth { get; }
-		public double HighestDepth { get; }
-		public int CoalCount { get; }
-		public int CompletedCount { get; }
-
-		/// <summary>LSH : 결과 화면에 전달할 종료 사유와 굴착 수치를 보관</summary>
-		public DrillRunResult(Guid runId, string endReason, double elapsed, double depth, double highestDepth)
-		{
-			RunId = runId;
-			EndReason = endReason;
-			IsEnding = depth >= DepthController.MaxDepth;
-			Elapsed = elapsed;
-			Depth = depth;
-			HighestDepth = highestDepth;
-		}
-
-		/// <summary>LSH : 다음 출격과 분리해 종료 시점의 기록과 광물별 수량을 보관</summary>
-		internal DrillRunResult(DrillRun run, double highestDepth,
-			Dictionary<EOre, int> stored, Dictionary<EOre, int> overflow)
-			: this(run.RunId, run.EndReason, run.Elapsed, run.Depth, highestDepth)
-		{
-			CoalCount = run.FuelHistory.Count;
-			CompletedCount = run.CompletedCount;
-			_stored = new Dictionary<EOre, int>(stored);
-			_overflow = new Dictionary<EOre, int>(overflow);
-		}
-
-		/// <summary>LSH : 출격 종료 시 확정한 광물별 획득량 조회</summary>
-		public int GetStoredAmount(EOre ore)
-		{
-			return _stored != null && _stored.TryGetValue(ore, out int amount) ? amount : 0;
-		}
-
-		/// <summary>LSH : 해당 출격에서 창고 한도를 초과한 수량 조회</summary>
-		public int GetOverflowAmount(EOre ore)
-		{
-			return _overflow != null && _overflow.TryGetValue(ore, out int amount) ? amount : 0;
-		}
 	}
 }

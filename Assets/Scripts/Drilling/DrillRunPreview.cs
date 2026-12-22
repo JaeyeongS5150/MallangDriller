@@ -11,7 +11,11 @@ namespace MallangDriller.Drilling
 		private const string MenuScene = "BuildTestScene";
 		private const int DemoDroneLevel = 13;
 		private const int DemoDroneCount = 5;
+		private const float PreviewSpeed = 20000f;
 		private const string ReturnReasonField = "ReturnReason";
+		private const string TestRunKey = "LSH_TestScene.DrillRun";
+		private const string ProgressKey = "LSH_TestScene.Progress";
+		private const string BackupKey = ProgressKey + ".backup";
 
 		[SerializeField] private DrillRunDataSource _dataSource;
 		[SerializeField] private GameHUD _hud;
@@ -19,6 +23,7 @@ namespace MallangDriller.Drilling
 		[SerializeField] private CGoldManager _gold;
 		[SerializeField] private DepthController _depth;
 		[SerializeField] private bool _testHologram;
+		[SerializeField] private bool _testRestore;
 
 		private DrillRunController _controller;
 		private CFacility_UpgradeCostTable _costTable;
@@ -27,6 +32,7 @@ namespace MallangDriller.Drilling
 		private bool _showLastResult;
 		private bool _showDetails;
 		private bool _inputFocused;
+		private bool _restoreFailed;
 
 		#region ===== 출격 정보 =====
 
@@ -62,12 +68,18 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결</summary>
 		private void OnEnable()
 		{
+			if (_testRestore)
+			{
+				_controller.RunEnded += SaveResult;
+				_controller.ProgressChanged += SaveProgress;
+			}
 			if (_dataSource == null)
 			{
 				return;
 			}
 
 			_dataSource.OnRunEnded += ShowSettlement;
+			_dataSource.OnResultRestored += ShowSettlement;
 			if (_hud != null)
 			{
 				_hud.OnReturnClicked += _dataSource.RequestReturn;
@@ -78,12 +90,18 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결 해제</summary>
 		private void OnDisable()
 		{
+			if (_testRestore)
+			{
+				_controller.RunEnded -= SaveResult;
+				_controller.ProgressChanged -= SaveProgress;
+			}
 			if (_dataSource == null)
 			{
 				return;
 			}
 
 			_dataSource.OnRunEnded -= ShowSettlement;
+			_dataSource.OnResultRestored -= ShowSettlement;
 			if (_hud != null)
 			{
 				_hud.OnReturnClicked -= _dataSource.RequestReturn;
@@ -97,7 +115,7 @@ namespace MallangDriller.Drilling
 			_settlement = PopupManager.Instance.Open<SettlementPopup>();
 			if (_settlement != null)
 			{
-				_settlement.Setup(result, _dataSource.OreCounts, _controller.Run.ReturnToBase);
+				_settlement.Setup(result, _dataSource.OreCounts, ConfirmResult);
 			}
 		}
 
@@ -122,7 +140,12 @@ namespace MallangDriller.Drilling
 		private void DrawPanel(DrillRun run)
 		{
 			bool inRun = run.State == DrillRunState.Drilling || run.State == DrillRunState.Paused;
-			if (_testHologram && inRun)
+			if (run.State == DrillRunState.Dashing)
+			{
+				GUILayout.Label($"스타트 대시   {_controller.SelectedZone}구역   {run.Depth:N0} / {run.StartDepth:N0}m");
+				return;
+			}
+			if (_testHologram && _controller.HologramUnlocked && inRun)
 			{
 				DrawHologramControl(run);
 			}
@@ -148,6 +171,10 @@ namespace MallangDriller.Drilling
 			{
 				if (run.State != DrillRunState.Result)
 				{
+					if (_testRestore)
+					{
+						GUILayout.Label($"출격 ID   {run.RunId}");
+					}
 					DrawRunOres();
 				}
 
@@ -169,6 +196,10 @@ namespace MallangDriller.Drilling
 					_ => "종료"
 				};
 				string name = drone.IsHologram ? "홀로그램" : "드론";
+				if (_testRestore && drone.State != DroneState.Stopped)
+				{
+					task += $" {drone.NextWorkTime - run.Elapsed:F2}초 남음";
+				}
 				GUILayout.Label($"{name} {drone.Number}   {task}   완료 {drone.CompletedCount}건   최근 광물 {drone.LastMined?.Name}");
 			}
 		}
@@ -231,7 +262,7 @@ namespace MallangDriller.Drilling
 		{
 			if (_testHologram && !_inputFocused && Input.GetKeyDown(KeyCode.H))
 			{
-				_controller.Run.TryActivateHologram(_testHologram);
+				_dataSource?.TryActivateHologram();
 			}
 		}
 
@@ -252,7 +283,7 @@ namespace MallangDriller.Drilling
 			}
 			else if (run.State == DrillRunState.Drilling && GUILayout.Button($"홀로그램 드론 [H]   연료 -{DrillRun.HologramFuelCost}"))
 			{
-				run.TryActivateHologram(_testHologram);
+				_dataSource?.TryActivateHologram();
 			}
 		}
 
@@ -298,8 +329,29 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 기지에서 새 출격과 직전 결과 조회 및 연료 검수 처리</summary>
 		private void DrawBaseControls()
 		{
-			if (GUILayout.Button("출격") && _controller.TryStartRun())
+			if (_testRestore)
 			{
+				DrawStartZones();
+			}
+			bool hasSave = _testRestore && PlayerPrefs.HasKey(TestRunKey);
+			if (hasSave && GUILayout.Button("이어하기"))
+			{
+				_restoreFailed = !TryContinueRun();
+				return;
+			}
+			if (_restoreFailed)
+			{
+				GUILayout.Label("출격 복원 실패   저장 데이터 / 창고 연결 확인 필요");
+			}
+
+			bool start = GUILayout.Button(hasSave ? "저장된 출격 대신 새 출격" : "출격");
+			bool preview = _testRestore && !hasSave && GUILayout.Button($"3구역 / 엔딩 검수 출격   {PreviewSpeed:N0}m/s");
+			if ((start && _controller.TryStartRun()) || (preview && _controller.TryStartPreview(PreviewSpeed)))
+			{
+				if (hasSave)
+				{
+					ClearTestRun();
+				}
 				_showLastResult = false;
 				_showDetails = false;
 				return;
@@ -330,6 +382,124 @@ namespace MallangDriller.Drilling
 			{
 				GUILayout.Label(_fuelCheck);
 			}
+		}
+
+		/// <summary>LSH : 테스트 씬에서만 퀘스트 완료 통지를 재현</summary>
+		private void DrawStartZones()
+		{
+			GUILayout.BeginHorizontal();
+			foreach (int zone in _controller.AvailableStartZones)
+			{
+				bool selected = _controller.SelectedZone == zone;
+				if (GUILayout.Toggle(selected, $"{zone}구역  {_controller.GetStartDepth(zone):N0}m", GUI.skin.button) && !selected)
+				{
+					_controller.TrySelectStartZone(zone);
+				}
+			}
+			GUILayout.EndHorizontal();
+
+			string quest = _controller.AvailableDashQuest;
+			if (quest != null && GUILayout.Button($"테스트   {quest} 완료 / 다음 출발 구역 해금"))
+			{
+				_controller.TryCompleteQuest(quest);
+			}
+			if (_testHologram && !_controller.HologramUnlocked && GUILayout.Button("테스트   AS02 완료 / 홀로그램 해금"))
+			{
+				_controller.TryCompleteQuest("AS02");
+			}
+		}
+
+		private void Start()
+		{
+			if (_testRestore && !TryLoadProgress(ProgressKey))
+			{
+				TryLoadProgress(BackupKey);
+			}
+		}
+
+		private bool TryLoadProgress(string key)
+		{
+			try
+			{
+				return PlayerPrefs.HasKey(key)
+					&& _controller.TryRestoreProgress(JsonUtility.FromJson<DrillProgress>(PlayerPrefs.GetString(key)));
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+		}
+
+		private void SaveProgress()
+		{
+			string json = JsonUtility.ToJson(_controller.CreateProgressData());
+			PlayerPrefs.SetString(ProgressKey, json);
+			PlayerPrefs.SetString(BackupKey, json);
+			PlayerPrefs.Save();
+		}
+
+		private void SaveResult(DrillRunResult result)
+		{
+			SaveTestRun(false);
+		}
+
+		private void ConfirmResult()
+		{
+			_controller.Run.ReturnToBase();
+			if (_testRestore)
+			{
+				ClearTestRun();
+			}
+		}
+
+		private void SaveTestRun(bool leave = true)
+		{
+			DrillRunSaveData data = _controller.CreateSaveData();
+			if (data == null)
+			{
+				return;
+			}
+
+			PlayerPrefs.SetString(TestRunKey, JsonUtility.ToJson(data));
+			SaveProgress();
+			if (leave)
+			{
+				ReturnToMenu();
+			}
+		}
+
+		/// <summary>LSH : 정산 확인 전까지 같은 출격 저장본을 유지</summary>
+		private bool TryContinueRun()
+		{
+			DrillRunSaveData data;
+			try
+			{
+				data = JsonUtility.FromJson<DrillRunSaveData>(PlayerPrefs.GetString(TestRunKey));
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+
+			if (!_controller.TryRestoreRun(data))
+			{
+				return false;
+			}
+
+			SaveProgress();
+			_restoreFailed = false;
+			_showDetails = true;
+			_showLastResult = false;
+			_hud?.SetInteractable(_dataSource != null && _dataSource.IsRunning);
+			return true;
+		}
+
+		/// <summary>LSH : 개인 씬의 이어하기 데이터만 삭제</summary>
+		private void ClearTestRun()
+		{
+			PlayerPrefs.DeleteKey(TestRunKey);
+			PlayerPrefs.Save();
+			_restoreFailed = false;
 		}
 
 		/// <summary>LSH : 개인 씬 기지에서 테스트 골드를 지급하고 시설을 각각 강화</summary>
@@ -375,8 +545,7 @@ namespace MallangDriller.Drilling
 		{
 			for (int i = 1; i < DemoDroneLevel && data.DroneData.droneAmount < DemoDroneCount; i++)
 			{
-                _costTable.GetUpgradeCost(EFacility.Drone, out int cost);
-                if (cost <= 0)
+				if (!_costTable.GetUpgradeCost(EFacility.Drone, out int cost) || cost <= 0)
 				{
 					return;
 				}
@@ -414,6 +583,10 @@ namespace MallangDriller.Drilling
 				run.SetPaused(!paused);
 				_hud?.SetInteractable(_dataSource != null && _dataSource.IsRunning);
 			}
+			if (_testRestore && GUILayout.Button("출격 저장 후 목록으로"))
+			{
+				SaveTestRun();
+			}
 		}
 
 		/// <summary>LSH : 일반 플레이 검수 중 수동 귀환 사유를 선택적으로 입력</summary>
@@ -447,9 +620,13 @@ namespace MallangDriller.Drilling
 					break;
 				case DrillRunState.Result:
 					DrawResult(_controller.LastResult);
+					if (_testRestore && GUILayout.Button("정산 저장 후 목록으로"))
+					{
+						SaveTestRun();
+					}
 					if (GUILayout.Button("기지 복귀"))
 					{
-						run.ReturnToBase();
+						ConfirmResult();
 					}
 					break;
 			}

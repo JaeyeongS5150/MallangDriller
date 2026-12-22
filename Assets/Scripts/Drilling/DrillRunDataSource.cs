@@ -16,13 +16,13 @@ namespace MallangDriller.Drilling
 		[SerializeField] private DroneFlightView _droneView;
 
 		private readonly Dictionary<OreType, int> _oreCounts = new Dictionary<OreType, int>();
-		private double _highestDepthAtStart;
 		private Transform _rewardDrone;
 
 		public override Transform DroneTransform => _rewardDrone;
 		public override bool IsRunning => _controller.Run.State == DrillRunState.Drilling;
 		public override double CurrentDepth => _controller.Run.Depth;
 		public override double HighestDepth => _controller.HighestDepth;
+		public override double HighestDepthAtRunStart => _controller.HighestDepthAtStart;
 		public override double CurrentFuel => _controller.Run.Fuel;
 		public override double MaxFuel => _controller.Run.MaxFuel;
 		public override StratumData CurrentStratum => _strata.CurrentStratum;
@@ -33,22 +33,20 @@ namespace MallangDriller.Drilling
 
 		#region ===== 홀로그램 드론 =====
 
-		private bool _hologramUnlocked;
-
-		public bool CanActivateHologram => _controller.Run.CanActivateHologram(_hologramUnlocked);
+		public bool CanActivateHologram => _controller.Run.CanActivateHologram(_controller.HologramUnlocked);
 		public double HologramRemaining => _controller.Run.HologramRemaining;
 		public double HologramCooldownRemaining => _controller.Run.HologramCooldownRemaining;
 
 		/// <summary>LSH : AS02 퀘스트 완료 여부를 받아 홀로그램 드론 사용을 허용</summary>
 		public void SetHologramUnlocked(bool unlocked)
 		{
-			_hologramUnlocked = unlocked;
+			_controller.SetHologramUnlocked(unlocked);
 		}
 
 		/// <summary>LSH : HUD에서 홀로그램 드론 발동을 요청</summary>
 		public bool TryActivateHologram()
 		{
-			return _controller.Run.TryActivateHologram(_hologramUnlocked);
+			return _controller.Run.TryActivateHologram(_controller.HologramUnlocked);
 		}
 
 		#endregion ===== 홀로그램 드론 =====
@@ -86,6 +84,8 @@ namespace MallangDriller.Drilling
 			_controller.Run.FuelSpent += RaiseFuelChanged;
 			_controller.RewardProcessed += HandleReward;
 			_controller.RunEnded += HandleRunEnded;
+			_controller.RunRestored += HandleRunRestored;
+			_controller.DashFinished += RaiseRunRefreshed;
 		}
 
 		/// <summary>LSH : 재활성화 시 같은 보상과 결과가 중복 전달되지 않도록 구독 해제</summary>
@@ -98,6 +98,8 @@ namespace MallangDriller.Drilling
 			_controller.Run.FuelSpent -= RaiseFuelChanged;
 			_controller.RewardProcessed -= HandleReward;
 			_controller.RunEnded -= HandleRunEnded;
+			_controller.RunRestored -= HandleRunRestored;
+			_controller.DashFinished -= RaiseRunRefreshed;
 		}
 
 		#endregion ===== 이벤트 연결 =====
@@ -107,10 +109,34 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 이번 출격의 광물 표시와 최고 기록 비교 기준 초기화</summary>
 		private void HandleRunStarted()
 		{
+			RefreshOreCounts();
+			RaiseRunStarted();
+		}
+
+		private void HandleRunRestored()
+		{
+			RefreshOreCounts();
+			RaiseRunRefreshed();
+			if (_controller.Run.State == DrillRunState.Result)
+			{
+				RaiseResultRestored(ToRunResult(_controller.LastResult));
+			}
+		}
+
+		private void RefreshOreCounts()
+		{
 			_oreCounts.Clear();
 			_rewardDrone = null;
-			_highestDepthAtStart = HighestDepth;
-			RaiseRunStarted();
+
+			// 이어하기에서는 저장된 수량만 표시하고 획득 연출은 재생하지 않음
+			foreach (EOre ore in Enum.GetValues(typeof(EOre)))
+			{
+				int count = _controller.GetStoredAmount(ore);
+				if (count > 0)
+				{
+					_oreCounts[GetOreType(ore)] = count;
+				}
+			}
 		}
 
 		/// <summary>LSH : 같은 가동 시점의 깊이와 잔여 연료 전달</summary>
@@ -131,16 +157,7 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			OreType type = ore switch
-			{
-				EOre.Copper => OreType.Copper,
-				EOre.Iron => OreType.Iron,
-				EOre.Gold => OreType.Gold,
-				EOre.Diamond => OreType.Diamond,
-				EOre.Abyssite => OreType.AbyssStone,
-				_ => throw new ArgumentOutOfRangeException(nameof(ore))
-			};
-
+			OreType type = GetOreType(ore);
 			int count = _controller.GetStoredAmount(ore);
 			if (!overflow)
 			{
@@ -149,6 +166,20 @@ namespace MallangDriller.Drilling
 			}
 
 			RaiseOreGained(new OreGainResult(type, 1, overflow ? 0 : 1, overflow ? 1 : 0, count));
+		}
+
+		/// <summary>LSH : 창고 광물을 HUD 슬롯에 해당하는 종류로 변환</summary>
+		private static OreType GetOreType(EOre ore)
+		{
+			return ore switch
+			{
+				EOre.Copper => OreType.Copper,
+				EOre.Iron => OreType.Iron,
+				EOre.Gold => OreType.Gold,
+				EOre.Diamond => OreType.Diamond,
+				EOre.Abyssite => OreType.AbyssStone,
+				_ => throw new ArgumentOutOfRangeException(nameof(ore))
+			};
 		}
 
 		/// <summary>LSH : 현재 굴착 중인 출격에만 수동 귀환 요청</summary>
@@ -163,6 +194,11 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 확정된 출격 기록을 정산 화면의 결과 형식으로 전달</summary>
 		private void HandleRunEnded(DrillRunResult result)
 		{
+			RaiseRunEnded(ToRunResult(result));
+		}
+
+		private RunResult ToRunResult(DrillRunResult result)
+		{
 			_rewardDrone = null;
 			RunEndReason reason = result.EndReason switch
 			{
@@ -172,8 +208,8 @@ namespace MallangDriller.Drilling
 				_ => throw new ArgumentOutOfRangeException(nameof(result.EndReason))
 			};
 
-			RaiseRunEnded(new RunResult(result.RunId.ToString(), reason, result.Elapsed,
-				result.Depth, result.HighestDepth, result.HighestDepth > _highestDepthAtStart));
+			return new RunResult(result.RunId.ToString(), reason, result.Elapsed,
+				result.Depth, result.HighestDepth, result.HighestDepth > HighestDepthAtRunStart);
 		}
 
 		#endregion ===== 출격 / 정산 =====

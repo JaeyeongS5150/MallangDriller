@@ -57,7 +57,8 @@ public class GameHUD : MonoBehaviour
 
     private void SubscribeEvents()
     {
-        _dataSource.OnRunStarted += HandleRunStarted;
+        _dataSource.OnRunStarted += HandleRunRefreshed;
+        _dataSource.OnRunRefreshed += HandleRunRefreshed;
         _dataSource.OnDepthChanged += HandleDepthChanged;
         _dataSource.OnHighestDepthChanged += HandleHighestDepthChanged;
         _dataSource.OnStratumChanged += HandleStratumChanged;
@@ -68,7 +69,8 @@ public class GameHUD : MonoBehaviour
 
     private void UnsubscribeEvents()
     {
-        _dataSource.OnRunStarted -= HandleRunStarted;
+        _dataSource.OnRunStarted -= HandleRunRefreshed;
+        _dataSource.OnRunRefreshed -= HandleRunRefreshed;
         _dataSource.OnDepthChanged -= HandleDepthChanged;
         _dataSource.OnHighestDepthChanged -= HandleHighestDepthChanged;
         _dataSource.OnStratumChanged -= HandleStratumChanged;
@@ -101,13 +103,12 @@ public class GameHUD : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 출격 시작 - 기록 알림 기준 저장, 입력 허용, 표시 초기화</summary>
-    private void HandleRunStarted()
+    /// <summary>LSH : 출격 시작 당시의 최고 깊이를 기준으로 같은 출격에서 기록 알림을 한 번만 표시</summary>
+    private void HandleRunRefreshed()
     {
-        _bestDepthAtRunStart = _dataSource.HighestDepth;
-        _hasShownRecordAlert = false;
-
-        SetInteractable(true);
+        _bestDepthAtRunStart = _dataSource.HighestDepthAtRunStart;
+        _hasShownRecordAlert = _dataSource.HighestDepth > _bestDepthAtRunStart;
+        SetInteractable(_dataSource.IsRunning);
         RefreshAll();
     }
 

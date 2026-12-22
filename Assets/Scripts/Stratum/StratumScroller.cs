@@ -179,12 +179,14 @@ public class StratumScroller : MonoBehaviour
     private void SubscribeEvents()
     {
         _depthController.OnExpeditionStarted += ResetBackgrounds;
+        _depthController.OnViewReset += ResetBackgrounds;
     }
 
     /// <summary>SJY : 출격 시작 이벤트 구독 해제</summary>
     private void UnsubscribeEvents()
     {
         _depthController.OnExpeditionStarted -= ResetBackgrounds;
+        _depthController.OnViewReset -= ResetBackgrounds;
     }
 
     #endregion ==== 이벤트 ====
