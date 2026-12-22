@@ -19,7 +19,8 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 {
     #region 인스펙터
 
-    [SerializeField] private CFacilityUI_Storage _storageUI;
+    // BSU : 나중에 UI 추가
+    // [SerializeField] private CFacilityUI_Storage _storageUI; 
 
     #endregion
 
@@ -56,12 +57,6 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 _runtimeData[ore] = new CStorage_Data(ore, 0);
             }
         }
-
-        // 지하 굴착 씬은 창고 팝업 없이 재고만 사용
-        if (_storageUI != null)
-        {
-            _storageUI.SetUIData(_runtimeData);
-        }
     }
 
     protected override void InputRuntimeData()
@@ -90,10 +85,7 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
     private void RefreshStorageUI()
     {
-        if (_storageUI != null)
-        {
-            _storageUI.RefreshUI();
-        }
+
     }
 
     /// <summary>

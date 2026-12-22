@@ -4,21 +4,72 @@ using UnityEngine;
 
 public class CFacilityUIManager : MonoBehaviour
 {
-    [SerializeField] private List<CFacilityPopupUI> _uI;
+    [SerializeField] private List<CFacilityPopupUIBase> _popups = new();
 
-    public void InitializeUIManager()
+    private readonly Stack<CFacilityPopupUIBase> _stack = new();
+
+    public void Initialize()
     {
-        for (int i = 0; i < _uI.Count; i++)
+        foreach (var popup in _popups)
         {
-            _uI[i].EnablePopup();
+            if (popup != null)
+                popup.Initialize(this);
         }
     }
 
-    public void DisableManager()
+    public void RefreshOpenedPopups()
     {
-        for (int i = 0; i < _uI.Count; i++)
+        if (_stack.Count <= 0)
         {
-            _uI[i].DisablePopup();
+            return;
         }
+
+        CFacilityPopupUIBase topPopup = _stack.Peek();
+
+        if (topPopup != null)
+        {
+            topPopup.Refresh();
+        }
+    }
+
+    public void OpenPopup(CFacilityPopupUIBase popup)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        popup.transform.SetAsLastSibling();
+        popup.Open();
+
+        if (_stack.Count == 0 || _stack.Peek() != popup)
+        {
+            _stack.Push(popup);
+        }
+    }
+
+    public void ClosePopup(CFacilityPopupUIBase popup)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        popup.Close();
+
+        if (_stack.Count > 0 && _stack.Peek() == popup)
+        {
+            _stack.Pop();
+        }
+    }
+
+    public void CloseTopPopup()
+    {
+        if (_stack.Count == 0)
+        {
+            return;
+        }
+
+        ClosePopup(_stack.Peek());
     }
 }

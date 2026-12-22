@@ -93,7 +93,6 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
                 break;
         }
 
-
         if (_storage.RemoveOre(ore, amount))
         {
             float saleRate = _data.ExchangeData * 0.01f + 1;

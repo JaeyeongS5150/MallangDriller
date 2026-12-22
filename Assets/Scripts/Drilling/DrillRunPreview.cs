@@ -375,8 +375,8 @@ namespace MallangDriller.Drilling
 		{
 			for (int i = 1; i < DemoDroneLevel && data.DroneData.droneAmount < DemoDroneCount; i++)
 			{
-				int cost = _costTable.GetUpgradeCost(EFacility.Drone);
-				if (cost <= 0)
+                _costTable.GetUpgradeCost(EFacility.Drone, out int cost);
+                if (cost <= 0)
 				{
 					return;
 				}
