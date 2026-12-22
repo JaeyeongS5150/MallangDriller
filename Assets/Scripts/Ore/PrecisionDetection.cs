@@ -28,7 +28,7 @@ public class PrecisionDetection : MonoBehaviour
 
     private void OnDisable()
     {
-        Deactivated();
+        Deactivate();
         UnsubscribeEvents();
     }
 
@@ -86,7 +86,7 @@ public class PrecisionDetection : MonoBehaviour
 
         if (_remainingTime <= 0f)
         {
-            Deactive();
+            Deactivate();
             return;
         }
 
@@ -94,7 +94,7 @@ public class PrecisionDetection : MonoBehaviour
     }
 
     /// <summary>SJY : 정밀 탐지 비활성화</summary>
-    public void Deactive()
+    public void Deactivate()
     {
         if (!_isActive)
         {
