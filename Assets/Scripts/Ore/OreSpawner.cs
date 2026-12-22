@@ -33,11 +33,13 @@ public class OreSpawner : MonoBehaviour
 
     private float _accumulatedDistance;
     private bool _isInitialized;
+    private float _spawnRateMultiplier = 1f;
 
     #region ==== 프로퍼티 ====
 
     public int ActiveOreCount => _activeOres.Count;
     public int PooledOreCount => _orePool.Count;
+    public float SpawnRateMultiplier => _spawnRateMultiplier;
 
     #endregion ==== 프로퍼티 ====
 
@@ -160,7 +162,7 @@ public class OreSpawner : MonoBehaviour
     /// <summary>SJY : 배경 이동 거리에 따른 광물 생성</summary>
     private void UpdateOreSpawn(float scrollDelta)
     {
-        float interval = Mathf.Max(0.1f, _spawnIntervalDistance);
+        float interval = Mathf.Max(0.1f, _spawnIntervalDistance / _spawnRateMultiplier);
 
         _accumulatedDistance += scrollDelta;
 
@@ -258,6 +260,18 @@ public class OreSpawner : MonoBehaviour
         position = Vector3.zero;
 
         return false;
+    }
+
+    /// <summary>SJY : 광물 생성 빈도 배율 설정</summary>
+    public void SetSpawnRateMultiplier(float multiplier)
+    {
+        _spawnRateMultiplier = Mathf.Max(0.01f, multiplier);
+    }
+
+    /// <summary>SJY : 광물 생성 빈도 초기화</summary>
+    public void ResetSpawnRateMultiplier()
+    {
+        _spawnRateMultiplier = 1f;
     }
 
     #endregion ==== 광물 생성 ====
