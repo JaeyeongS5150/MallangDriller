@@ -162,7 +162,7 @@ namespace MallangDriller.Drilling
 		}
 
 		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
-		private bool InitializeDrones(CFacilityDataStore facilities, int startDepth)
+		private bool InitializeDrones(CFacilityDataStore facilities, int startDepth, int? previewDroneCount)
 		{
 			if (_strata.StratumDatas == null || _strata.GetStratumAtDepth(startDepth)?.StratumType != (StratumType)SelectedZone)
 			{
@@ -178,6 +178,7 @@ namespace MallangDriller.Drilling
 				(count, searchSeconds, miningSeconds) = facilities.DroneData;
 			}
 
+			count = previewDroneCount ?? count;
 			if (count < 1 || !(searchSeconds > 0f) || float.IsInfinity(searchSeconds)
 				|| !(miningSeconds > 0f) || float.IsInfinity(miningSeconds))
 			{
@@ -499,14 +500,14 @@ namespace MallangDriller.Drilling
 			return IsStorageReady(storage) && StartRun(storage);
 		}
 
-		/// <summary>LSH : 개인 테스트 씬에서 시설을 변경하지 않고 한 출격의 속도만 지정</summary>
-		internal bool TryStartPreview(float speed)
+		/// <summary>LSH : 시설에 반영하지 않고 검수 출격 동안만 굴착 속도나 드론 수 변경</summary>
+		internal bool TryStartPreview(float? speed = null, int? droneCount = null)
 		{
-			return IsStorageReady(_baseStorage) && StartRun(_baseStorage, speed);
+			return IsStorageReady(_baseStorage) && StartRun(_baseStorage, speed, droneCount);
 		}
 
 		/// <summary>LSH : 시설 강화 수치를 적용하고 이번 출격의 입고 / 초과 기록을 초기화</summary>
-		private bool StartRun(CRuntimeFacility_Storage storage, float? previewSpeed = null)
+		private bool StartRun(CRuntimeFacility_Storage storage, float? previewSpeed = null, int? previewDroneCount = null)
 		{
 			if (Run.State != DrillRunState.Base)
 			{
@@ -528,7 +529,7 @@ namespace MallangDriller.Drilling
 			{
 				return false;
 			}
-			if (_oreSelector != null && !InitializeDrones(facilities, startDepth))
+			if (_oreSelector != null && !InitializeDrones(facilities, startDepth, previewDroneCount))
 			{
 				return false;
 			}

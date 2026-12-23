@@ -315,8 +315,8 @@ TextureImporter:
         width: 12
         height: 12
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 2, y: 2, z: 2, w: 2}
       outline: []
       physicsShape: []
       tessellationDetail: 0
@@ -336,7 +336,7 @@ TextureImporter:
         width: 42
         height: 42
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 5, y: 5, z: 5, w: 5}
       outline: []
       physicsShape: []
@@ -357,7 +357,7 @@ TextureImporter:
         width: 42
         height: 42
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -378,7 +378,7 @@ TextureImporter:
         width: 42
         height: 42
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -399,7 +399,7 @@ TextureImporter:
         width: 42
         height: 42
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -420,7 +420,7 @@ TextureImporter:
         width: 25
         height: 14
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -428,6 +428,174 @@ TextureImporter:
       bones: []
       spriteID: 9a88e39814ec5c245967e3f8630d2c93
       internalID: -499034069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slot_0
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 262
+        width: 68
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 2, y: 2, z: 2, w: 1}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9509bbca892ecce43a2875434bdfdace
+      internalID: 1983740582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Slotslider_0
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 265
+        width: 4
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba1f582219219eb4d8b02b11e1013459
+      internalID: -415940687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SlotSlider_1
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 304
+        width: 4
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c238d44572e54574583879aefef9f119
+      internalID: -1238528131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DrillIcon
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 180
+        width: 26
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fbaf243f8b57b046845986ad18d78d1
+      internalID: 1691404157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DroneIcon
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 176
+        width: 36
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c64371713292c2f4ebd74bb61b1f033f
+      internalID: -2125369800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StorageIcon
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 151
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2de7be5ecc65e4c49835e6b3ab153a37
+      internalID: -169801919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FuelIcon
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 143
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f06eee8fa60fc54ba3c8c76c5fd4d44
+      internalID: -362355358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShopIcon
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 124
+        width: 30
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea18efa813d75004f88653ccb20020f5
+      internalID: 1618103311
       vertices: []
       indices: 
       edges: []
@@ -445,19 +613,27 @@ TextureImporter:
     nameFileIdTable:
       Button_0: -1427790785
       Button_1: 858864300
+      DrillIcon: 1691404157
+      DroneIcon: -2125369800
+      FuelIcon: -362355358
       Fuel_0: -964292731
       Fuel_1: -1241109039
       Fuel_2: 1097607691
       Icon_0: -144896702
+      ShopIcon: 1618103311
       Skill_0: 726120570
       Skill_1: 2119845070
       Skill_2: -962318262
       SlotButton_0: 2080280533
+      SlotSlider_1: -1238528131
+      Slot_0: 1983740582
+      Slotslider_0: -415940687
       Sound_0: -69798670
       Sound_1: -1345270493
       Sound_2: -1926634961
       Sound_3: -1052569660
       Sound_4: -499034069
+      StorageIcon: -169801919
       UI_1: -561977507
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

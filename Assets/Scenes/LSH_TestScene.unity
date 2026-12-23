@@ -582,7 +582,17 @@ MonoBehaviour:
   _controller: {fileID: 900003}
   _oreSpawner: {fileID: 902003}
   _worldCamera: {fileID: 330585545}
-  _droneSprite: {fileID: 21300000, guid: 866dcb49640e4e579771ffae753702ba, type: 3}
+  _droneSprite: {fileID: 1128525728, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  _flyFrames:
+  - {fileID: 1731859934, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: 1183223067, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: -1324722988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: -965894654, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  _miningFrames:
+  - {fileID: -1004573734, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: 1208650811, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: 544653988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - {fileID: -169568788, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
   _orePrefab: {fileID: 2943903853627856003, guid: ce03477e6dd53b642be7208b306ce754,
     type: 3}
 --- !u!1 &903011
