@@ -8,11 +8,8 @@ public class TitleScene : MonoBehaviour
     [SerializeField] private TitleHUD _titleHUD;
 
     [Header("연결(전환)할 씬")]
-    [SerializeField] private string _gameSceneName = "SampleScene";
+    [SerializeField] private string _gameSceneName = "GroundScene";
     [SerializeField] private float _fadeDuration = 0.5f;
-
-    [Header("테스트용 임시 세이브")]
-    [SerializeField] private bool _isTestHasSaveData;
 
     private bool _hasSaveData;
 
@@ -87,7 +84,7 @@ public class TitleScene : MonoBehaviour
             return;
         }
 
-        // TODO KYH : 저장 시스템 구현 후 세이브 로드 코루틴 전달 - 예) LoadGameScene(LoadSaveDataRoutine())
+        // 저장본은 SaveManager 생성 시 이미 불러옴 (손상 시 직전 정상본)
         LoadGameScene();
     }
 
@@ -106,10 +103,10 @@ public class TitleScene : MonoBehaviour
 #endif
     }
 
-    /// <summary>KYH : 새 게임 데이터 준비 후 게임 씬 진입</summary>
+    /// <summary>KYH : 새 게임 데이터로 저장본을 교체한 뒤 게임 씬 진입 (기존 저장이 있으면 덮어쓰기 확인 후에만 호출)</summary>
     private void StartNewGame()
     {
-        // TODO KYH : 저장 시스템 구현 후 기존 세이브 삭제 · 새 데이터 생성 코루틴 전달
+        SaveManager.Instance.StartNewGame();
         LoadGameScene();
     }
 
@@ -142,10 +139,9 @@ public class TitleScene : MonoBehaviour
 
     #endregion ==== 씬 전환 ====
 
-    /// <summary>KYH : 세이브 데이터 존재 여부 확인</summary>
+    /// <summary>KYH : 이어할 저장본이 있는지 확인 (최신본 · 정상본이 모두 없거나 손상되면 false)</summary>
     private bool CheckSaveData()
     {
-        // TODO KYH : 저장 시스템 구현 후 실제 세이브 파일 확인으로 교체
-        return _isTestHasSaveData;
+        return SaveManager.Instance.HasSave;
     }
 }
