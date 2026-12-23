@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace MallangDriller.Drilling
 {
-	/// <summary>LSH : 개인 테스트 씬에서 출격 상태를 표시하고 굴착을 제어</summary>
+	/// <summary>LSH : 굴착 씬에서 출격을 제어하고 검수용 입력과 저장을 관리</summary>
 	[RequireComponent(typeof(DrillRunController))]
 	public sealed class DrillRunPreview : MonoBehaviour
 	{
@@ -13,9 +13,10 @@ namespace MallangDriller.Drilling
 		private const int DemoDroneCount = 5;
 		private const float PreviewSpeed = 20000f;
 		private const string ReturnReasonField = "ReturnReason";
-		private const string TestRunKey = "LSH_TestScene.DrillRun";
-		private const string ProgressKey = "LSH_TestScene.Progress";
-		private const string BackupKey = ProgressKey + ".backup";
+
+		private string TestRunKey => gameObject.scene.name + ".DrillRun";
+		private string ProgressKey => gameObject.scene.name + ".Progress";
+		private string BackupKey => ProgressKey + ".backup";
 
 		[SerializeField] private DrillRunDataSource _dataSource;
 		[SerializeField] private GameHUD _hud;
@@ -24,6 +25,10 @@ namespace MallangDriller.Drilling
 		[SerializeField] private DepthController _depth;
 		[SerializeField] private bool _testHologram;
 		[SerializeField] private bool _testRestore;
+		[SerializeField] private bool _editorOnlyTests;
+
+		private bool ShowTestTools => !_editorOnlyTests || Application.isEditor;
+		private bool CanTestRestore => _testRestore && ShowTestTools;
 
 		private DrillRunController _controller;
 		private CFacility_UpgradeCostTable _costTable;
@@ -42,7 +47,7 @@ namespace MallangDriller.Drilling
 			InitializeComponents();
 		}
 
-		/// <summary>LSH : 개인 씬에서 사용하는 컴포넌트 조회</summary>
+		/// <summary>LSH : 출격 프리팹의 컴포넌트 조회</summary>
 		private void InitializeComponents()
 		{
 			_controller = GetComponent<DrillRunController>();
@@ -68,7 +73,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결</summary>
 		private void OnEnable()
 		{
-			if (_testRestore)
+			if (CanTestRestore)
 			{
 				_controller.RunEnded += SaveResult;
 				_controller.ProgressChanged += SaveProgress;
@@ -90,7 +95,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : HUD 귀환 버튼과 정산 화면 연결 해제</summary>
 		private void OnDisable()
 		{
-			if (_testRestore)
+			if (CanTestRestore)
 			{
 				_controller.RunEnded -= SaveResult;
 				_controller.ProgressChanged -= SaveProgress;
@@ -122,7 +127,8 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 굴착 수치와 상태별 조작 버튼 표시</summary>
 		private void OnGUI()
 		{
-			if (_settlement != null && _settlement.IsOpen)
+			bool settlementOpen = _settlement != null && _settlement.IsOpen;
+			if (settlementOpen && !CanTestRestore)
 			{
 				return;
 			}
@@ -130,7 +136,14 @@ namespace MallangDriller.Drilling
 			float width = Mathf.Min(460f, Screen.width * 0.55f);
 			GUILayout.BeginArea(new Rect((Screen.width - width) * 0.5f, 8f, width, Screen.height - 8f));
 			GUILayout.BeginVertical(GUI.skin.box);
-			DrawPanel(_controller.Run);
+			if (settlementOpen)
+			{
+				DrawSettlementSaveButton();
+			}
+			else
+			{
+				DrawPanel(_controller.Run);
+			}
 			_inputFocused = !string.IsNullOrEmpty(GUI.GetNameOfFocusedControl());
 			GUILayout.EndVertical();
 			GUILayout.EndArea();
@@ -148,6 +161,12 @@ namespace MallangDriller.Drilling
 			if (_testHologram && _controller.HologramUnlocked && inRun)
 			{
 				DrawHologramControl(run);
+			}
+
+			if (!ShowTestTools)
+			{
+				DrawControls(run);
+				return;
 			}
 
 			if (_hud != null && _dataSource != null && inRun)
@@ -171,7 +190,7 @@ namespace MallangDriller.Drilling
 			{
 				if (run.State != DrillRunState.Result)
 				{
-					if (_testRestore)
+					if (CanTestRestore)
 					{
 						GUILayout.Label($"출격 ID   {run.RunId}");
 					}
@@ -196,7 +215,7 @@ namespace MallangDriller.Drilling
 					_ => "종료"
 				};
 				string name = drone.IsHologram ? "홀로그램" : "드론";
-				if (_testRestore && drone.State != DroneState.Stopped)
+				if (CanTestRestore && drone.State != DroneState.Stopped)
 				{
 					task += $" {drone.NextWorkTime - run.Elapsed:F2}초 남음";
 				}
@@ -257,7 +276,7 @@ namespace MallangDriller.Drilling
 
 		#region ===== 테스트 입력 =====
 
-		/// <summary>LSH : 개인 씬에서 H 키로 홀로그램 드론 테스트</summary>
+		/// <summary>LSH : H 키로 해금된 홀로그램 드론 발동</summary>
 		private void Update()
 		{
 			if (_testHologram && !_inputFocused && Input.GetKeyDown(KeyCode.H))
@@ -329,11 +348,11 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 기지에서 새 출격과 직전 결과 조회 및 연료 검수 처리</summary>
 		private void DrawBaseControls()
 		{
-			if (_testRestore)
+			if (CanTestRestore || _controller.AvailableStartZones.Count > 1)
 			{
 				DrawStartZones();
 			}
-			bool hasSave = _testRestore && PlayerPrefs.HasKey(TestRunKey);
+			bool hasSave = CanTestRestore && PlayerPrefs.HasKey(TestRunKey);
 			if (hasSave && GUILayout.Button("이어하기"))
 			{
 				_restoreFailed = !TryContinueRun();
@@ -345,8 +364,12 @@ namespace MallangDriller.Drilling
 			}
 
 			bool start = GUILayout.Button(hasSave ? "저장된 출격 대신 새 출격" : "출격");
-			bool preview = _testRestore && !hasSave && GUILayout.Button($"3구역 / 엔딩 검수 출격   {PreviewSpeed:N0}m/s");
-			if ((start && _controller.TryStartRun()) || (preview && _controller.TryStartPreview(PreviewSpeed)))
+			bool preview = CanTestRestore && !hasSave && GUILayout.Button($"3구역 / 엔딩 검수 출격   {PreviewSpeed:N0}m/s");
+			// 골드 UI가 없는 씬에서는 시설 강화 없이 이번 출격만 다중 드론으로 검수
+			bool drones = CanTestRestore && !hasSave && CGoldUI.Instance == null
+				&& GUILayout.Button($"드론 {DemoDroneCount}대 검수 출격");
+			if ((start && _controller.TryStartRun()) || (preview && _controller.TryStartPreview(PreviewSpeed))
+				|| (drones && _controller.TryStartPreview(droneCount: DemoDroneCount)))
 			{
 				if (hasSave)
 				{
@@ -357,7 +380,11 @@ namespace MallangDriller.Drilling
 				return;
 			}
 
-			if (GUILayout.Button("테스트 씬 목록으로"))
+			if (!ShowTestTools)
+			{
+				return;
+			}
+			if (!_editorOnlyTests && GUILayout.Button("테스트 씬 목록으로"))
 			{
 				ReturnToMenu();
 				return;
@@ -398,6 +425,11 @@ namespace MallangDriller.Drilling
 			}
 			GUILayout.EndHorizontal();
 
+			if (!CanTestRestore)
+			{
+				return;
+			}
+
 			string quest = _controller.AvailableDashQuest;
 			if (quest != null && GUILayout.Button($"테스트   {quest} 완료 / 다음 출발 구역 해금"))
 			{
@@ -411,7 +443,7 @@ namespace MallangDriller.Drilling
 
 		private void Start()
 		{
-			if (_testRestore && !TryLoadProgress(ProgressKey))
+			if (CanTestRestore && !TryLoadProgress(ProgressKey))
 			{
 				TryLoadProgress(BackupKey);
 			}
@@ -443,10 +475,19 @@ namespace MallangDriller.Drilling
 			SaveTestRun(false);
 		}
 
+		/// <summary>LSH : 정산 팝업이 열려 있어도 확인 전에 저장과 복원을 검수</summary>
+		private void DrawSettlementSaveButton()
+		{
+			if (CanTestRestore && GUILayout.Button(_editorOnlyTests ? "정산 저장 후 씬 다시 열기" : "정산 저장 후 목록으로"))
+			{
+				SaveTestRun();
+			}
+		}
+
 		private void ConfirmResult()
 		{
 			_controller.Run.ReturnToBase();
-			if (_testRestore)
+			if (CanTestRestore)
 			{
 				ClearTestRun();
 			}
@@ -462,10 +503,21 @@ namespace MallangDriller.Drilling
 
 			PlayerPrefs.SetString(TestRunKey, JsonUtility.ToJson(data));
 			SaveProgress();
-			if (leave)
+			if (!leave)
 			{
-				ReturnToMenu();
+				return;
 			}
+
+#if UNITY_EDITOR
+			// 빌드 목록에 없는 통합 씬도 저장 직후 같은 씬에서 이어하기 검수
+			if (_editorOnlyTests)
+			{
+				UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+					gameObject.scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+				return;
+			}
+#endif
+			ReturnToMenu();
 		}
 
 		/// <summary>LSH : 정산 확인 전까지 같은 출격 저장본을 유지</summary>
@@ -494,7 +546,7 @@ namespace MallangDriller.Drilling
 			return true;
 		}
 
-		/// <summary>LSH : 개인 씬의 이어하기 데이터만 삭제</summary>
+		/// <summary>LSH : 현재 씬의 이어하기 데이터만 삭제</summary>
 		private void ClearTestRun()
 		{
 			PlayerPrefs.DeleteKey(TestRunKey);
@@ -502,10 +554,10 @@ namespace MallangDriller.Drilling
 			_restoreFailed = false;
 		}
 
-		/// <summary>LSH : 개인 씬 기지에서 테스트 골드를 지급하고 시설을 각각 강화</summary>
+		/// <summary>LSH : 골드 UI가 연결된 테스트 씬에서 골드 지급과 시설 강화를 검수</summary>
 		private void DrawFacilityControls()
 		{
-			if (_gold == null || _facilities == null)
+			if (_gold == null || _facilities == null || CGoldUI.Instance == null)
 			{
 				return;
 			}
@@ -583,7 +635,7 @@ namespace MallangDriller.Drilling
 				run.SetPaused(!paused);
 				_hud?.SetInteractable(_dataSource != null && _dataSource.IsRunning);
 			}
-			if (_testRestore && GUILayout.Button("출격 저장 후 목록으로"))
+			if (CanTestRestore && GUILayout.Button(_editorOnlyTests ? "출격 저장 후 씬 다시 열기" : "출격 저장 후 목록으로"))
 			{
 				SaveTestRun();
 			}
@@ -607,11 +659,11 @@ namespace MallangDriller.Drilling
 					break;
 				case DrillRunState.Drilling:
 				case DrillRunState.Paused:
-					if (_depth != null)
+					if (ShowTestTools && _depth != null)
 					{
 						GUILayout.Label($"굴착 속도 {_depth.DrillSpeed}m/s   최대 연료 {run.MaxFuel}");
+						DrawReturnReason();
 					}
-					DrawReturnReason();
 					DrawPauseButton(run);
 					if ((_hud == null || _dataSource == null) && run.State == DrillRunState.Drilling && GUILayout.Button("수동 귀환"))
 					{
@@ -620,10 +672,7 @@ namespace MallangDriller.Drilling
 					break;
 				case DrillRunState.Result:
 					DrawResult(_controller.LastResult);
-					if (_testRestore && GUILayout.Button("정산 저장 후 목록으로"))
-					{
-						SaveTestRun();
-					}
+					DrawSettlementSaveButton();
 					if (GUILayout.Button("기지 복귀"))
 					{
 						ConfirmResult();
