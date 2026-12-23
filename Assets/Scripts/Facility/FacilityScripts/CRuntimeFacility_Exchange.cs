@@ -102,4 +102,45 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
             _goldManager.EarnGold(earn);
         }
     }
+    public int GetOreUnitPrice(EOre ore)
+    {
+        switch (ore)
+        {
+            case EOre.Copper:
+                return _copper;
+
+            case EOre.Iron:
+                return _iron;
+
+            case EOre.Gold:
+                return _gold;
+
+            case EOre.Diamond:
+                return _diamond;
+
+            case EOre.Abyssite:
+                return _abyssite;
+
+            default:
+                return 0;
+        }
+    }
+
+    public int CalculateEarnGold(EOre ore, int amount)
+    {
+        if (amount <= 0)
+        {
+            return 0;
+        }
+
+        int price = GetOreUnitPrice(ore);
+        float saleRate = 1f;
+
+        if (_data != null)
+        {
+            saleRate = _data.ExchangeData * 0.01f + 1f;
+        }
+
+        return Mathf.FloorToInt(price * amount * saleRate);
+    }
 }
