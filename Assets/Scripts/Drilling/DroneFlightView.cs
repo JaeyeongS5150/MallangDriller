@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -318,7 +318,7 @@ namespace MallangDriller.Drilling
 				: GetFrame(_miningFrames, (progress - ApproachRatio) / (1f - ApproachRatio), 5);
 			float shake = travel * Mathf.Sin(progress * 24f * Mathf.PI) * 0.05f;
 			Vector3 contact = flight.OrePosition + new Vector3(side * (-0.58f + shake), 0.08f, 0f);
-			flight.Body.flipX = side < 0f;
+			flight.Body.flipX = side > 0f;
 			flight.Body.transform.position = Vector3.Lerp(flight.StartPosition, contact, travel)
 				+ Vector3.up * (Mathf.Sin(travel * Mathf.PI) * 0.35f);
 		}
@@ -331,7 +331,7 @@ namespace MallangDriller.Drilling
 			bool returning = returnProgress < 1f && (dock - flight.StartPosition).sqrMagnitude > 0f;
 			float travel = returning ? Mathf.SmoothStep(0f, 1f, returnProgress) : 1f;
 			flight.Body.sprite = returning ? GetFrame(_flyFrames, returnProgress, 1) : _droneSprite;
-			flight.Body.flipX = returning ? dock.x < flight.StartPosition.x : dock.x < transform.position.x;
+			flight.Body.flipX = returning ? dock.x > flight.StartPosition.x : dock.x > transform.position.x;
 			flight.Body.transform.position = Vector3.Lerp(flight.StartPosition, dock, travel)
 				- Vector3.up * (Mathf.Sin(travel * Mathf.PI) * 0.25f);
 		}
