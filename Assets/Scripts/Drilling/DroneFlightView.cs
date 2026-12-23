@@ -10,10 +10,16 @@ namespace MallangDriller.Drilling
 	{
 		#region ===== 드론 표시 =====
 
+		private const float ApproachRatio = 0.3f;
+		private const float ReturnRatio = 0.35f;
+
 		[SerializeField] private DrillRunController _controller;
 		[SerializeField] private OreSpawner _oreSpawner;
 		[SerializeField] private Camera _worldCamera;
+		[SerializeField] private SpriteRenderer _baseRenderer;
 		[SerializeField] private Sprite _droneSprite;
+		[SerializeField] private Sprite[] _flyFrames;
+		[SerializeField] private Sprite[] _miningFrames;
 		[SerializeField] private OreObject _orePrefab;
 
 		private readonly List<Flight> _flights = new List<Flight>();
@@ -27,6 +33,7 @@ namespace MallangDriller.Drilling
 			public OreObject Marker { get; }
 			public OreObject Target { get; set; }
 			public Vector3 OrePosition { get; set; }
+			public float MaxOreY { get; set; }
 			public Vector3 StartPosition { get; set; }
 
 			/// <summary>LSH : 드론과 화면에 대상 광물이 없을 때 쓸 임시 광석을 연결</summary>
@@ -73,11 +80,28 @@ namespace MallangDriller.Drilling
 				body.transform.SetParent(transform, false);
 				SpriteRenderer renderer = body.AddComponent<SpriteRenderer>();
 				renderer.sprite = _droneSprite;
-				renderer.sortingOrder = 5;
-				_flights.Add(new Flight(renderer, Instantiate(_orePrefab, transform)));
+				OreObject marker = Instantiate(_orePrefab, transform);
+				SetSortingOrder(renderer, marker.GetComponent<SpriteRenderer>());
+				_flights.Add(new Flight(renderer, marker));
 			}
 
 			return _flights[number - 1];
+		}
+
+		/// <summary>LSH : 기지 앞에 임시 광물을 표시하고 그 위에 일반 드론과 홀로그램을 표시</summary>
+		private void SetSortingOrder(SpriteRenderer drone, SpriteRenderer marker)
+		{
+			if (_baseRenderer == null)
+			{
+				// 기지 프리팹이 없는 개인 테스트 씬의 기존 표시 순서 유지
+				drone.sortingOrder = 5;
+				return;
+			}
+
+			marker.sortingLayerID = _baseRenderer.sortingLayerID;
+			marker.sortingOrder = _baseRenderer.sortingOrder + 1;
+			drone.sortingLayerID = marker.sortingLayerID;
+			drone.sortingOrder = marker.sortingOrder + 1;
 		}
 
 		/// <summary>LSH : 채굴 완료 보상과 같은 드론의 복귀 직전 위치를 HUD에 전달</summary>
@@ -106,11 +130,12 @@ namespace MallangDriller.Drilling
 
 		#region ===== 광물 예약 =====
 
-		/// <summary>LSH : 탐지 완료 시 광물을 예약하고 채굴 완료 / 출격 종료 시 예약을 해제</summary>
+		/// <summary>LSH : 탐지 완료 시 광물을 예약하고 채굴 완료 시에만 원본을 회수</summary>
 		private void HandleWorkChanged(MiningDrone drone)
 		{
 			Flight flight = GetFlight(drone.Number);
-			ReleaseOre(flight);
+			bool mined = drone.State == DroneState.Searching && drone.LastRewardId != Guid.Empty;
+			ReleaseOre(flight, mined);
 			flight.Body.enabled = drone.State != DroneState.Stopped;
 			flight.Body.color = drone.IsHologram ? new Color(0.4f, 0.9f, 1f, 0.7f) : Color.white;
 
@@ -123,7 +148,7 @@ namespace MallangDriller.Drilling
 			else if (drone.State == DroneState.Searching)
 			{
 				flight.StartPosition = drone.LastRewardId == Guid.Empty ? GetDock(drone.Number) : flight.Body.transform.position;
-				flight.Body.transform.position = flight.StartPosition;
+				UpdateReturn(flight, drone.Number, Mathf.Clamp01((float)drone.GetWorkProgress(_controller.Run.Elapsed)));
 			}
 		}
 
@@ -155,8 +180,11 @@ namespace MallangDriller.Drilling
 
 			if (flight.Target != null)
 			{
-				_reserved.Add(flight.Target);
 				flight.OrePosition = flight.Target.transform.position;
+				Vector3 point = _worldCamera.WorldToViewportPoint(flight.OrePosition);
+				point.y = point.x < 0.22f || point.x > 0.78f ? 0.7f : 0.8f;
+				flight.MaxOreY = _worldCamera.ViewportToWorldPoint(point).y;
+				_reserved.Add(flight.Target);
 				return;
 			}
 
@@ -185,10 +213,16 @@ namespace MallangDriller.Drilling
 			flight.Marker.gameObject.SetActive(true);
 		}
 
-		/// <summary>LSH : 스포너의 광물은 그대로 두고 드론이 잡은 대상만 해제</summary>
-		private void ReleaseOre(Flight flight)
+		/// <summary>LSH : 채굴 완료와 귀환 / 홀로그램 종료를 구분해 광물 예약을 해제</summary>
+		private void ReleaseOre(Flight flight, bool mined = false)
 		{
-			_reserved.Remove(flight.Target);
+			OreObject target = flight.Target;
+			if (_reserved.Remove(target) && mined && target != null && target.isActiveAndEnabled)
+			{
+				// 채굴한 광물만 화면 위로 보내고 풀 반환은 기존 스크롤 경로에 맡김
+				float top = _worldCamera.transform.position.y + _worldCamera.orthographicSize;
+				target.Move(Mathf.Max(0f, top - target.Bottom) + 0.01f);
+			}
 			flight.Target = null;
 			flight.Marker.gameObject.SetActive(false);
 		}
@@ -227,7 +261,7 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		/// <summary>LSH : 위로 움직이는 광물만 따라가고 풀에서 재사용된 광물은 추적 해제</summary>
+		/// <summary>LSH : 예약한 원본을 따라가고 스포너 초기화로 예약이 사라진 경우에만 임시 광물 사용</summary>
 		private void FollowOre(Flight flight, OreData ore)
 		{
 			if (flight.Marker.gameObject.activeSelf)
@@ -238,9 +272,13 @@ namespace MallangDriller.Drilling
 			OreObject target = flight.Target;
 			if (target != null && target.isActiveAndEnabled && target.OreData?.ID == ore.ID
 				&& target.transform.position.x == flight.OrePosition.x
-				&& target.transform.position.y >= flight.OrePosition.y
-				&& IsVisible(target.transform.position, 0.8f))
+				&& target.transform.position.y >= flight.OrePosition.y)
 			{
+				// 원본이 HUD 뒤로 올라가는 동안 같은 자리에 복사본이 생기지 않게 높이를 제한
+				if (target.transform.position.y > flight.MaxOreY)
+				{
+					target.Move(flight.MaxOreY - target.transform.position.y);
+				}
 				flight.OrePosition = target.transform.position;
 				return;
 			}
@@ -256,11 +294,28 @@ namespace MallangDriller.Drilling
 			return transform.position + new Vector3(side * 1.8f, 0.9f - (number - 1) / 2 * 0.95f, 0f);
 		}
 
+		/// <summary>LSH : 작업 진행률에 맞춰 프레임을 선택해 일시정지와 이어하기에 동기화</summary>
+		private Sprite GetFrame(Sprite[] frames, float progress, int cycles)
+		{
+			if (frames == null || frames.Length == 0)
+			{
+				return _droneSprite;
+			}
+
+			int frameCount = frames.Length * cycles;
+			int index = Mathf.Min((int)(progress * frameCount), frameCount - 1) % frames.Length;
+			return frames[index] != null ? frames[index] : _droneSprite;
+		}
+
 		/// <summary>LSH : 드릴 끝을 광물에 맞추고 채굴 중 짧은 진동을 표시</summary>
 		private void UpdateMining(Flight flight, float progress)
 		{
 			float side = flight.OrePosition.x >= transform.position.x ? 1f : -1f;
-			float travel = Mathf.SmoothStep(0f, 1f, progress / 0.3f);
+			float approach = progress / ApproachRatio;
+			float travel = Mathf.SmoothStep(0f, 1f, approach);
+			flight.Body.sprite = approach < 1f
+				? GetFrame(_flyFrames, approach, 2)
+				: GetFrame(_miningFrames, (progress - ApproachRatio) / (1f - ApproachRatio), 5);
 			float shake = travel * Mathf.Sin(progress * 24f * Mathf.PI) * 0.05f;
 			Vector3 contact = flight.OrePosition + new Vector3(side * (-0.58f + shake), 0.08f, 0f);
 			flight.Body.flipX = side < 0f;
@@ -272,8 +327,10 @@ namespace MallangDriller.Drilling
 		private void UpdateReturn(Flight flight, int number, float progress)
 		{
 			Vector3 dock = GetDock(number);
-			float travel = Mathf.SmoothStep(0f, 1f, progress / 0.35f);
-			bool returning = travel < 1f && dock.x != flight.StartPosition.x;
+			float returnProgress = progress / ReturnRatio;
+			bool returning = returnProgress < 1f && (dock - flight.StartPosition).sqrMagnitude > 0f;
+			float travel = returning ? Mathf.SmoothStep(0f, 1f, returnProgress) : 1f;
+			flight.Body.sprite = returning ? GetFrame(_flyFrames, returnProgress, 1) : _droneSprite;
 			flight.Body.flipX = returning ? dock.x < flight.StartPosition.x : dock.x < transform.position.x;
 			flight.Body.transform.position = Vector3.Lerp(flight.StartPosition, dock, travel)
 				- Vector3.up * (Mathf.Sin(travel * Mathf.PI) * 0.25f);
