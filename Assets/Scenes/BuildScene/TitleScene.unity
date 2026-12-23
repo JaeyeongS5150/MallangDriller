@@ -369,9 +369,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _titleHUD: {fileID: 1048596800}
-  _gameSceneName: SampleScene
+  _gameSceneName: GroundScene
   _fadeDuration: 0.5
-  _isTestHasSaveData: 0
 --- !u!4 &1607189747
 Transform:
   m_ObjectHideFlags: 0

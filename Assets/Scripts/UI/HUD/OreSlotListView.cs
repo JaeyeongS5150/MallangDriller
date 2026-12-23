@@ -82,8 +82,11 @@ public class OreSlotListView : MonoBehaviour
                 continue;
             }
 
+            // 인스펙터에 아이콘을 따로 지정하지 않으면 광물 테이블의 스프라이트 사용
+            Sprite icon = setting.Icon != null ? setting.Icon : OreCatalog.GetSprite(setting.OreType);
+
             OreSlotView slot = Instantiate(_slotPrefab, root);
-            slot.Setup(setting.OreType, setting.DisplayName, setting.Icon, setting.PlaceholderColor);
+            slot.Setup(setting.OreType, setting.DisplayName, icon, setting.PlaceholderColor);
 
             _slots.Add(setting.OreType, slot);
         }

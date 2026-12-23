@@ -52,8 +52,8 @@ public class OreGainEffectView : MonoBehaviour
         {
             target = _fuelTarget;
             oreName = CoalName;
-            iconSprite = null;
-            iconColor = _coalColor;
+            iconSprite = OreCatalog.GetSprite(OreType.Coal);
+            iconColor = iconSprite != null ? Color.white : _coalColor;
         }
         else if (_oreSlotListView.TryGetSlot(gain.OreType, out OreSlotView slot))
         {
