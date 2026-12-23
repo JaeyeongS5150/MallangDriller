@@ -21,12 +21,14 @@ public class GameScene : MonoBehaviour
     {
         _gameHUD.OnReturnClicked += HandleReturnClicked;
         _dataSource.OnRunEnded += HandleRunEnded;
+        _dataSource.OnResultRestored += HandleRunEnded;
     }
 
     private void OnDisable()
     {
         _gameHUD.OnReturnClicked -= HandleReturnClicked;
         _dataSource.OnRunEnded -= HandleRunEnded;
+        _dataSource.OnResultRestored -= HandleRunEnded;
     }
 
     #region ==== 귀환 ====

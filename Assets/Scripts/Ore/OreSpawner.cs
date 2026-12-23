@@ -80,7 +80,7 @@ public class OreSpawner : MonoBehaviour
 
         _isInitialized = true;
 
-        if (_spawnInitialOres)
+        if (_spawnInitialOres && !_depthController.IsDashing)
         {
             SpawnInitialOres();
         }
@@ -115,12 +115,14 @@ public class OreSpawner : MonoBehaviour
     private void SubscribeEvents()
     {
         _depthController.OnExpeditionStarted += ResetOres;
+        _depthController.OnViewReset += ResetOres;
     }
 
     /// <summary>SJY : 출격 시작 이벤트 구독 해제</summary>
     private void UnsubscribeEvents()
     {
         _depthController.OnExpeditionStarted -= ResetOres;
+        _depthController.OnViewReset -= ResetOres;
     }
 
     #endregion ==== 이벤트 ====
@@ -281,7 +283,7 @@ public class OreSpawner : MonoBehaviour
     /// <summary>SJY : 배경 이동에 따른 광물 상태 갱신</summary>
     private void UpdateOres()
     {
-        if (!_isInitialized || !_stratumScroller.IsInitialized)
+        if (!_isInitialized || !_stratumScroller.IsInitialized || _depthController.IsDashing)
         {
             return;
         }
@@ -378,7 +380,7 @@ public class OreSpawner : MonoBehaviour
 
         _activeOres.Clear();
 
-        if (_spawnInitialOres)
+        if (_spawnInitialOres && !_depthController.IsDashing)
         {
             SpawnInitialOres();
         }

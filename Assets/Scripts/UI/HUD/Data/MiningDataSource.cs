@@ -16,6 +16,7 @@ public abstract class MiningDataSource : MonoBehaviour
     public abstract bool IsRunning { get; }
     public abstract double CurrentDepth { get; }
     public abstract double HighestDepth { get; }
+    public virtual double HighestDepthAtRunStart => HighestDepth;
     public abstract StratumData CurrentStratum { get; }
     public abstract IReadOnlyList<StratumData> StratumDatas { get; }
     public abstract double CurrentFuel { get; }
@@ -37,6 +38,10 @@ public abstract class MiningDataSource : MonoBehaviour
     public event Action<OreType, int> OnOreCountChanged;
     public event Action<OreGainResult> OnOreGained;
     public event Action<RunResult> OnRunEnded;
+
+    // LSH : 저장 복원과 대시 완료 시 화면만 갱신하고 출격 시작 / 정산 처리를 반복하지 않음
+    public event Action OnRunRefreshed;
+    public event Action<RunResult> OnResultRestored;
 
     #endregion ==== 이벤트 ====
 
@@ -78,6 +83,16 @@ public abstract class MiningDataSource : MonoBehaviour
     protected void RaiseOreGained(OreGainResult gain)
     {
         OnOreGained?.Invoke(gain);
+    }
+
+    protected void RaiseRunRefreshed()
+    {
+        OnRunRefreshed?.Invoke();
+    }
+
+    protected void RaiseResultRestored(RunResult result)
+    {
+        OnResultRestored?.Invoke(result);
     }
 
     protected void RaiseRunEnded(RunResult result)

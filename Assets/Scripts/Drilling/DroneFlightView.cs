@@ -118,10 +118,11 @@ namespace MallangDriller.Drilling
 			{
 				flight.StartPosition = GetDock(drone.Number);
 				ReserveOre(drone, flight);
+				UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(_controller.Run.Elapsed)));
 			}
 			else if (drone.State == DroneState.Searching)
 			{
-				flight.StartPosition = drone.CompletedCount == 0 ? GetDock(drone.Number) : flight.Body.transform.position;
+				flight.StartPosition = drone.LastRewardId == Guid.Empty ? GetDock(drone.Number) : flight.Body.transform.position;
 				flight.Body.transform.position = flight.StartPosition;
 			}
 		}
