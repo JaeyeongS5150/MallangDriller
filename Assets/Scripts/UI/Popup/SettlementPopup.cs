@@ -104,9 +104,13 @@ public class SettlementPopup : PopupBase
             }
 
             hasOre = true;
+
+            int bonusAmount = OreBonus.Apply(ore, amount);
+            float bonusMultiplier = OreBonus.GetMultiplier(ore);
+
             string value = $"{FormatCount(OreBonus.Apply(amount))}개";
 
-            if (OreBonus.IsUnlocked)
+            if (OreBonus.IsUnlocked && bonusMultiplier > 1f)
             {
                 string multiplier = OreBonus.Multiplier.ToString("0.##", CultureInfo.InvariantCulture);
                 value += $"  <size=70%><color={BonusColor}>({FormatCount(amount)} x {multiplier})</color></size>";
@@ -132,7 +136,7 @@ public class SettlementPopup : PopupBase
 
         foreach (OreType ore in SettlementOres)
         {
-            int amount = OreBonus.Apply(GetAmount(oreCounts, ore));
+            int amount = OreBonus.Apply(ore, GetAmount(oreCounts, ore));
 
             if (amount > 0)
             {
