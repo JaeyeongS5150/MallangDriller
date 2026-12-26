@@ -202,7 +202,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: AbyssStone
+      name: Abyssite
       rect:
         serializedVersion: 2
         x: 32
@@ -233,7 +233,7 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      AbyssStone: -483188890
+      Abyssite: -483188890
       Coal: -2095939520
       Copper: 2121145945
       Diamond: -1343179345

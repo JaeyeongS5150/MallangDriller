@@ -82,7 +82,7 @@ public class OreObject : MonoBehaviour
             case OreType.Diamond:
                 return new Color32(83, 210, 237, 255);
 
-            case OreType.AbyssStone:
+            case OreType.Abyssite:
                 return new Color32(137, 84, 196, 255);
 
             default:

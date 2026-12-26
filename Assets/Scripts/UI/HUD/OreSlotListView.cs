@@ -35,7 +35,7 @@ public class OreSlotListView : MonoBehaviour
         new OreSlotSetting(OreType.Iron, "철", new Color(0.65f, 0.67f, 0.7f)),
         new OreSlotSetting(OreType.Gold, "금", new Color(0.95f, 0.8f, 0.25f)),
         new OreSlotSetting(OreType.Diamond, "다이아몬드", new Color(0.55f, 0.9f, 0.95f)),
-        new OreSlotSetting(OreType.AbyssStone, "심연석", new Color(0.45f, 0.3f, 0.7f)),
+        new OreSlotSetting(OreType.Abyssite, "심연석", new Color(0.45f, 0.3f, 0.7f)),
     };
 
     private readonly Dictionary<OreType, OreSlotView> _slots = new Dictionary<OreType, OreSlotView>();

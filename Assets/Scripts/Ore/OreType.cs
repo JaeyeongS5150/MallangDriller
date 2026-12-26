@@ -6,5 +6,5 @@ public enum OreType
     Iron = 2,
     Gold = 3,
     Diamond = 4,
-    AbyssStone = 5,
+    Abyssite = 5,
 }

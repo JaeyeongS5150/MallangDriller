@@ -18,7 +18,7 @@ public class SettlementPopup : PopupBase
         OreType.Iron,
         OreType.Gold,
         OreType.Diamond,
-        OreType.AbyssStone
+        OreType.Abyssite
     };
 
     [SerializeField] private TMP_Text _titleText;
@@ -108,11 +108,11 @@ public class SettlementPopup : PopupBase
             int bonusAmount = OreBonus.Apply(ore, amount);
             float bonusMultiplier = OreBonus.GetMultiplier(ore);
 
-            string value = $"{FormatCount(OreBonus.Apply(amount))}개";
+            string value = $"{FormatCount(bonusAmount)}개";
 
             if (OreBonus.IsUnlocked && bonusMultiplier > 1f)
             {
-                string multiplier = OreBonus.Multiplier.ToString("0.##", CultureInfo.InvariantCulture);
+                string multiplier = bonusMultiplier.ToString("0.##", CultureInfo.InvariantCulture);
                 value += $"  <size=70%><color={BonusColor}>({FormatCount(amount)} x {multiplier})</color></size>";
             }
 

@@ -13,7 +13,7 @@ public static class OreBonus
         { OreType.Iron, 0 },
         { OreType.Gold, 0 },
         { OreType.Diamond, 0 },
-        { OreType.AbyssStone, 0 }
+        { OreType.Abyssite, 0 }
     };
 
     public static bool IsUnlocked { get; private set; }
@@ -103,7 +103,7 @@ public static class OreBonus
         _bonusRates[OreType.Iron] = 0;
         _bonusRates[OreType.Gold] = 0;
         _bonusRates[OreType.Diamond] = 0;
-        _bonusRates[OreType.AbyssStone] = 0;
+        _bonusRates[OreType.Abyssite] = 0;
     }
 
     #endregion ==== 광물별 보너스 ====
