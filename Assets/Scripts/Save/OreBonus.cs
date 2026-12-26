@@ -5,6 +5,7 @@ using UnityEngine;
 public static class OreBonus
 {
     public const int MaxTotalBonus = 100;
+    public const int BonusStep = 25;
 
     private static readonly Dictionary<OreType, int> _bonusRates = new Dictionary<OreType, int>()
     {
@@ -21,7 +22,7 @@ public static class OreBonus
     #region ==== 광물별 보너스 ====
 
     /// <summary>SJY : 정산 보너스 해금 상태 설정</summary>
-    public static void SetUnlock(bool isUnlocked)
+    public static void SetUnlocked(bool isUnlocked)
     {
         IsUnlocked = isUnlocked;
     }
@@ -38,7 +39,7 @@ public static class OreBonus
 
         foreach (KeyValuePair<OreType, int> pair in bonusRates)
         {
-            if (!_bonusRates.ContainsKey(pair.Key) || pair.Value < 0 || pair.Value > MaxTotalBonus)
+            if (!_bonusRates.ContainsKey(pair.Key) || pair.Value < 0 || pair.Value > MaxTotalBonus || pair.Value % BonusStep != 0)
             {
                 return false;
             }

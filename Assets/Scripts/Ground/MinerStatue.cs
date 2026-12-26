@@ -10,6 +10,9 @@ public class MinerStatue : MonoBehaviour
     [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _dimButton;
 
+    [Header("정산 보너스")]
+    [SerializeField] private SettlementBonusPopup _bonusPopup;
+
     public bool IsOpen => _popupRoot.activeSelf;
 
     private void Awake()
@@ -46,6 +49,16 @@ public class MinerStatue : MonoBehaviour
     /// <summary> SJY : 정산 보너스 설정 팝업 닫기 </summary>
     public void Close()
     {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        if (!_bonusPopup.ApplyBonusRates())
+        {
+            Debug.Log("정산 보너스 합계가 100%가 아니므로 기존 배율을 유지합니다.");
+        }
+
         _popupRoot.SetActive(false);
     }
 }
