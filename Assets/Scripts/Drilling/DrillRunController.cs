@@ -304,7 +304,7 @@ namespace MallangDriller.Drilling
 				OreType.Iron => EOre.Iron,
 				OreType.Gold => EOre.Gold,
 				OreType.Diamond => EOre.Diamond,
-				OreType.AbyssStone => EOre.Abyssite,
+				OreType.Abyssite => EOre.Abyssite,
 				_ => EOre.None
 			};
 		}

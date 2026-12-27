@@ -177,7 +177,7 @@ namespace MallangDriller.Drilling
 				EOre.Iron => OreType.Iron,
 				EOre.Gold => OreType.Gold,
 				EOre.Diamond => OreType.Diamond,
-				EOre.Abyssite => OreType.AbyssStone,
+				EOre.Abyssite => OreType.Abyssite,
 				_ => throw new ArgumentOutOfRangeException(nameof(ore))
 			};
 		}
