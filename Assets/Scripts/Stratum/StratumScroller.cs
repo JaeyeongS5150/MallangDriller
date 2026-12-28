@@ -21,6 +21,7 @@ public class StratumScroller : MonoBehaviour
     [Header("Display Settings")]
     [SerializeField, Min(0f)] private float _verticalPadding = 5f;
     [SerializeField, Min(0f)] private float _horizontalPadding = 1f;
+    [SerializeField, Min(0f)] private float _backgroundOverlap = 0.001f;
 
     private StratumData[] _stratumDatas;
     private StratumBackground[][] _layerBackgrounds;
@@ -37,6 +38,8 @@ public class StratumScroller : MonoBehaviour
     private bool _isInitialized;
 
     #region ==== 프로퍼티 ====
+
+    private float BackgroundSpacing => Mathf.Max(0.0001f, _backgroundHeight - _backgroundOverlap);
 
     public float ScrollSpeed => _scrollSpeed;
     public float ScrollDelta => _scrollDelta;
@@ -127,7 +130,7 @@ public class StratumScroller : MonoBehaviour
     private int CalculateBackgroundCount()
     {
         float displayHeight = DisplayTop - DisplayBottom;
-        int requiredCount = Mathf.CeilToInt(displayHeight / _backgroundHeight) + 2;
+        int requiredCount = Mathf.CeilToInt(displayHeight / BackgroundSpacing) + 2;
 
         return Mathf.Max(_backgrounds.Length, requiredCount);
     }
@@ -245,7 +248,8 @@ public class StratumScroller : MonoBehaviour
     /// <summary>SJY : 누적 이동 거리에 따른 지층 배경 반복 배치</summary>
     private void UpdateBackgroundPositions()
     {
-        float scrollOffset = (float)(_totalScrollDistance % _backgroundHeight);
+        float spacing = BackgroundSpacing;
+        float scrollOffset = (float)(_totalScrollDistance % spacing);
 
         for (int i = 0; i < _layerBackgrounds.Length; i++)
         {
@@ -253,7 +257,7 @@ public class StratumScroller : MonoBehaviour
             {
                 StratumBackground background = _layerBackgrounds[i][j];
 
-                float targetTop = DisplayBottom + scrollOffset + j * _backgroundHeight;
+                float targetTop = DisplayBottom + scrollOffset + j * spacing;
 
                 background.SetTopPosition(targetTop);
             }
