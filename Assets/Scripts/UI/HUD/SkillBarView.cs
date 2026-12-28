@@ -11,12 +11,12 @@ public class SkillBarView : MonoBehaviour
     [SerializeField] private KeyCode _hologramKey = KeyCode.Alpha1;
     [SerializeField] private KeyCode _precisionKey = KeyCode.Alpha2;
 
-    [Header("정밀 탐지")]
+    [Header("좌하단 패널")]
+    [SerializeField] private GameObject _panelRoot;
+
+    [Header("정밀 탐지 비용 · 재사용 대기")]
     [SerializeField, Min(0f)] private float _precisionFuelCost = 10f;
     [SerializeField, Min(0f)] private float _precisionCooldownSeconds = 30f;
-
-    // TODO KYH : 퀘스트 시스템이 생기면 해금 상태를 받아 SetPrecisionUnlocked로 반영
-    [SerializeField] private bool _isPrecisionUnlocked;
 
     [Header("테스트 (두 스킬 모두 해금)")]
     [SerializeField] private bool _isUnlockAllForTest;
@@ -26,14 +26,42 @@ public class SkillBarView : MonoBehaviour
     private Guid _cooldownRunId;
     private double _precisionReadyTime;
 
-    private bool IsHologramUnlocked => _isUnlockAllForTest || (_drillRunController != null && _drillRunController.HologramUnlocked);
-    private bool IsPrecisionUnlocked => _isUnlockAllForTest || _isPrecisionUnlocked;
+    /// <summary>KYH : 유물 · 퀘스트 · 테스트 중 하나로 해금됐는지</summary>
+    private bool IsHologramUnlocked => _drillRunController != null
+        && (_isUnlockAllForTest || RelicUnlocks.IsUnlocked(ERelic.HologramDrone) || _drillRunController.HologramUnlocked);
+
+    /// <summary>KYH : 정밀 탐지 오브젝트가 있고 유물 · 테스트로 해금됐는지</summary>
+    private bool IsPrecisionUnlocked => _drillRunController != null && _precisionDetection != null
+        && (_isUnlockAllForTest || RelicUnlocks.IsUnlocked(ERelic.PrecisionDetection));
 
     private void Awake()
     {
         // 프리팹이라 씬 오브젝트는 시작 시 찾아 둠
         _drillRunController = FindObjectOfType<DrillRunController>();
         _precisionDetection = FindObjectOfType<PrecisionDetection>();
+
+        // 패널 활성 여부와 관계없이 구독
+        RelicUnlocks.OnChanged += RefreshVisibility;
+
+        if (_drillRunController != null)
+        {
+            _drillRunController.ProgressChanged += RefreshVisibility;
+        }
+    }
+
+    private void Start()
+    {
+        RefreshVisibility();
+    }
+
+    private void OnDestroy()
+    {
+        RelicUnlocks.OnChanged -= RefreshVisibility;
+
+        if (_drillRunController != null)
+        {
+            _drillRunController.ProgressChanged -= RefreshVisibility;
+        }
     }
 
     private void OnEnable()
@@ -48,6 +76,7 @@ public class SkillBarView : MonoBehaviour
         _precisionButton.OnClicked -= TryActivatePrecision;
     }
 
+    /// <summary>KYH : 단축키 입력 · 버튼 상태 갱신</summary>
     private void Update()
     {
         if (_drillRunController == null)
@@ -70,18 +99,33 @@ public class SkillBarView : MonoBehaviour
         RefreshButtons();
     }
 
-    public void SetPrecisionUnlocked(bool isUnlocked)
+    /// <summary>KYH : 해금된 스킬 버튼만 표시 (하나도 없으면 좌하단 패널째 숨김)</summary>
+    private void RefreshVisibility()
     {
-        _isPrecisionUnlocked = isUnlocked;
+        bool isHologramUnlocked = IsHologramUnlocked;
+        bool isPrecisionUnlocked = IsPrecisionUnlocked;
+
+        SetActive(_hologramButton.gameObject, isHologramUnlocked);
+        SetActive(_precisionButton.gameObject, isPrecisionUnlocked);
+        SetActive(_panelRoot, isHologramUnlocked || isPrecisionUnlocked);
+    }
+
+    /// <summary>KYH : 상태가 바뀔 때만 켜고 끔</summary>
+    private static void SetActive(GameObject target, bool isActive)
+    {
+        if (target != null && target.activeSelf != isActive)
+        {
+            target.SetActive(isActive);
+        }
     }
 
     #region ==== 홀로그램 드론 ====
 
     private void TryActivateHologram()
     {
-        if (_drillRunController != null)
+        if (IsHologramUnlocked)
         {
-            _drillRunController.Run.TryActivateHologram(IsHologramUnlocked);
+            _drillRunController.Run.TryActivateHologram(true);
         }
     }
 
@@ -89,7 +133,7 @@ public class SkillBarView : MonoBehaviour
 
     #region ==== 정밀 탐지 ====
 
-    /// <summary>KYH : 굴착 중 · 효과 없음 · 대기 끝 · 연료가 비용보다 많을 때만 발동하고 재사용 대기 시작</summary>
+    /// <summary>KYH : 굴착 중 · 효과 없음 · 대기 끝 · 연료가 비용보다 많을 때만 발동하고 연료 차감 · 재사용 대기 시작</summary>
     private void TryActivatePrecision()
     {
         if (!CanActivatePrecision())
@@ -104,13 +148,21 @@ public class SkillBarView : MonoBehaviour
             return;
         }
 
-        // TODO KYH : DrillRun에 연료 차감 공개 함수가 생기면 _precisionFuelCost만큼 차감
-        _precisionReadyTime = _drillRunController.Run.Elapsed + _precisionCooldownSeconds;
+        DrillRun run = _drillRunController.Run;
+
+        // 발동에 성공한 경우에만 연료 차감 (차감이 거절되면 발동 취소)
+        if (!run.TrySpendFuel(_precisionFuelCost))
+        {
+            _precisionDetection.Deactivate();
+            return;
+        }
+
+        _precisionReadyTime = run.Elapsed + _precisionCooldownSeconds;
     }
 
     private bool CanActivatePrecision()
     {
-        if (_precisionDetection == null || !IsPrecisionUnlocked || _precisionDetection.IsActive)
+        if (!IsPrecisionUnlocked || _precisionDetection.IsActive)
         {
             return false;
         }
@@ -141,25 +193,27 @@ public class SkillBarView : MonoBehaviour
 
     #endregion ==== 정밀 탐지 ====
 
+    /// <summary>KYH : 보이는 버튼만 상태 갱신</summary>
     private void RefreshButtons()
     {
         DrillRun run = _drillRunController.Run;
-        bool isHologramUnlocked = IsHologramUnlocked;
 
-        _hologramButton.SetState(
-            isHologramUnlocked,
-            run.CanActivateHologram(isHologramUnlocked),
-            run.IsHologramActive ? (float)run.HologramRemaining : 0f,
-            (float)run.HologramCooldownRemaining,
-            (float)DrillRun.HologramCooldown);
+        if (_hologramButton.gameObject.activeSelf)
+        {
+            _hologramButton.SetState(
+                run.CanActivateHologram(true),
+                run.IsHologramActive ? (float)run.HologramRemaining : 0f,
+                (float)run.HologramCooldownRemaining,
+                (float)DrillRun.HologramCooldown);
+        }
 
-        bool hasPrecision = _precisionDetection != null;
-
-        _precisionButton.SetState(
-            hasPrecision && IsPrecisionUnlocked,
-            CanActivatePrecision(),
-            hasPrecision && _precisionDetection.IsActive ? _precisionDetection.RemainingTime : 0f,
-            GetPrecisionCooldownRemaining(),
-            _precisionCooldownSeconds);
+        if (_precisionButton.gameObject.activeSelf)
+        {
+            _precisionButton.SetState(
+                CanActivatePrecision(),
+                _precisionDetection.IsActive ? _precisionDetection.RemainingTime : 0f,
+                GetPrecisionCooldownRemaining(),
+                _precisionCooldownSeconds);
+        }
     }
 }

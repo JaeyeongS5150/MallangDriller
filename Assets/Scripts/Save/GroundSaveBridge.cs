@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>KYH : 지상 씬 저장 연결 (저장 데이터 적용, 변경 시 자동 저장) · 지상 창고는 수량 제한 없음</summary>
+/// <summary>KYH : 지상 씬 저장 연결 (저장 데이터 적용 · 변경 시 자동 저장) · 지상 창고는 수량 제한 없음</summary>
 public class GroundSaveBridge : MonoBehaviour
 {
-    [Header("시설 오브젝트")]
+    [Header("시설 · 골드 · 창고")]
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
@@ -14,8 +14,8 @@ public class GroundSaveBridge : MonoBehaviour
     [Header("자동 저장")]
     [SerializeField, Min(0.2f)] private float _autoSaveCheckSeconds = 1f;
 
-    // 변경 비교용 값 묶음 : 골드 · 시설 레벨 5종 · 광물별 (수량 · 보너스 배분율) · 보너스 해금
-    private static readonly int SnapshotLength = 1 + FacilityLevelSave.Facilities.Length + GroundOre.StorageOres.Length * 2 + 1;
+    // 변경 비교용 값 묶음 : 골드 · 시설 레벨 5종 · 광물별 (수량 · 보너스 배분율) · 보너스 해금 · 유물 해금
+    private static readonly int SnapshotLength = 1 + FacilityLevelSave.Facilities.Length + GroundOre.StorageOres.Length * 2 + 2;
 
     private readonly int[] _savedSnapshot = new int[SnapshotLength];
     private readonly int[] _currentSnapshot = new int[SnapshotLength];
@@ -34,7 +34,7 @@ public class GroundSaveBridge : MonoBehaviour
         _facilityManager.OnFacilityChanged -= HandleFacilityChanged;
     }
 
-    /// <summary>KYH : 시설 · UI 초기화(각 Start)가 끝난 다음 프레임에 저장 데이터 적용</summary>
+    /// <summary>KYH : 시설 · UI 초기화 (각 Start)가 끝난 다음 프레임에 저장 데이터 적용</summary>
     private IEnumerator Start()
     {
         _saveManager = SaveManager.Instance;
@@ -71,7 +71,9 @@ public class GroundSaveBridge : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 시설 레벨 → 골드 → 지상 창고 → 동상 보너스 순서로 복원</summary>
+    #region ==== 복원 ====
+
+    /// <summary>KYH : 시설 레벨 → 골드 → 지상 창고 → 유물 해금 → 동상 보너스 순서로 복원</summary>
     private void ApplySavedState()
     {
         GameSaveData save = _saveManager.Current;
@@ -101,10 +103,11 @@ public class GroundSaveBridge : MonoBehaviour
             }
         }
 
+        save.RestoreRelics();
         save.RestoreOreBonus();
     }
 
-    /// <summary>KYH : 창고 강화는 굴착 적재 한도만 올리므로, 지상에서는 레벨 최대치를 덮어써 제한을 없앰</summary>
+    /// <summary>KYH : 창고 강화는 굴착 적재 한도만 올리므로 지상에서는 레벨 최대치를 덮어써 제한을 없앰</summary>
     private void HandleFacilityChanged(EFacility facility)
     {
         if (facility == EFacility.Storage)
@@ -113,6 +116,7 @@ public class GroundSaveBridge : MonoBehaviour
         }
     }
 
+    /// <summary>KYH : 지상 창고 광물별 최대 수량을 int 최대값으로</summary>
     private void SetUnlimitedCapacity()
     {
         foreach (CStorage_Data data in _storage.GetStorageRuntimeData().Values)
@@ -121,7 +125,11 @@ public class GroundSaveBridge : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 현재 골드 · 시설 레벨 · 지상 창고 · 동상 보너스를 저장 데이터에 옮기고 파일로 저장</summary>
+    #endregion ==== 복원 ====
+
+    #region ==== 저장 ====
+
+    /// <summary>KYH : 현재 골드 · 시설 레벨 · 지상 창고 · 유물 해금 · 동상 보너스를 저장 데이터에 옮기고 파일로 저장</summary>
     public void CaptureAndSave()
     {
         if (_saveManager == null)
@@ -143,11 +151,14 @@ public class GroundSaveBridge : MonoBehaviour
             save.SetGroundOre(ore, _storage.GetOreAmount(ore));
         }
 
+        save.CaptureRelics();
         save.CaptureOreBonus();
 
         _saveManager.Save();
         UpdateSavedSnapshot();
     }
+
+    #endregion ==== 저장 ====
 
     #region ==== 변경 비교 ====
 
@@ -167,11 +178,13 @@ public class GroundSaveBridge : MonoBehaviour
         return false;
     }
 
+    /// <summary>KYH : 현재 값을 마지막 저장 기준으로 기록</summary>
     private void UpdateSavedSnapshot()
     {
         FillSnapshot(_savedSnapshot);
     }
 
+    /// <summary>KYH : 저장 대상 값을 배열에 순서대로 채움</summary>
     private void FillSnapshot(int[] snapshot)
     {
         int index = 0;
@@ -188,7 +201,8 @@ public class GroundSaveBridge : MonoBehaviour
             snapshot[index++] = OreBonus.GetBonusRate(GroundOre.StorageOreTypes[i]);
         }
 
-        snapshot[index] = OreBonus.IsUnlocked ? 1 : 0;
+        snapshot[index++] = OreBonus.IsUnlocked ? 1 : 0;
+        snapshot[index] = RelicUnlocks.ToMask();
     }
 
     #endregion ==== 변경 비교 ====

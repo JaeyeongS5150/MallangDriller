@@ -1,13 +1,13 @@
 ﻿using MallangDriller.Drilling;
 using UnityEngine;
 
-/// <summary>KYH : 굴착 씬 저장 연결 (저장 데이터 적용, 출격 결과를 지상 창고 · 엔딩 대기 기록에 반영)</summary>
+/// <summary>KYH : 굴착 씬 저장 연결 (저장 데이터 적용 · 출격 결과를 지상 창고 · 엔딩 대기 기록에 반영)</summary>
 public class UndergroundSaveBridge : MonoBehaviour
 {
-    [Header("DrillRunController")]
+    [Header("굴착 컨트롤러")]
     [SerializeField] private DrillRunController _drillRunController;
 
-    [Header("시설 오브젝트")]
+    [Header("시설 · 골드")]
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
@@ -22,7 +22,7 @@ public class UndergroundSaveBridge : MonoBehaviour
         _drillRunController.RunEnded -= HandleRunEnded;
     }
 
-    /// <summary>KYH : 시설 레벨(드릴 속도 · 연료 · 드론 · 적재함 한도) · 굴착 진행 기록 · 동상 보너스 복원</summary>
+    /// <summary>KYH : 시설 레벨 (드릴 속도 · 연료 · 드론 · 적재함 한도) · 굴착 진행 기록 · 유물 해금 · 동상 보너스 복원</summary>
     public void ApplySavedState()
     {
         GameSaveData save = SaveManager.Instance.Current;
@@ -34,10 +34,11 @@ public class UndergroundSaveBridge : MonoBehaviour
             Debug.LogWarning("굴착 진행 기록 복원 실패 (최고 깊이 · 해금 구역)");
         }
 
+        save.RestoreRelics();
         save.RestoreOreBonus();
     }
 
-    /// <summary>KYH : 출격 결과 확정(같은 출격은 한 번만)</summary>
+    /// <summary>KYH : 출격 결과 확정 (같은 출격은 한 번만)</summary>
     private void HandleRunEnded(DrillRunResult result)
     {
         GameSaveData save = SaveManager.Instance.Current;
@@ -55,6 +56,7 @@ public class UndergroundSaveBridge : MonoBehaviour
             save.SetGroundOre(ore, save.GetGroundOre(ore) + amount);
         }
 
+        save.CaptureRelics();
         save.progress = _drillRunController.CreateProgressData();
         save.hasProgress = true;
         save.lastSettledRunId = runId;
