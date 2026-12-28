@@ -12,6 +12,7 @@ public class FacilityBuildingClickTarget : MonoBehaviour, IPointerClickHandler, 
 
     private Color _normalColor;
 
+    /// <summary>KYH : 왼쪽 버튼으로 클릭됐을 때</summary>
     public event Action OnClicked;
 
     private void Awake()

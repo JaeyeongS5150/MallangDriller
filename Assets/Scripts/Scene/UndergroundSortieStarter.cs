@@ -5,13 +5,14 @@ using UnityEngine;
 /// <summary>KYH : 굴착 씬 진입 시 지상의 출격 요청을 받아 출격 시작</summary>
 public class UndergroundSortieStarter : MonoBehaviour
 {
+    [Header("굴착 컨트롤러 · 저장 연결")]
     [SerializeField] private DrillRunController _drillRunController;
     [SerializeField] private UndergroundSaveBridge _saveBridge;
 
-    [Header("테스트 시 자동 시작(1구간부터)")]
+    [Header("테스트 자동 시작 (1구역부터)")]
     [SerializeField] private bool _isStartWithoutRequest = true;
 
-    /// <summary>KYH : 씬 전환 페이드가 끝난 뒤 저장 데이터(시설 레벨 · 진행 기록)를 적용하고 요청한 구역으로 한 번만 출격</summary>
+    /// <summary>KYH : 씬 전환 페이드가 끝난 뒤 저장 데이터 (시설 레벨 · 진행 기록)를 적용하고 요청한 구역으로 한 번만 출격</summary>
     private IEnumerator Start()
     {
         yield return new WaitWhile(() => FadeUI.IsTransitioning);

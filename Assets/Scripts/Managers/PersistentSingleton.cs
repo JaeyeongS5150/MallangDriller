@@ -23,6 +23,7 @@ public abstract class PersistentSingleton<T> : MonoBehaviour where T : Persisten
     /// <summary>KYH : 생성하지 않고 존재 여부만 확인</summary>
     public static bool HasInstance => _instance != null;
 
+    /// <summary>KYH : 첫 인스턴스만 남기고 씬 전환 후에도 유지 (중복 인스턴스는 파괴)</summary>
     protected void Awake()
     {
         if (_instance != null && _instance != this)
@@ -38,6 +39,7 @@ public abstract class PersistentSingleton<T> : MonoBehaviour where T : Persisten
         OnInitialize();
     }
 
+    /// <summary>KYH : 현재 인스턴스가 파괴될 때만 정리</summary>
     protected void OnDestroy()
     {
         if (_instance != this)
@@ -55,7 +57,7 @@ public abstract class PersistentSingleton<T> : MonoBehaviour where T : Persisten
     {
     }
 
-    /// <summary>KYH : 파괴될 때 정리 (이벤트 해제 등)</summary>
+    /// <summary>KYH : 파괴될 때 정리</summary>
     protected virtual void OnRelease()
     {
     }

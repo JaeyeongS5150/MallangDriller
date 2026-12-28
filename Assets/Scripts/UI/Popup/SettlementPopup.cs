@@ -11,6 +11,7 @@ public class SettlementPopup : PopupBase
 {
     private const string BonusColor = "#7F7F7F";
 
+    [Header("결과 텍스트 · 확인 버튼")]
     [SerializeField] private TMP_Text _titleText;
     [SerializeField] private TMP_Text _resultLabelText;
     [SerializeField] private TMP_Text _resultValueText;
@@ -49,6 +50,8 @@ public class SettlementPopup : PopupBase
         _onConfirmed = null;
     }
 
+    #region ==== 결과 문구 ====
+
     /// <summary>KYH : 종료 사유 표시 문구</summary>
     private static string GetEndReasonText(RunEndReason reason)
     {
@@ -65,7 +68,7 @@ public class SettlementPopup : PopupBase
         }
     }
 
-    /// <summary>KYH : 항목 · 값 문구와 예상 수익 생성 (광물은 보너스 포함 최종 수량, 보너스 해금 시 값 뒤에 작게 정산식 표시)</summary>
+    /// <summary>KYH : 항목 · 값 문구와 예상 수익 생성 (광물은 보너스 포함 최종 수량 · 보너스 해금 시 값 뒤에 작게 정산식 표시)</summary>
     private static void BuildResultText(RunResult result, IReadOnlyDictionary<OreType, int> oreCounts, out string labels, out string values, out long expectedGold)
     {
         StringBuilder labelBuilder = new StringBuilder();
@@ -101,7 +104,7 @@ public class SettlementPopup : PopupBase
             int bonusAmount = OreBonus.Apply(ore, amount);
             float bonusMultiplier = OreBonus.GetMultiplier(ore);
 
-            // 기본가 x 판매 배율, 광물별 버림
+            // 기본가 x 판매 배율 · 광물별 버림
             expectedGold += Mathf.FloorToInt(OreCatalog.GetPrice(ore) * bonusAmount * saleRate);
 
             string value = $"{DisplayFormat.Count(bonusAmount)}개";
@@ -141,6 +144,8 @@ public class SettlementPopup : PopupBase
     {
         return oreCounts != null && oreCounts.TryGetValue(ore, out int amount) ? amount : 0;
     }
+
+    #endregion ==== 결과 문구 ====
 
     /// <summary>KYH : 확인 : 버튼을 잠그고 팝업을 닫은 뒤 설정된 동작을 한 번만 실행</summary>
     private void HandleConfirmClicked()

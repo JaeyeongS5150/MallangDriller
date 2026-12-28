@@ -3,12 +3,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 설정 팝업 (볼륨, 전체화면, 해상도)</summary>
+/// <summary>KYH : 설정 팝업 (볼륨 · 전체화면 · 해상도)</summary>
 public class SettingsPopup : PopupBase
 {
     private const string MasterVolumeKey = "Settings_MasterVolume";
     private const string CustomResolutionLabel = "사용자 정의";
 
+    [Header("볼륨 · 전체화면 · 해상도 · 닫기")]
     [SerializeField] private Slider _masterVolumeSlider;
     [SerializeField] private Toggle _fullScreenToggle;
     [SerializeField] private TMP_Dropdown _resolutionDropdown;
@@ -17,6 +18,7 @@ public class SettingsPopup : PopupBase
     private readonly List<Resolution> _resolutions = new List<Resolution>();
     private bool _hasCustomOption;
 
+    /// <summary>KYH : 닫기 버튼 연결 · 볼륨 · 전체화면 · 해상도 초기화</summary>
     private void Awake()
     {
         if (_closeButton != null)
@@ -29,13 +31,13 @@ public class SettingsPopup : PopupBase
         InitializeResolutionDropdown();
     }
 
-    /// <summary>KYH : 게임 시작 시 저장된 설정값 적용</summary>
+    /// <summary>KYH : 저장된 설정값 적용 (볼륨)</summary>
     public static void ApplySavedSettings()
     {
         AudioListener.volume = PlayerPrefs.GetFloat(MasterVolumeKey, 1f);
     }
 
-    /// <summary>KYH : 열릴 때 현재 화면 상태로 UI 갱신 (전체화면 여부, 현재 해상도)</summary>
+    /// <summary>KYH : 열릴 때 현재 화면 상태로 UI 갱신 (전체화면 여부 · 현재 해상도)</summary>
     protected override void OnShow()
     {
         if (_fullScreenToggle != null)
@@ -79,7 +81,7 @@ public class SettingsPopup : PopupBase
         _fullScreenToggle.onValueChanged.AddListener(HandleFullScreenChanged);
     }
 
-    /// <summary>KYH : 지원 해상도 목록 구성 및 드롭다운 변경 처리 연결 (표시값은 OnShow에서 갱신)</summary>
+    /// <summary>KYH : 지원 해상도 목록 구성 · 드롭다운 변경 처리 연결 (표시값은 OnShow에서 갱신)</summary>
     private void InitializeResolutionDropdown()
     {
         if (_resolutionDropdown == null)
@@ -145,7 +147,7 @@ public class SettingsPopup : PopupBase
         _resolutionDropdown.SetValueWithoutNotify(currentIndex);
     }
 
-    /// <summary>KYH : 너비가 큰 순, 너비가 같으면 높이가 큰 순</summary>
+    /// <summary>KYH : 해상도 내림차순 비교 (너비 → 높이)</summary>
     private static int CompareResolutionDescending(Resolution a, Resolution b)
     {
         if (a.width != b.width)
@@ -165,7 +167,7 @@ public class SettingsPopup : PopupBase
 
     #region ==== 설정 변경 ====
 
-    /// <summary>KYH : 전체 볼륨 변경 및 저장</summary>
+    /// <summary>KYH : 전체 볼륨 변경 · 저장</summary>
     private void HandleMasterVolumeChanged(float volume)
     {
         AudioListener.volume = volume;

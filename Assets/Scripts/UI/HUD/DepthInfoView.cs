@@ -1,10 +1,10 @@
 ﻿using TMPro;
 using UnityEngine;
 
-/// <summary>KYH : 좌측 상단 깊이 정보 표시 (현재 깊이, 현재 구간, 다음 구간까지 거리, 최고 깊이)</summary>
+/// <summary>KYH : 좌측 상단 깊이 정보 표시 (현재 깊이 · 현재 구간 · 다음 구간까지 거리 · 최고 깊이)</summary>
 public class DepthInfoView : MonoBehaviour
 {
-    [Header("텍스트")]
+    [Header("깊이 · 구간 텍스트")]
     [SerializeField] private TMP_Text _depthText;
     [SerializeField] private TMP_Text _stratumText;
     [SerializeField] private TMP_Text _remainingText;

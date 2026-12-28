@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 지상 맵 구역(기지, 유물)</summary>
+/// <summary>KYH : 지상 맵 구역 (기지 · 유물)</summary>
 public enum EGroundArea
 {
     Base,
@@ -81,6 +81,7 @@ public class GroundAreaNavigator : MonoBehaviour
         _moveRoutine = StartCoroutine(MoveRoutine(area));
     }
 
+    /// <summary>KYH : 카메라를 부드럽게 옮긴 뒤 구역 표시 적용</summary>
     private IEnumerator MoveRoutine(EGroundArea area)
     {
         float startX = _cameraTransform.position.x;
@@ -113,6 +114,7 @@ public class GroundAreaNavigator : MonoBehaviour
 
     #region ==== 표시 ====
 
+    /// <summary>KYH : 현재 구역 기록 · 구역별 UI 표시</summary>
     private void ApplyArea(EGroundArea area)
     {
         CurrentArea = area;

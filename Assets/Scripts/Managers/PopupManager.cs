@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>KYH : 팝업 생성 · 재사용 · 열린 순서 관리 (첫 사용 시 자동 생성, 씬 전환 후에도 유지)</summary>
+/// <summary>KYH : 팝업 생성 · 재사용 · 열린 순서 관리 (첫 사용 시 자동 생성 · 씬 전환 후에도 유지)</summary>
 public class PopupManager : PersistentSingleton<PopupManager>
 {
     private const string PopupResourcePath = "Prefab/UI/Popup";
@@ -21,6 +21,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
     /// <summary>KYH : 열린 팝업이 없을 때 ESC 입력</summary>
     public event Action OnEscapeWithoutPopup;
 
+    /// <summary>KYH : 씬 전환 구독 · 팝업 캔버스 생성 · 팝업 프리팹 등록</summary>
     protected override void OnInitialize()
     {
         SceneManager.sceneLoaded += HandleSceneLoaded;
@@ -34,7 +35,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
-    /// <summary>KYH : ESC 입력 처리 : 맨 위 팝업을 닫고(닫기 허용 시), 팝업이 없으면 이벤트 전달</summary>
+    /// <summary>KYH : ESC 입력 처리 : 맨 위 팝업 닫기 (닫기 허용 시) / 팝업이 없으면 이벤트 전달</summary>
     private void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape))
@@ -126,7 +127,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         }
     }
 
-    /// <summary>KYH : 생성된 팝업이 있으면 반환, 없으면 프리팹으로 생성</summary>
+    /// <summary>KYH : 생성된 팝업이 있으면 반환 / 없으면 프리팹으로 생성</summary>
     private T GetOrCreate<T>() where T : PopupBase
     {
         Type popupType = typeof(T);
@@ -151,7 +152,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         return (T)popup;
     }
 
-    /// <summary>KYH : 팝업 전용 캔버스 생성 (페이드보다 아래, 일반 UI보다 위)</summary>
+    /// <summary>KYH : 팝업 전용 캔버스 생성 (페이드보다 아래 · 일반 UI보다 위)</summary>
     private void BuildPopupCanvas()
     {
         Canvas canvas = gameObject.AddComponent<Canvas>();

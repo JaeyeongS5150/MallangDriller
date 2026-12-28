@@ -1,6 +1,7 @@
 ﻿/// <summary>KYH : 지상 → 굴착 씬 출격 요청 전달 (씬 전환 사이에 한 번만 소비해 출격 ID가 하나만 생기게 함)</summary>
 public static class SortieRequest
 {
+    /// <summary>KYH : 기본 출발 구역 (1구역)</summary>
     public const int DefaultZone = 1;
 
     private static int _pendingZone;

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>KYH : 화면 페이드 및 씬 전환 연출</summary>
+/// <summary>KYH : 화면 페이드 · 씬 전환 연출</summary>
 public class FadeUI : PersistentSingleton<FadeUI>
 {
     public const float DefaultDuration = 0.5f;
@@ -13,11 +13,13 @@ public class FadeUI : PersistentSingleton<FadeUI>
     private CanvasGroup _canvasGroup;
     private Coroutine _fadeRoutine;
 
+    /// <summary>KYH : 씬 전환 진행 중인지</summary>
     public bool IsLoadingScene { get; private set; }
 
     /// <summary>KYH : 씬 전환 중인지 (FadeUI를 새로 만들지 않고 확인)</summary>
     public static bool IsTransitioning => HasInstance && Instance.IsLoadingScene;
 
+    /// <summary>KYH : 페이드 캔버스 생성 · 투명하게 시작</summary>
     protected override void OnInitialize()
     {
         BuildFadeCanvas();
@@ -33,12 +35,13 @@ public class FadeUI : PersistentSingleton<FadeUI>
         _canvasGroup.blocksRaycasts = alpha > 0f;
     }
 
-    /// <summary>KYH : 즉시 페이드 인</summary>
+    /// <summary>KYH : 페이드 인 재생 (검은 화면 → 투명)</summary>
     public void PlayFadeIn(float duration = DefaultDuration)
     {
         PlayFade(1f, 0f, duration);
     }
 
+    /// <summary>KYH : 진행 중인 페이드를 멈추고 새 페이드 시작</summary>
     private void PlayFade(float from, float to, float duration)
     {
         if (_fadeRoutine != null)
@@ -89,6 +92,7 @@ public class FadeUI : PersistentSingleton<FadeUI>
         return true;
     }
 
+    /// <summary>KYH : 페이드 아웃 → 비동기 씬 로드 → 페이드 인</summary>
     private IEnumerator LoadSceneRoutine(string sceneName, float duration)
     {
         IsLoadingScene = true;

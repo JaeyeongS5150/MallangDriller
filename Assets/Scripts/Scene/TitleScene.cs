@@ -1,12 +1,12 @@
 ﻿using UnityEngine;
 
-/// <summary>KYH : 타이틀 씬 흐름 관리 (세이브 유무 확인, 게임 · 엔딩 씬 전환, 게임 종료)</summary>
+/// <summary>KYH : 타이틀 씬 흐름 관리 (세이브 유무 확인 · 게임 씬 / 엔딩 씬 전환 · 게임 종료)</summary>
 public class TitleScene : MonoBehaviour
 {
-    [Header("참조")]
+    [Header("타이틀 HUD")]
     [SerializeField] private TitleHUD _titleHUD;
 
-    [Header("연결(전환)할 씬")]
+    [Header("전환할 씬")]
     [SerializeField] private string _gameSceneName = "GroundScene";
     [SerializeField] private string _endingSceneName = "EndingScene";
     [SerializeField] private float _fadeDuration = 0.5f;
@@ -59,7 +59,7 @@ public class TitleScene : MonoBehaviour
 
     #region ==== 메뉴 처리 ====
 
-    /// <summary>KYH : 새 게임 선택 시 세이브가 있으면 덮어쓰기 확인, 없으면 바로 시작</summary>
+    /// <summary>KYH : 새 게임 선택 시 세이브가 있으면 덮어쓰기 확인 / 없으면 바로 시작</summary>
     private void HandleNewGameClicked()
     {
         if (_hasSaveData)
@@ -116,7 +116,7 @@ public class TitleScene : MonoBehaviour
 
     #region ==== 씬 전환 ====
 
-    /// <summary>KYH : 게임 시작 직후(첫 실행)에만 타이틀 페이드 인</summary>
+    /// <summary>KYH : 게임 시작 직후 (첫 실행)에만 타이틀 페이드 인</summary>
     private void PlayStartFadeIn()
     {
         if (FadeUI.Instance.IsLoadingScene)

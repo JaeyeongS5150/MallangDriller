@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>KYH : 광물 획득 연출, 초과분은 슬롯에 닿기 전에 사라지며 별도 알림 (아이콘 · 문구는 재사용)</summary>
+/// <summary>KYH : 광물 획득 연출 (초과분은 슬롯에 닿기 전에 사라지며 별도 알림 · 아이콘과 문구는 재사용)</summary>
 public class OreGainEffectView : MonoBehaviour
 {
-    [Header("참조")]
+    [Header("연출 영역 · 카메라 · 도착 위치")]
     [SerializeField] private RectTransform _effectRoot;
     [SerializeField] private Camera _worldCamera;
     [SerializeField] private OreSlotListView _oreSlotListView;
@@ -18,7 +18,7 @@ public class OreGainEffectView : MonoBehaviour
     [SerializeField] private Image _flyingIconPrefab;
     [SerializeField] private TMP_Text _floatingTextPrefab;
 
-    [Header("설정")]
+    [Header("연출 수치 · 색 · 문구")]
     [SerializeField] private int _maxIconsPerGain = 5;
     [FormerlySerializedAs("_legSeconds")]
     [SerializeField] private float _flySeconds = 0.5f;
@@ -153,6 +153,7 @@ public class OreGainEffectView : MonoBehaviour
         StartCoroutine(FloatTextRoutine(text, position));
     }
 
+    /// <summary>KYH : 위로 떠오르며 흐려진 뒤 반납</summary>
     private IEnumerator FloatTextRoutine(TMP_Text text, Vector2 position)
     {
         RectTransform rect = text.rectTransform;
@@ -178,7 +179,7 @@ public class OreGainEffectView : MonoBehaviour
 
     #region ==== 재사용 ====
 
-    /// <summary>KYH : 쉬고 있는 연출 오브젝트를 꺼내 쓰고, 없으면 새로 생성</summary>
+    /// <summary>KYH : 쉬고 있는 연출 오브젝트를 꺼내 쓰고 / 없으면 새로 생성</summary>
     private T GetFromPool<T>(Stack<T> pool, T prefab) where T : Component
     {
         T item = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, _effectRoot);
@@ -189,6 +190,7 @@ public class OreGainEffectView : MonoBehaviour
         return item;
     }
 
+    /// <summary>KYH : 연출 오브젝트를 꺼서 보관</summary>
     private static void ReturnToPool<T>(Stack<T> pool, T item) where T : Component
     {
         item.gameObject.SetActive(false);
@@ -206,7 +208,7 @@ public class OreGainEffectView : MonoBehaviour
         return ScreenToLocal(screenPoint);
     }
 
-    /// <summary>KYH : 월드 위치(드론 · 드릴)를 연출 영역 좌표로</summary>
+    /// <summary>KYH : 월드 위치 (드론 · 드릴)를 연출 영역 좌표로</summary>
     private Vector2 WorldToLocal(Vector3 worldPosition)
     {
         Camera worldCamera = _worldCamera != null ? _worldCamera : Camera.main;
@@ -214,13 +216,14 @@ public class OreGainEffectView : MonoBehaviour
         return ScreenToLocal(screenPoint);
     }
 
+    /// <summary>KYH : 화면 좌표를 연출 영역 좌표로</summary>
     private Vector2 ScreenToLocal(Vector2 screenPoint)
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_effectRoot, screenPoint, GetUICamera(), out Vector2 localPoint);
         return localPoint;
     }
 
-    /// <summary>KYH : Screen Space - Overlay 캔버스는 카메라 없음(null)</summary>
+    /// <summary>KYH : Screen Space - Overlay 캔버스는 카메라 없음 (null)</summary>
     private Camera GetUICamera()
     {
         return _canvas == null || _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;

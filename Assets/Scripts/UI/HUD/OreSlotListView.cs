@@ -5,6 +5,7 @@ using UnityEngine;
 /// <summary>KYH : 우상단 광물 슬롯 목록</summary>
 public class OreSlotListView : MonoBehaviour
 {
+    /// <summary>KYH : 슬롯 하나의 광물 · 아이콘 · 임시 색</summary>
     [Serializable]
     private class OreSlotSetting
     {
@@ -23,10 +24,11 @@ public class OreSlotListView : MonoBehaviour
         }
     }
 
+    [Header("슬롯 프리팹 · 부모")]
     [SerializeField] private OreSlotView _slotPrefab;
     [SerializeField] private Transform _slotRoot;
 
-    [Header("Slot (위에서부터 표시 순서)")]
+    [Header("슬롯 (위에서부터 표시 순서)")]
     [SerializeField] private OreSlotSetting[] _slotSettings =
     {
         new OreSlotSetting(OreType.Copper, new Color(0.85f, 0.5f, 0.3f)),
