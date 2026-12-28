@@ -296,7 +296,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_Sprite: {fileID: 1298118144, guid: a676301e45cd6944498e76f724542b1a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -326,7 +326,7 @@ MonoBehaviour:
   - {fileID: -1886389670, guid: a676301e45cd6944498e76f724542b1a, type: 3}
   - {fileID: -480257529, guid: a676301e45cd6944498e76f724542b1a, type: 3}
   - {fileID: -421427054, guid: a676301e45cd6944498e76f724542b1a, type: 3}
-  _frameInterval: 0.15
+  _frameInterval: 0.1
 --- !u!1 &666896533
 GameObject:
   m_ObjectHideFlags: 0
