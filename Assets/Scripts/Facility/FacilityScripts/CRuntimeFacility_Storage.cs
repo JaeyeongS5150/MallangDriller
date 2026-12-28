@@ -45,12 +45,18 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 continue;
             }
 
-            if (maximum != null && maximum.TryGetValue(ore, out int maxCount))
+            int maxCount = 0;
+            bool hasMax = false;
+            if (maximum != null)
+            {
+                hasMax = maximum.TryGetValue(ore, out maxCount);
+            }
+
+            if (hasMax)
             {
                 CStorage_Data newData = new CStorage_Data(ore, maxCount);
                 _runtimeData[ore] = newData;
             }
-
             else
             {
                 Debug.LogWarning($"StorageData에 {ore} 키가 없습니다. 기본값 0으로 초기화합니다.");
@@ -74,7 +80,15 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 continue;
             }
 
-            if (maximum.TryGetValue(ore, out int maxCount) && _runtimeData.TryGetValue(ore, out CStorage_Data runtimeOreData))
+            int maxCount = 0;
+            bool hasMax = false;
+            if (maximum != null)
+            {
+                hasMax = maximum.TryGetValue(ore, out maxCount);
+            }
+
+            CStorage_Data runtimeOreData;
+            if (hasMax && _runtimeData.TryGetValue(ore, out runtimeOreData) && runtimeOreData != null)
             {
                 runtimeOreData.SetMaximum(maxCount);
             }
@@ -103,7 +117,18 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
     /// <returns></returns>
     public int GetOreAmount(EOre ore)
     {
-        return _runtimeData[ore].GetCount();
+        if (ore == EOre.None || ore == EOre.Coal)
+        {
+            return 0;
+        }
+
+        CStorage_Data data;
+        if (_runtimeData.TryGetValue(ore, out data) && data != null)
+        {
+            return data.GetCount();
+        }
+
+        return 0;
     }
 
     /// <summary>
@@ -112,13 +137,14 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
     /// <param name="ore"></param>
     public bool AddOre(EOre ore)
     {
-        if (ore == EOre.None)
+        if (ore == EOre.None || ore == EOre.Coal)
         {
             Debug.Log("AddOre : 잘못된 광물 추가 입니다");
             return false;
         }
 
-        if (!_runtimeData.TryGetValue(ore, out CStorage_Data targetData) || targetData == null)
+        CStorage_Data targetData;
+        if (!_runtimeData.TryGetValue(ore, out targetData) || targetData == null)
         {
             Debug.LogWarning($"AddOre : _runtimeData에 {ore} 키가 없습니다.");
             return false;
@@ -135,19 +161,20 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
 
     public bool RemoveOre(EOre ore, int amount = 1)
     {
-        if (ore == EOre.None)
+        if (ore == EOre.None || ore == EOre.Coal)
         {
             Debug.Log("RemoveOre : 잘못된 광물 감소 입니다");
             return false;
         }
 
-        if (!_runtimeData.TryGetValue(ore, out CStorage_Data targetData) || targetData == null)
+        CStorage_Data targetData;
+        if (!_runtimeData.TryGetValue(ore, out targetData) || targetData == null)
         {
             Debug.LogWarning($"RemoveOre : _runtimeData에 {ore} 키가 없습니다.");
             return false;
         }
 
-        if (targetData.DcreaseCount(amount))
+        if (targetData.DecreaseCount(amount))
         {
             RefreshStorageUI();
             return true;
@@ -165,20 +192,24 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
     {
         if (everything)
         {
-            foreach (var pair in _runtimeData)
+            foreach (KeyValuePair<EOre, CStorage_Data> pair in _runtimeData)
             {
-                pair.Value?.MakeZero();
+                if (pair.Value != null)
+                {
+                    pair.Value.MakeZero();
+                }
             }
             RefreshStorageUI();
             return;
         }
 
-        if (ore == EOre.None)
+        if (ore == EOre.None || ore == EOre.Coal)
         {
             return;
         }
 
-        if (_runtimeData.TryGetValue(ore, out CStorage_Data targetData) && targetData != null)
+        CStorage_Data targetData;
+        if (_runtimeData.TryGetValue(ore, out targetData) && targetData != null)
         {
             targetData.MakeZero();
             RefreshStorageUI();
@@ -211,7 +242,6 @@ public class CStorage_Data
         _max = max;
     }
 
-
     public int GetCount()
     {
         return _count;
@@ -225,47 +255,36 @@ public class CStorage_Data
     public bool IncreaseCount(int amount = 1)
     {
         int n = _count;
-
         n += amount;
 
         if (n > _max)
         {
             Debug.Log($"광물의 획득 수량이 최대치를 넘겼습니다 : {_ore}");
-
             n = _max;
-
             _count = n;
-
             return false;
         }
-
         else
         {
             Debug.Log($"광물 갯수 증가 : {_ore} => +{amount}");
-
             _count = n;
-
             return true;
         }
     }
 
-    public bool DcreaseCount(int amount = 1)
+    public bool DecreaseCount(int amount = 1)
     {
         int n = _count;
-
         n -= amount;
 
         if (n < 0)
         {
             Debug.Log("Storage_Data : decreaseCount => 보유량이 감소량보다 적습니다");
-
             return false;
         }
 
         _count = n;
-
         Debug.Log($"갯수 감소 : {_ore} => -{amount}");
-
         return true;
     }
 
