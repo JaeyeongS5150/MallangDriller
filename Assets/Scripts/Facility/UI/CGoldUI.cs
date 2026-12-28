@@ -1,25 +1,17 @@
-﻿using UnityEngine;
-using TMPro;
-using Unity.VisualScripting;
+﻿using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class CGoldUI : MonoBehaviour
 {
     public static CGoldUI Instance { get; private set; }
 
-    #region 인스펙터
+    [SerializeField] private TMP_Text _goldText;
+    [SerializeField] private CGoldManager _goldManager;
 
-    [Header("UI")]
-    [SerializeField] private TMP_Text _currentGold;
-    [SerializeField] private Button _earnGold;
-
-    [Header("골드 매니저")]
-	[SerializeField] private CGoldManager _goldManager;
-
-    [Header("테스트용")]
-    [SerializeField] private int _earnGoldAmount;
-
-    #endregion
+    [Header("테스트용 골드 추가 (선택)")]
+    [SerializeField] private Button _testAddGoldButton;
+    [SerializeField] private int _testGoldAmount = 100;
 
     private void Awake()
     {
@@ -28,27 +20,81 @@ public class CGoldUI : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
         Instance = this;
 
-        _earnGold.onClick.AddListener(EarnGold);
+        if (_goldManager == null)
+        {
+            _goldManager = FindObjectOfType<CGoldManager>();
+        }
 
-        Refresh();
+        if (_testAddGoldButton != null)
+        {
+            _testAddGoldButton.onClick.AddListener(OnClickTestAddGold);
+        }
     }
 
-    public void Refresh()
-	{
-        if (_currentGold == null || _goldManager == null)
+    private void OnDestroy()
+    {
+        if (_testAddGoldButton != null)
+        {
+            _testAddGoldButton.onClick.RemoveListener(OnClickTestAddGold);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (_goldManager == null)
+        {
+            _goldManager = FindObjectOfType<CGoldManager>();
+        }
+
+        if (_goldManager != null)
+        {
+            _goldManager.OnGoldChanged -= HandleGoldChanged;
+            _goldManager.OnGoldChanged += HandleGoldChanged;
+            HandleGoldChanged(_goldManager.GetGold());
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_goldManager != null)
+        {
+            _goldManager.OnGoldChanged -= HandleGoldChanged;
+        }
+    }
+
+    public void BindGoldManager(CGoldManager goldManager)
+    {
+        if (_goldManager != null)
+        {
+            _goldManager.OnGoldChanged -= HandleGoldChanged;
+        }
+
+        _goldManager = goldManager;
+
+        if (isActiveAndEnabled && _goldManager != null)
+        {
+            _goldManager.OnGoldChanged += HandleGoldChanged;
+            HandleGoldChanged(_goldManager.GetGold());
+        }
+    }
+
+    private void OnClickTestAddGold()
+    {
+        if (_goldManager == null)
         {
             return;
         }
-        _currentGold.text = $"{_goldManager.GetGold()}G";
+
+        _goldManager.EarnGold(_testGoldAmount);
     }
 
-    private void EarnGold()
+    private void HandleGoldChanged(int currentGold)
     {
-        _goldManager.EarnGold(_earnGoldAmount);
-
-        Refresh();
+        if (_goldText != null)
+        {
+            _goldText.text = $"{currentGold}G";
+        }
     }
 }
