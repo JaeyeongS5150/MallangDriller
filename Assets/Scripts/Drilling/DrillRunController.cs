@@ -25,7 +25,6 @@ namespace MallangDriller.Drilling
 		private readonly Dictionary<EOre, int> _stored = new Dictionary<EOre, int>();
 		private readonly Dictionary<EOre, int> _overflow = new Dictionary<EOre, int>();
 		private CRuntimeFacility_Storage _storage;
-		private OreSelector _oreSelector;
 		private int _lastDrillingFrame;
 		private double _previousBest;
 		private DrillStartZones _startZones;
@@ -130,7 +129,7 @@ namespace MallangDriller.Drilling
 
 		#region ===== 드론 탐지 / 채굴 보상 =====
 
-		/// <summary>LSH : 굴착 일시정지를 화면에 연결하고 지층별 드론 탐지를 준비</summary>
+		/// <summary>LSH : 굴착 일시정지를 화면에 연결하고 광물 보상 테이블을 준비</summary>
 		private void Awake()
 		{
 			if (_depth != null)
@@ -140,7 +139,7 @@ namespace MallangDriller.Drilling
 
 			if (_strata != null)
 			{
-				InitializeOreSelector();
+				_ores.Initialize();
 			}
 		}
 
@@ -150,15 +149,6 @@ namespace MallangDriller.Drilling
 			{
 				Run.PauseChanged -= _depth.SetPaused;
 			}
-		}
-
-		/// <summary>LSH : 지층별 광물 추첨에 필요한 테이블을 연결</summary>
-		private void InitializeOreSelector()
-		{
-			StratumOreTable weights = new StratumOreTable();
-			_ores.Initialize();
-			weights.Initialize();
-			_oreSelector = new OreSelector(_ores, weights, _strata);
 		}
 
 		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
@@ -188,20 +178,8 @@ namespace MallangDriller.Drilling
 			// 시설 수치의 오차가 쌓여 마지막 채굴이 늦어지지 않도록 출격 전에 한 번만 반올림
 			double searchTime = Math.Round(searchSeconds, WorkTimeDecimalPlaces);
 			double miningTime = Math.Round(miningSeconds, WorkTimeDecimalPlaces);
-			Run.InitializeDrones(count, searchTime, miningTime, SelectOre, OnOreMined);
+			Run.InitializeDrones(count, searchTime, miningTime, OnOreMined);
 			return true;
-		}
-
-		/// <summary>LSH : 탐지를 마친 깊이의 지층에서 광물 하나를 추첨</summary>
-		private OreData SelectOre(double depth)
-		{
-			return _oreSelector.SelectOre(_strata.GetStratumAtDepth(depth).StratumType);
-		}
-
-		/// <summary>LSH : 화면 광물을 대신 표시할 때 채굴 대상과 같은 스프라이트를 조회</summary>
-		internal Sprite GetOreSprite(int oreId)
-		{
-			return _ores.GetSpriteByOreID(oreId);
 		}
 
 		/// <summary>LSH : 이번 출격에서 한도 안에 획득한 광물 수량을 조회</summary>
@@ -348,18 +326,18 @@ namespace MallangDriller.Drilling
 				return false;
 			}
 
-			if (_oreSelector != null && data.Drones.Count == 0)
+			if (_strata != null && data.Drones.Count == 0)
 			{
 				return false;
 			}
 
-			if (data.Drones.Count > 0 && (_oreSelector == null || _strata == null || _strata.StratumDatas == null
+			if (data.Drones.Count > 0 && (_strata == null || _strata.StratumDatas == null
 				|| _strata.GetStratumAtDepth(data.Depth) == null))
 			{
 				return false;
 			}
 
-			if (!data.MatchesStorage(storage) || !Run.TryRestore(data, _ores.Map, SelectOre, OnOreMined))
+			if (!data.MatchesStorage(storage) || !Run.TryRestore(data, _ores.Map, OnOreMined))
 			{
 				return false;
 			}
@@ -529,7 +507,7 @@ namespace MallangDriller.Drilling
 			{
 				return false;
 			}
-			if (_oreSelector != null && !InitializeDrones(facilities, startDepth, previewDroneCount))
+			if (_strata != null && !InitializeDrones(facilities, startDepth, previewDroneCount))
 			{
 				return false;
 			}

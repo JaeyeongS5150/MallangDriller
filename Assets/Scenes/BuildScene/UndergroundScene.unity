@@ -1790,8 +1790,6 @@ MonoBehaviour:
   - {fileID: 1208650811, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
   - {fileID: 544653988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
   - {fileID: -169568788, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
-  _orePrefab: {fileID: 2943903853627856003, guid: ce03477e6dd53b642be7208b306ce754,
-    type: 3}
 --- !u!4 &2044503226 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2190336994634258528, guid: 0e673c45899f2d34cacc111f3f0ea37e,

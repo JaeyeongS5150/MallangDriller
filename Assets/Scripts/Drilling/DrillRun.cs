@@ -90,6 +90,7 @@ namespace MallangDriller.Drilling
 		internal event Action<bool> PauseChanged;
 		public event Action<Guid> FuelDepleted;
 		public event Action<MiningDrone> DroneWorkChanged;
+		internal IDroneOreSource OreSource { get; set; }
 
 		#endregion ===== 출격 상태 =====
 
@@ -102,7 +103,7 @@ namespace MallangDriller.Drilling
 			return target * t * t * (3d - 2d * t);
 		}
 
-		/// <summary>LSH : 지층 경계에서 굴착 깊이와 드론 탐지 깊이를 같은 기준으로 계산</summary>
+		/// <summary>LSH : 가동 시간에 따른 굴착 깊이 계산</summary>
 		internal static double CalculateDepth(double speed, double elapsed)
 		{
 			return Math.Round(speed * elapsed, DepthDecimalPlaces);
@@ -227,7 +228,7 @@ namespace MallangDriller.Drilling
 
 		/// <summary>LSH : 저장된 출격과 드론을 모두 확인한 뒤 기존 출격 ID로 이어서 굴착</summary>
 		internal bool TryRestore(DrillRunSaveData data, IReadOnlyDictionary<int, OreData> ores,
-			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
+			Action<Guid, Guid, int, int> onOreMined)
 		{
 			// 방금 귀환한 출격을 기지에서 다시 열지 않음
 			if (State != DrillRunState.Base || !Guid.TryParse(data.RunId, out Guid id)
@@ -249,7 +250,7 @@ namespace MallangDriller.Drilling
 			List<MiningDrone> drones = new List<MiningDrone>();
 			for (int i = 0; i < data.Drones.Count; i++)
 			{
-				MiningDrone drone = data.Drones[i]?.Restore(i + 1, data.Elapsed, i >= count, searchSpeed, ores, selectOre);
+				MiningDrone drone = data.Drones[i]?.Restore(i + 1, data.Elapsed, i >= count, searchSpeed, ores);
 				if (drone == null || (drone.State == DroneState.Stopped) != stopped)
 				{
 					return false;
@@ -376,13 +377,13 @@ namespace MallangDriller.Drilling
 
 		/// <summary>LSH : 출격 전에 시설 레벨에 맞는 수의 드론을 준비</summary>
 		internal void InitializeDrones(int count, double searchSeconds, double miningSeconds,
-			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
+			Action<Guid, Guid, int, int> onOreMined)
 		{
 			_drones.Clear();
 			_onOreMined = onOreMined;
 			for (int i = 0; i < count; i++)
 			{
-				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, selectOre, i + 1);
+				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, i + 1);
 				drone.OreMined += onOreMined;
 				_drones.Add(drone);
 			}
@@ -411,7 +412,7 @@ namespace MallangDriller.Drilling
 						continue;
 					}
 
-					drone.Advance(RunId, Math.Max(Elapsed, drone.NextWorkTime), _speed, StartDepth);
+					drone.Advance(RunId, OreSource);
 					DroneWorkChanged?.Invoke(drone);
 				}
 

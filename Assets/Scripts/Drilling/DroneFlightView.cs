@@ -6,7 +6,7 @@ namespace MallangDriller.Drilling
 {
 	/// <summary>LSH : 드론별로 화면 광물을 예약하고 굴착기와 광물 사이의 이동을 표시</summary>
 	[DefaultExecutionOrder(200)]
-	public sealed class DroneFlightView : MonoBehaviour
+	public sealed class DroneFlightView : MonoBehaviour, IDroneOreSource
 	{
 		#region ===== 드론 표시 =====
 
@@ -20,7 +20,6 @@ namespace MallangDriller.Drilling
 		[SerializeField] private Sprite _droneSprite;
 		[SerializeField] private Sprite[] _flyFrames;
 		[SerializeField] private Sprite[] _miningFrames;
-		[SerializeField] private OreObject _orePrefab;
 
 		private readonly List<Flight> _flights = new List<Flight>();
 		private readonly List<OreObject> _ores = new List<OreObject>();
@@ -30,18 +29,14 @@ namespace MallangDriller.Drilling
 		private sealed class Flight
 		{
 			public SpriteRenderer Body { get; }
-			public OreObject Marker { get; }
 			public OreObject Target { get; set; }
 			public Vector3 OrePosition { get; set; }
 			public float MaxOreY { get; set; }
 			public Vector3 StartPosition { get; set; }
 
-			/// <summary>LSH : 드론과 화면에 대상 광물이 없을 때 쓸 임시 광석을 연결</summary>
-			public Flight(SpriteRenderer body, OreObject marker)
+			public Flight(SpriteRenderer body)
 			{
 				Body = body;
-				Marker = marker;
-				Marker.gameObject.SetActive(false);
 			}
 		}
 
@@ -49,6 +44,7 @@ namespace MallangDriller.Drilling
 		private void OnEnable()
 		{
 			_controller.GetComponent<DrillRunDataSource>()?.ConnectDroneView(this);
+			_controller.Run.OreSource = this;
 			_controller.Run.DroneWorkChanged += HandleWorkChanged;
 			if (_controller.Run.State == DrillRunState.Drilling || _controller.Run.State == DrillRunState.Paused)
 			{
@@ -64,6 +60,10 @@ namespace MallangDriller.Drilling
 		private void OnDisable()
 		{
 			_controller.Run.DroneWorkChanged -= HandleWorkChanged;
+			if (_controller.Run.OreSource == this)
+			{
+				_controller.Run.OreSource = null;
+			}
 			foreach (Flight flight in _flights)
 			{
 				ReleaseOre(flight);
@@ -80,28 +80,15 @@ namespace MallangDriller.Drilling
 				body.transform.SetParent(transform, false);
 				SpriteRenderer renderer = body.AddComponent<SpriteRenderer>();
 				renderer.sprite = _droneSprite;
-				OreObject marker = Instantiate(_orePrefab, transform);
-				SetSortingOrder(renderer, marker.GetComponent<SpriteRenderer>());
-				_flights.Add(new Flight(renderer, marker));
+				if (_baseRenderer != null)
+				{
+					renderer.sortingLayerID = _baseRenderer.sortingLayerID;
+				}
+				renderer.sortingOrder = _baseRenderer != null ? _baseRenderer.sortingOrder + 2 : 5;
+				_flights.Add(new Flight(renderer));
 			}
 
 			return _flights[number - 1];
-		}
-
-		/// <summary>LSH : 기지 앞에 임시 광물을 표시하고 그 위에 일반 드론과 홀로그램을 표시</summary>
-		private void SetSortingOrder(SpriteRenderer drone, SpriteRenderer marker)
-		{
-			if (_baseRenderer == null)
-			{
-				// 기지 프리팹이 없는 개인 테스트 씬의 기존 표시 순서 유지
-				drone.sortingOrder = 5;
-				return;
-			}
-
-			marker.sortingLayerID = _baseRenderer.sortingLayerID;
-			marker.sortingOrder = _baseRenderer.sortingOrder + 1;
-			drone.sortingLayerID = marker.sortingLayerID;
-			drone.sortingOrder = marker.sortingOrder + 1;
 		}
 
 		/// <summary>LSH : 채굴 완료 보상과 같은 드론의 복귀 직전 위치를 HUD에 전달</summary>
@@ -130,101 +117,121 @@ namespace MallangDriller.Drilling
 
 		#region ===== 광물 예약 =====
 
-		/// <summary>LSH : 탐지 완료 시 광물을 예약하고 채굴 완료 시에만 원본을 회수</summary>
+		/// <summary>LSH : 이어하기 시 같은 종류의 실제 광물을 다시 잡을 수 없으면 탐지부터 재개</summary>
 		private void HandleWorkChanged(MiningDrone drone)
 		{
 			Flight flight = GetFlight(drone.Number);
-			bool mined = drone.State == DroneState.Searching && drone.LastRewardId != Guid.Empty;
-			ReleaseOre(flight, mined);
 			flight.Body.enabled = drone.State != DroneState.Stopped;
 			flight.Body.color = drone.IsHologram ? new Color(0.4f, 0.9f, 1f, 0.7f) : Color.white;
+			double elapsed = _controller.Run.Elapsed;
 
 			if (drone.State == DroneState.Mining)
 			{
-				flight.StartPosition = GetDock(drone.Number);
-				ReserveOre(drone, flight);
-				UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(_controller.Run.Elapsed)));
+				if (flight.Target != null || ReserveOre(drone.Number, drone.Target.ID) != null)
+				{
+					UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
+					return;
+				}
+				drone.ResumeSearch(elapsed);
 			}
-			else if (drone.State == DroneState.Searching)
+
+			ReleaseOre(flight);
+			if (drone.State == DroneState.Searching)
 			{
 				flight.StartPosition = drone.LastRewardId == Guid.Empty ? GetDock(drone.Number) : flight.Body.transform.position;
-				UpdateReturn(flight, drone.Number, Mathf.Clamp01((float)drone.GetWorkProgress(_controller.Run.Elapsed)));
+				UpdateReturn(flight, drone.Number, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
 			}
 		}
 
-		/// <summary>LSH : 화면 안에서 확정 광물과 종류가 같고 다른 드론이 잡지 않은 가까운 대상을 선택</summary>
-		private void ReserveOre(MiningDrone drone, Flight flight)
+		private bool CanTrackOres => _oreSpawner != null && _oreSpawner.isActiveAndEnabled && _worldCamera != null;
+
+		OreData IDroneOreSource.ReserveOre(int number) => ReserveOre(number, null);
+
+		/// <summary>LSH : 화면 안에서 다른 드론이 예약하지 않은 가장 가까운 광물을 선택</summary>
+		private OreData ReserveOre(int number, int? restoredOreId)
 		{
+			if (!CanTrackOres)
+			{
+				return null;
+			}
+
+			Flight flight = GetFlight(number);
+			flight.StartPosition = GetDock(number);
 			_oreSpawner.GetComponentsInChildren(false, _ores);
 			float nearest = float.MaxValue;
+			OreObject target = null;
 			foreach (OreObject ore in _ores)
 			{
-				if (!ore.isActiveAndEnabled || ore.OreData?.ID != drone.Target.ID || _reserved.Contains(ore))
+				if (!ore.isActiveAndEnabled || ore.OreData == null || _reserved.Contains(ore)
+					|| (restoredOreId.HasValue && ore.OreData.ID != restoredOreId.Value))
 				{
 					continue;
 				}
 
 				Vector3 position = ore.transform.position;
-				if (!IsVisible(position, 0.65f))
-				{
-					continue;
-				}
-
 				float distance = (position - flight.StartPosition).sqrMagnitude;
-				if (distance < nearest)
+				if (distance < nearest && IsVisible(position))
 				{
 					nearest = distance;
-					flight.Target = ore;
+					target = ore;
 				}
 			}
 
-			if (flight.Target != null)
+			if (target == null)
 			{
-				flight.OrePosition = flight.Target.transform.position;
-				Vector3 point = _worldCamera.WorldToViewportPoint(flight.OrePosition);
-				point.y = point.x < 0.22f || point.x > 0.78f ? 0.7f : 0.8f;
-				flight.MaxOreY = _worldCamera.ViewportToWorldPoint(point).y;
-				_reserved.Add(flight.Target);
-				return;
+				return null;
 			}
 
-			float side = drone.Number % 2 == 1 ? 1f : -1f;
-			flight.OrePosition = transform.position + new Vector3(side * 2.7f, -1.8f + (drone.Number - 1) / 2 * 1.3f, 0f);
-			ShowMarker(flight, drone.Target);
+			_reserved.Add(target);
+			flight.Target = target;
+			flight.OrePosition = target.transform.position;
+			Vector3 point = _worldCamera.WorldToViewportPoint(flight.OrePosition);
+			point.y = point.x < 0.22f || point.x > 0.78f ? 0.7f : 0.8f;
+			flight.MaxOreY = _worldCamera.ViewportToWorldPoint(point).y;
+			return target.OreData;
 		}
 
 		/// <summary>LSH : 화면 밖과 HUD가 가리는 네 모서리를 채굴 위치에서 제외</summary>
-		private bool IsVisible(Vector3 position, float top)
+		private bool IsVisible(Vector3 position)
 		{
 			Vector3 point = _worldCamera.WorldToViewportPoint(position);
-			if (point.z <= 0f || point.x < 0.04f || point.x > 0.96f || point.y < 0.08f || point.y > top)
+			if (point.z <= 0f || point.x < 0.04f || point.x > 0.96f || point.y < 0.08f || point.y > 0.65f)
 			{
 				return false;
 			}
 
-			return (point.x >= 0.22f && point.x <= 0.78f) || (point.y >= 0.3f && point.y <= 0.7f);
+			return (point.x >= 0.22f && point.x <= 0.78f) || point.y >= 0.3f;
 		}
 
-		/// <summary>LSH : 화면에서 광물이 사라져도 기존 보상 종류를 유지해 채굴 위치를 표시</summary>
-		private void ShowMarker(Flight flight, OreData ore)
-		{
-			Sprite sprite = _controller.GetOreSprite(ore.ID);
-			flight.Marker.Initialize(ore, _controller.CurrentStratum, sprite, flight.OrePosition);
-			flight.Marker.gameObject.SetActive(true);
-		}
-
-		/// <summary>LSH : 채굴 완료와 귀환 / 홀로그램 종료를 구분해 광물 예약을 해제</summary>
-		private void ReleaseOre(Flight flight, bool mined = false)
+		/// <summary>LSH : 비활성화되거나 풀에서 다른 위치로 재배치된 광물은 채굴하지 않음</summary>
+		private bool HasTarget(Flight flight, OreData expected)
 		{
 			OreObject target = flight.Target;
-			if (_reserved.Remove(target) && mined && target != null && target.isActiveAndEnabled)
+			return CanTrackOres && target != null && target.isActiveAndEnabled && _reserved.Contains(target)
+				&& target.OreData?.ID == expected.ID && target.transform.position.x == flight.OrePosition.x
+				&& target.transform.position.y >= flight.OrePosition.y;
+		}
+
+		/// <summary>LSH : 같은 드론이 예약한 광물을 한 번만 회수하고 기존 스크롤 경로로 풀에 반환</summary>
+		bool IDroneOreSource.TryCollectOre(int number, OreData expected)
+		{
+			Flight flight = _flights[number - 1];
+			if (!HasTarget(flight, expected))
 			{
-				// 채굴한 광물만 화면 위로 보내고 풀 반환은 기존 스크롤 경로에 맡김
-				float top = _worldCamera.transform.position.y + _worldCamera.orthographicSize;
-				target.Move(Mathf.Max(0f, top - target.Bottom) + 0.01f);
+				return false;
 			}
+
+			OreObject target = flight.Target;
+			float top = _worldCamera.transform.position.y + _worldCamera.orthographicSize;
+			target.Move(Mathf.Max(0f, top - target.Bottom) + 0.01f);
+			ReleaseOre(flight);
+			return true;
+		}
+
+		private void ReleaseOre(Flight flight)
+		{
+			_reserved.Remove(flight.Target);
 			flight.Target = null;
-			flight.Marker.gameObject.SetActive(false);
 		}
 
 		#endregion ===== 광물 예약 =====
@@ -251,7 +258,13 @@ namespace MallangDriller.Drilling
 				float progress = Mathf.Clamp01((float)drone.GetWorkProgress(run.Elapsed));
 				if (drone.State == DroneState.Mining)
 				{
-					FollowOre(flight, drone.Target);
+					if (!HasTarget(flight, drone.Target))
+					{
+						drone.ResumeSearch(run.Elapsed);
+						HandleWorkChanged(drone);
+						continue;
+					}
+					FollowOre(flight);
 					UpdateMining(flight, progress);
 				}
 				else
@@ -261,30 +274,15 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		/// <summary>LSH : 예약한 원본을 따라가고 스포너 초기화로 예약이 사라진 경우에만 임시 광물 사용</summary>
-		private void FollowOre(Flight flight, OreData ore)
+		/// <summary>LSH : 채굴하는 동안 원본 광물을 따라가며 HUD 아래까지만 이동</summary>
+		private void FollowOre(Flight flight)
 		{
-			if (flight.Marker.gameObject.activeSelf)
-			{
-				return;
-			}
-
 			OreObject target = flight.Target;
-			if (target != null && target.isActiveAndEnabled && target.OreData?.ID == ore.ID
-				&& target.transform.position.x == flight.OrePosition.x
-				&& target.transform.position.y >= flight.OrePosition.y)
+			if (target.transform.position.y > flight.MaxOreY)
 			{
-				// 원본이 HUD 뒤로 올라가는 동안 같은 자리에 복사본이 생기지 않게 높이를 제한
-				if (target.transform.position.y > flight.MaxOreY)
-				{
-					target.Move(flight.MaxOreY - target.transform.position.y);
-				}
-				flight.OrePosition = target.transform.position;
-				return;
+				target.Move(flight.MaxOreY - target.transform.position.y);
 			}
-
-			ReleaseOre(flight);
-			ShowMarker(flight, ore);
+			flight.OrePosition = target.transform.position;
 		}
 
 		/// <summary>LSH : 굴착기 양옆에 번호별 드론 대기 위치를 배정</summary>
