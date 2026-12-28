@@ -13,6 +13,9 @@ public class SaveManager : PersistentSingleton<SaveManager>
     private string _backupPath;
     private string _tempPath;
 
+    // save.json이 정상본인지 (불러오기 · 저장에 성공했을 때만 true)
+    private bool _isSaveFileValid;
+
     public GameSaveData Current { get; private set; }
 
     public bool HasSave { get; private set; }
@@ -23,7 +26,7 @@ public class SaveManager : PersistentSingleton<SaveManager>
         _backupPath = Path.Combine(Application.persistentDataPath, BackupFileName);
         _tempPath = Path.Combine(Application.persistentDataPath, TempFileName);
 
-        HasSave = TryLoad(out GameSaveData data);
+        HasSave = TryLoad(out GameSaveData data, out _isSaveFileValid);
         Current = HasSave ? data : new GameSaveData();
     }
 
@@ -34,7 +37,7 @@ public class SaveManager : PersistentSingleton<SaveManager>
         Save();
     }
 
-    /// <summary>KYH : 현재 데이터 저장 - 임시 파일에 먼저 쓰고, 기존 정상본을 백업한 뒤 교체 (실패 시 기존 파일 유지)</summary>
+    /// <summary>KYH : 현재 데이터 저장 : 임시 파일에 먼저 쓰고, 기존 정상본을 백업한 뒤 교체 (실패 시 기존 파일 유지)</summary>
     public bool Save()
     {
         Current.savedAtUtc = DateTime.UtcNow.ToString("o");
@@ -43,11 +46,13 @@ public class SaveManager : PersistentSingleton<SaveManager>
         {
             File.WriteAllText(_tempPath, JsonUtility.ToJson(Current, true));
 
-            if (TryRead(_savePath, out _))
+            if (_isSaveFileValid && File.Exists(_savePath))
             {
                 File.Copy(_savePath, _backupPath, true);
             }
 
+            // 교체 도중 실패하면 save.json을 정상본으로 보지 않음
+            _isSaveFileValid = false;
             File.Copy(_tempPath, _savePath, true);
             File.Delete(_tempPath);
         }
@@ -57,14 +62,17 @@ public class SaveManager : PersistentSingleton<SaveManager>
             return false;
         }
 
+        _isSaveFileValid = true;
         HasSave = true;
         return true;
     }
 
-    /// <summary>KYH : 최신 저장본 → 직전 정상본 순서로 읽기</summary>
-    private bool TryLoad(out GameSaveData data)
+    /// <summary>KYH : 최신 저장본 → 직전 정상본 순서로 읽기 (isSaveFileValid : 최신 저장본이 정상인지)</summary>
+    private bool TryLoad(out GameSaveData data, out bool isSaveFileValid)
     {
-        if (TryRead(_savePath, out data))
+        isSaveFileValid = TryRead(_savePath, out data);
+
+        if (isSaveFileValid)
         {
             return true;
         }
