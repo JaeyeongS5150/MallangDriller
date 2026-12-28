@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 굴착 씬(MiningScene) HUD - 데이터 창구(MiningDataSource)의 값을 각 View에 전달하고 귀환 버튼 입력을 알림 (판단은 GameScene 담당)</summary>
+/// <summary>KYH : 굴착 씬 HUD : 데이터 창구(MiningDataSource)의 값을 각 View에 전달하고 귀환 버튼 입력을 알림</summary>
 public class GameHUD : MonoBehaviour
 {
     private const string NextStratumName = "다음 구간";
@@ -10,7 +10,7 @@ public class GameHUD : MonoBehaviour
     [Header("데이터")]
     [SerializeField] private MiningDataSource _dataSource;
 
-    [Header("각 뷰잉 요소")]
+    [Header("표시 View")]
     [SerializeField] private DepthInfoView _depthInfoView;
     [SerializeField] private FuelGaugeView _fuelGaugeView;
     [SerializeField] private OreSlotListView _oreSlotListView;

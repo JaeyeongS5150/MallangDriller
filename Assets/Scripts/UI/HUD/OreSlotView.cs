@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,11 +14,11 @@ public class OreSlotView : MonoBehaviour
     public Sprite IconSprite => _iconImage.sprite;
     public Color IconColor => _iconImage.color;
 
-    /// <summary>KYH : 슬롯 광물 설정 (아이콘이 없으면 임시 색으로 표시)</summary>
-    public void Setup(OreType oreType, string displayName, Sprite icon, Color placeholderColor)
+    /// <summary>KYH : 슬롯 광물 설정 (이름은 광물 테이블 기준, 아이콘이 없으면 임시 색으로 표시)</summary>
+    public void Setup(OreType oreType, Sprite icon, Color placeholderColor)
     {
         OreType = oreType;
-        DisplayName = string.IsNullOrEmpty(displayName) ? oreType.ToString() : displayName;
+        DisplayName = OreCatalog.GetName(oreType);
         gameObject.name = $"OreSlot_{oreType}";
 
         if (icon != null)
@@ -39,6 +38,6 @@ public class OreSlotView : MonoBehaviour
     /// <summary>KYH : 수량 표시</summary>
     public void SetCount(int count)
     {
-        _countText.text = count.ToString("N0", CultureInfo.InvariantCulture);
+        _countText.text = DisplayFormat.Count(count);
     }
 }

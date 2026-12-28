@@ -9,7 +9,6 @@ public class OreSlotListView : MonoBehaviour
     private class OreSlotSetting
     {
         public OreType OreType;
-        public string DisplayName;
         public Sprite Icon;
         public Color PlaceholderColor = Color.white;
 
@@ -17,10 +16,9 @@ public class OreSlotListView : MonoBehaviour
         {
         }
 
-        public OreSlotSetting(OreType oreType, string displayName, Color placeholderColor)
+        public OreSlotSetting(OreType oreType, Color placeholderColor)
         {
             OreType = oreType;
-            DisplayName = displayName;
             PlaceholderColor = placeholderColor;
         }
     }
@@ -31,11 +29,11 @@ public class OreSlotListView : MonoBehaviour
     [Header("Slot (위에서부터 표시 순서)")]
     [SerializeField] private OreSlotSetting[] _slotSettings =
     {
-        new OreSlotSetting(OreType.Copper, "구리", new Color(0.85f, 0.5f, 0.3f)),
-        new OreSlotSetting(OreType.Iron, "철", new Color(0.65f, 0.67f, 0.7f)),
-        new OreSlotSetting(OreType.Gold, "금", new Color(0.95f, 0.8f, 0.25f)),
-        new OreSlotSetting(OreType.Diamond, "다이아몬드", new Color(0.55f, 0.9f, 0.95f)),
-        new OreSlotSetting(OreType.Abyssite, "심연석", new Color(0.45f, 0.3f, 0.7f)),
+        new OreSlotSetting(OreType.Copper, new Color(0.85f, 0.5f, 0.3f)),
+        new OreSlotSetting(OreType.Iron, new Color(0.65f, 0.67f, 0.7f)),
+        new OreSlotSetting(OreType.Gold, new Color(0.95f, 0.8f, 0.25f)),
+        new OreSlotSetting(OreType.Diamond, new Color(0.55f, 0.9f, 0.95f)),
+        new OreSlotSetting(OreType.Abyssite, new Color(0.45f, 0.3f, 0.7f)),
     };
 
     private readonly Dictionary<OreType, OreSlotView> _slots = new Dictionary<OreType, OreSlotView>();
@@ -54,7 +52,7 @@ public class OreSlotListView : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 해당 광물 슬롯 찾기 (획득 연출의 도착 위치 · 아이콘용)</summary>
+    /// <summary>KYH : 해당 광물 슬롯 찾기</summary>
     public bool TryGetSlot(OreType oreType, out OreSlotView slot)
     {
         return _slots.TryGetValue(oreType, out slot);
@@ -86,7 +84,7 @@ public class OreSlotListView : MonoBehaviour
             Sprite icon = setting.Icon != null ? setting.Icon : OreCatalog.GetSprite(setting.OreType);
 
             OreSlotView slot = Instantiate(_slotPrefab, root);
-            slot.Setup(setting.OreType, setting.DisplayName, icon, setting.PlaceholderColor);
+            slot.Setup(setting.OreType, icon, setting.PlaceholderColor);
 
             _slots.Add(setting.OreType, slot);
         }

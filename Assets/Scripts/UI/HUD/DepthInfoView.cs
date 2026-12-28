@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 /// <summary>KYH : 좌측 상단 깊이 정보 표시 (현재 깊이, 현재 구간, 다음 구간까지 거리, 최고 깊이)</summary>
@@ -25,7 +24,7 @@ public class DepthInfoView : MonoBehaviour
     /// <summary>KYH : 현재 깊이 표시</summary>
     public void SetCurrentDepth(double depth)
     {
-        long meter = ToMeter(depth);
+        long meter = DisplayFormat.ToMeter(depth);
 
         if (meter == _shownDepth)
         {
@@ -33,13 +32,13 @@ public class DepthInfoView : MonoBehaviour
         }
 
         _shownDepth = meter;
-        _depthText.text = string.Format(_depthFormat, FormatNumber(meter));
+        _depthText.text = string.Format(_depthFormat, DisplayFormat.Count(meter));
     }
 
     /// <summary>KYH : 역대 최고 깊이 표시</summary>
     public void SetHighestDepth(double depth)
     {
-        long meter = ToMeter(depth);
+        long meter = DisplayFormat.ToMeter(depth);
 
         if (meter == _shownHighestDepth)
         {
@@ -47,7 +46,7 @@ public class DepthInfoView : MonoBehaviour
         }
 
         _shownHighestDepth = meter;
-        _highestDepthText.text = string.Format(_highestDepthFormat, FormatNumber(meter));
+        _highestDepthText.text = string.Format(_highestDepthFormat, DisplayFormat.Count(meter));
     }
 
     /// <summary>KYH : 현재 구간 이름 표시</summary>
@@ -64,7 +63,7 @@ public class DepthInfoView : MonoBehaviour
             _remainingText.gameObject.SetActive(true);
         }
 
-        long meter = ToMeter(distance);
+        long meter = DisplayFormat.ToMeter(distance);
 
         if (meter == _shownRemaining && targetName == _shownRemainingTarget)
         {
@@ -73,7 +72,7 @@ public class DepthInfoView : MonoBehaviour
 
         _shownRemaining = meter;
         _shownRemainingTarget = targetName;
-        _remainingText.text = string.Format(_remainingFormat, targetName, FormatNumber(meter));
+        _remainingText.text = string.Format(_remainingFormat, targetName, DisplayFormat.Count(meter));
     }
 
     /// <summary>KYH : 남은 거리 안내 숨김 (마지막 구간)</summary>
@@ -83,15 +82,5 @@ public class DepthInfoView : MonoBehaviour
         {
             _remainingText.gameObject.SetActive(false);
         }
-    }
-
-    private static long ToMeter(double value)
-    {
-        return (long)System.Math.Max(0d, value);
-    }
-
-    private static string FormatNumber(long value)
-    {
-        return value.ToString("N0", CultureInfo.InvariantCulture);
     }
 }

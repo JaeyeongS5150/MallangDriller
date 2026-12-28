@@ -86,10 +86,12 @@ namespace MallangDriller.Drilling
 		public double MaxFuel { get; private set; }
 		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
 		public double RecoveredFuel { get; private set; }
+		internal double ExtraFuelSpent { get; private set; }
 		internal event Action<double, double> FuelSpent;
 		internal event Action<bool> PauseChanged;
 		public event Action<Guid> FuelDepleted;
 		public event Action<MiningDrone> DroneWorkChanged;
+		internal IDroneOreSource OreSource { get; set; }
 
 		#endregion ===== 출격 상태 =====
 
@@ -102,7 +104,7 @@ namespace MallangDriller.Drilling
 			return target * t * t * (3d - 2d * t);
 		}
 
-		/// <summary>LSH : 지층 경계에서 굴착 깊이와 드론 탐지 깊이를 같은 기준으로 계산</summary>
+		/// <summary>LSH : 가동 시간에 따른 굴착 깊이 계산</summary>
 		internal static double CalculateDepth(double speed, double elapsed)
 		{
 			return Math.Round(speed * elapsed, DepthDecimalPlaces);
@@ -132,6 +134,7 @@ namespace MallangDriller.Drilling
 			MaxFuel = fuelCapacity;
 			_fuelEndTime = MaxFuel;
 			RecoveredFuel = 0d;
+			ExtraFuelSpent = 0d;
 			Elapsed = 0d;
 			_hologramEndTime = 0d;
 			_hologramReadyTime = 0d;
@@ -227,7 +230,7 @@ namespace MallangDriller.Drilling
 
 		/// <summary>LSH : 저장된 출격과 드론을 모두 확인한 뒤 기존 출격 ID로 이어서 굴착</summary>
 		internal bool TryRestore(DrillRunSaveData data, IReadOnlyDictionary<int, OreData> ores,
-			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
+			Action<Guid, Guid, int, int> onOreMined)
 		{
 			// 방금 귀환한 출격을 기지에서 다시 열지 않음
 			if (State != DrillRunState.Base || !Guid.TryParse(data.RunId, out Guid id)
@@ -249,7 +252,7 @@ namespace MallangDriller.Drilling
 			List<MiningDrone> drones = new List<MiningDrone>();
 			for (int i = 0; i < data.Drones.Count; i++)
 			{
-				MiningDrone drone = data.Drones[i]?.Restore(i + 1, data.Elapsed, i >= count, searchSpeed, ores, selectOre);
+				MiningDrone drone = data.Drones[i]?.Restore(i + 1, data.Elapsed, i >= count, searchSpeed, ores);
 				if (drone == null || (drone.State == DroneState.Stopped) != stopped)
 				{
 					return false;
@@ -270,6 +273,7 @@ namespace MallangDriller.Drilling
 			Elapsed = data.Elapsed;
 			MaxFuel = data.MaxFuel;
 			_fuelEndTime = Elapsed + data.Fuel;
+			ExtraFuelSpent = data.ExtraFuelSpent;
 			_processedRewards.Clear();
 			_processedRewards.UnionWith(rewards);
 			_fuelHistory.Clear();
@@ -292,7 +296,21 @@ namespace MallangDriller.Drilling
 
 		#endregion ===== 이어하기 =====
 
-		#region ===== 홀로그램 드론 =====
+		#region ===== 스킬 연료 / 홀로그램 드론 =====
+
+		/// <summary>LSH : 정밀 탐지 등 외부 스킬이 발동했을 때 잔여 연료를 차감하고 HUD 갱신</summary>
+		public bool TrySpendFuel(double amount)
+		{
+			if (State != DrillRunState.Drilling || _processingDrones || !(amount > 0d && amount < Fuel))
+			{
+				return false;
+			}
+
+			_fuelEndTime -= amount;
+			ExtraFuelSpent += amount;
+			FuelSpent?.Invoke(Fuel, MaxFuel);
+			return true;
+		}
 
 		public const double HologramFuelCost = 10d;
 		internal const double HologramDuration = 10d;
@@ -370,19 +388,19 @@ namespace MallangDriller.Drilling
 			_drones.RemoveRange(_baseDroneCount, _baseDroneCount);
 		}
 
-		#endregion ===== 홀로그램 드론 =====
+		#endregion ===== 스킬 연료 / 홀로그램 드론 =====
 
 		#region ===== 드론과 채굴 보상 =====
 
 		/// <summary>LSH : 출격 전에 시설 레벨에 맞는 수의 드론을 준비</summary>
 		internal void InitializeDrones(int count, double searchSeconds, double miningSeconds,
-			Func<double, OreData> selectOre, Action<Guid, Guid, int, int> onOreMined)
+			Action<Guid, Guid, int, int> onOreMined)
 		{
 			_drones.Clear();
 			_onOreMined = onOreMined;
 			for (int i = 0; i < count; i++)
 			{
-				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, selectOre, i + 1);
+				MiningDrone drone = new MiningDrone(searchSeconds, miningSeconds, i + 1);
 				drone.OreMined += onOreMined;
 				_drones.Add(drone);
 			}
@@ -411,7 +429,7 @@ namespace MallangDriller.Drilling
 						continue;
 					}
 
-					drone.Advance(RunId, Math.Max(Elapsed, drone.NextWorkTime), _speed, StartDepth);
+					drone.Advance(RunId, OreSource);
 					DroneWorkChanged?.Invoke(drone);
 				}
 

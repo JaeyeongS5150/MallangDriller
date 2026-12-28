@@ -1,7 +1,6 @@
-﻿using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
 
-/// <summary>KYH : 타이틀 씬 흐름 관리 (세이브 유무 확인, 게임 씬 전환, 게임 종료)</summary>
+/// <summary>KYH : 타이틀 씬 흐름 관리 (세이브 유무 확인, 게임 · 엔딩 씬 전환, 게임 종료)</summary>
 public class TitleScene : MonoBehaviour
 {
     [Header("참조")]
@@ -9,13 +8,15 @@ public class TitleScene : MonoBehaviour
 
     [Header("연결(전환)할 씬")]
     [SerializeField] private string _gameSceneName = "GroundScene";
+    [SerializeField] private string _endingSceneName = "EndingScene";
     [SerializeField] private float _fadeDuration = 0.5f;
 
     private bool _hasSaveData;
 
+    /// <summary>KYH : 이어할 저장본이 있는지 확인 (최신본 · 정상본이 모두 없거나 손상되면 false)</summary>
     private void Awake()
     {
-        _hasSaveData = CheckSaveData();
+        _hasSaveData = SaveManager.Instance.HasSave;
     }
 
     private void OnEnable()
@@ -85,7 +86,8 @@ public class TitleScene : MonoBehaviour
         }
 
         // 저장본은 SaveManager 생성 시 이미 불러옴 (손상 시 직전 정상본)
-        LoadGameScene();
+        // 목표 깊이에 도달한 뒤 엔딩을 확인하지 못하고 꺼진 경우에는 엔딩부터 다시 보여줌
+        LoadScene(SaveManager.Instance.Current.HasPendingEnding ? _endingSceneName : _gameSceneName);
     }
 
     /// <summary>KYH : 게임 종료</summary>
@@ -103,18 +105,18 @@ public class TitleScene : MonoBehaviour
 #endif
     }
 
-    /// <summary>KYH : 새 게임 데이터로 저장본을 교체한 뒤 게임 씬 진입 (기존 저장이 있으면 덮어쓰기 확인 후에만 호출)</summary>
+    /// <summary>KYH : 새 게임 데이터로 저장본을 교체한 뒤 게임 씬 진입</summary>
     private void StartNewGame()
     {
         SaveManager.Instance.StartNewGame();
-        LoadGameScene();
+        LoadScene(_gameSceneName);
     }
 
     #endregion ==== 메뉴 처리 ====
 
     #region ==== 씬 전환 ====
 
-    /// <summary>KYH : 게임 시작 직후(첫 실행)에만 타이틀 페이드 인 - 씬 전환으로 들어온 경우는 FadeUI가 처리</summary>
+    /// <summary>KYH : 게임 시작 직후(첫 실행)에만 타이틀 페이드 인</summary>
     private void PlayStartFadeIn()
     {
         if (FadeUI.Instance.IsLoadingScene)
@@ -126,10 +128,10 @@ public class TitleScene : MonoBehaviour
         FadeUI.Instance.PlayFadeIn(_fadeDuration);
     }
 
-    /// <summary>KYH : 페이드와 함께 게임 씬 전환 (페이드 이후 씬 로드 전에 작업 코루틴)</summary>
-    private void LoadGameScene(IEnumerator beforeLoad = null)
+    /// <summary>KYH : 페이드와 함께 씬 전환 (전환이 시작된 경우에만 메뉴 입력 잠금)</summary>
+    private void LoadScene(string sceneName)
     {
-        if (!FadeUI.Instance.LoadScene(_gameSceneName, _fadeDuration, beforeLoad))
+        if (!FadeUI.Instance.LoadScene(sceneName, _fadeDuration))
         {
             return;
         }
@@ -138,10 +140,4 @@ public class TitleScene : MonoBehaviour
     }
 
     #endregion ==== 씬 전환 ====
-
-    /// <summary>KYH : 이어할 저장본이 있는지 확인 (최신본 · 정상본이 모두 없거나 손상되면 false)</summary>
-    private bool CheckSaveData()
-    {
-        return SaveManager.Instance.HasSave;
-    }
 }

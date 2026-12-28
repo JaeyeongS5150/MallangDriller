@@ -211,13 +211,14 @@ namespace MallangDriller.Drilling
 				string task = drone.State switch
 				{
 					DroneState.Searching => "탐지 중",
+					DroneState.Mining when drone.WaitingForOre => $"{drone.Target.Name} 대기 중",
 					DroneState.Mining => $"{drone.Target.Name} 채굴 중",
 					_ => "종료"
 				};
 				string name = drone.IsHologram ? "홀로그램" : "드론";
 				if (CanTestRestore && drone.State != DroneState.Stopped)
 				{
-					task += $" {drone.NextWorkTime - run.Elapsed:F2}초 남음";
+					task += $" {drone.GetRemainingTime(run.Elapsed):F2}초 남음";
 				}
 				GUILayout.Label($"{name} {drone.Number}   {task}   완료 {drone.CompletedCount}건   최근 광물 {drone.LastMined?.Name}");
 			}

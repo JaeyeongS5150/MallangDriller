@@ -875,7 +875,7 @@ MonoBehaviour:
   _gameHUD: {fileID: 1609047140}
   _dataSource: {fileID: 305992426}
   _baseSceneName: GroundScene
-  _endingSceneName: 
+  _endingSceneName: EndingScene
   _fadeDuration: 0.5
 --- !u!114 &712340014
 MonoBehaviour:
@@ -1851,14 +1851,60 @@ MonoBehaviour:
   - {fileID: 1208650811, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
   - {fileID: 544653988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
   - {fileID: -169568788, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
-  _orePrefab: {fileID: 2943903853627856003, guid: ce03477e6dd53b642be7208b306ce754,
-    type: 3}
 --- !u!4 &2044503226 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2190336994634258528, guid: 0e673c45899f2d34cacc111f3f0ea37e,
     type: 3}
   m_PrefabInstance: {fileID: 2044503223}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &712340030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712340031}
+  - component: {fileID: 712340032}
+  m_Layer: 0
+  m_Name: PrecisionDetection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &712340031
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712340030}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &712340032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712340030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6debfcd0596432149ad3a4bfbed62161, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _depthController: {fileID: 305992424}
+  _oreSpawner: {fileID: 1110817886}
+  _duration: 10
+  _spawnRateMultiplier: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1872,3 +1918,4 @@ SceneRoots:
   - {fileID: 712340012}
   - {fileID: 712340021}
   - {fileID: 1905560502}
+  - {fileID: 712340031}

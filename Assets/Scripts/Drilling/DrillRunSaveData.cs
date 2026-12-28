@@ -25,6 +25,7 @@ namespace MallangDriller.Drilling
 		[SerializeField] private DrillRunLog.SaveData _log;
 		[SerializeField] private double _fuel;
 		[SerializeField] private double _maxFuel;
+		[SerializeField] private double _extraFuelSpent;
 		[SerializeField] private int _hologramUseCount;
 		[SerializeField] private double _hologramRemaining;
 		[SerializeField] private double _cooldownRemaining;
@@ -48,6 +49,7 @@ namespace MallangDriller.Drilling
 		internal DrillRunLog.SaveData Log => _log;
 		public double Fuel => _fuel;
 		public double MaxFuel => _maxFuel;
+		internal double ExtraFuelSpent => _extraFuelSpent;
 		internal int HologramUseCount => _hologramUseCount;
 		internal double HologramRemaining => _hologramRemaining;
 		internal double CooldownRemaining => _cooldownRemaining;
@@ -75,6 +77,7 @@ namespace MallangDriller.Drilling
 			_log = new DrillRunLog.SaveData(controller.Log);
 			_fuel = run.Fuel;
 			_maxFuel = run.MaxFuel;
+			_extraFuelSpent = run.ExtraFuelSpent;
 			_hologramUseCount = run.HologramUseCount;
 			_hologramRemaining = run.HologramRemaining;
 			_cooldownRemaining = run.HologramCooldownRemaining;
@@ -212,7 +215,7 @@ namespace MallangDriller.Drilling
 
 		#region ===== 연료 / 보상 검증 =====
 
-		/// <summary>LSH : 석탄의 실제 회복량과 홀로그램 사용 비용을 반영해 남은 연료를 대조</summary>
+		/// <summary>LSH : 석탄의 실제 회복량과 스킬 사용 비용을 반영해 남은 연료를 대조</summary>
 		private bool IsFuelValid(OreData coal)
 		{
 			const double tolerance = DrillRun.TimeToleranceSeconds;
@@ -245,7 +248,12 @@ namespace MallangDriller.Drilling
 				lastTime = record.Elapsed;
 			}
 
-			double spent = _elapsed + _hologramUseCount * DrillRun.HologramFuelCost;
+			if (!InRange(_extraFuelSpent, 0d, _maxFuel + recovered))
+			{
+				return false;
+			}
+
+			double spent = _elapsed + _hologramUseCount * DrillRun.HologramFuelCost + _extraFuelSpent;
 			return Math.Abs(_fuel - (_maxFuel + recovered - spent)) <= tolerance;
 		}
 
