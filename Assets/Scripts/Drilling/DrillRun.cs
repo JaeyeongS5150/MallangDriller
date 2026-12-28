@@ -86,6 +86,7 @@ namespace MallangDriller.Drilling
 		public double MaxFuel { get; private set; }
 		public double Fuel => Math.Max(0d, _fuelEndTime - Elapsed);
 		public double RecoveredFuel { get; private set; }
+		internal double ExtraFuelSpent { get; private set; }
 		internal event Action<double, double> FuelSpent;
 		internal event Action<bool> PauseChanged;
 		public event Action<Guid> FuelDepleted;
@@ -133,6 +134,7 @@ namespace MallangDriller.Drilling
 			MaxFuel = fuelCapacity;
 			_fuelEndTime = MaxFuel;
 			RecoveredFuel = 0d;
+			ExtraFuelSpent = 0d;
 			Elapsed = 0d;
 			_hologramEndTime = 0d;
 			_hologramReadyTime = 0d;
@@ -271,6 +273,7 @@ namespace MallangDriller.Drilling
 			Elapsed = data.Elapsed;
 			MaxFuel = data.MaxFuel;
 			_fuelEndTime = Elapsed + data.Fuel;
+			ExtraFuelSpent = data.ExtraFuelSpent;
 			_processedRewards.Clear();
 			_processedRewards.UnionWith(rewards);
 			_fuelHistory.Clear();
@@ -293,7 +296,21 @@ namespace MallangDriller.Drilling
 
 		#endregion ===== 이어하기 =====
 
-		#region ===== 홀로그램 드론 =====
+		#region ===== 스킬 연료 / 홀로그램 드론 =====
+
+		/// <summary>LSH : 정밀 탐지 등 외부 스킬이 발동했을 때 잔여 연료를 차감하고 HUD 갱신</summary>
+		public bool TrySpendFuel(double amount)
+		{
+			if (State != DrillRunState.Drilling || _processingDrones || !(amount > 0d && amount < Fuel))
+			{
+				return false;
+			}
+
+			_fuelEndTime -= amount;
+			ExtraFuelSpent += amount;
+			FuelSpent?.Invoke(Fuel, MaxFuel);
+			return true;
+		}
 
 		public const double HologramFuelCost = 10d;
 		internal const double HologramDuration = 10d;
@@ -371,7 +388,7 @@ namespace MallangDriller.Drilling
 			_drones.RemoveRange(_baseDroneCount, _baseDroneCount);
 		}
 
-		#endregion ===== 홀로그램 드론 =====
+		#endregion ===== 스킬 연료 / 홀로그램 드론 =====
 
 		#region ===== 드론과 채굴 보상 =====
 
