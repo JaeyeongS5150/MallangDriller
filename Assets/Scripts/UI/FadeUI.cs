@@ -15,6 +15,9 @@ public class FadeUI : PersistentSingleton<FadeUI>
 
     public bool IsLoadingScene { get; private set; }
 
+    /// <summary>KYH : 씬 전환 중인지 (FadeUI를 새로 만들지 않고 확인)</summary>
+    public static bool IsTransitioning => HasInstance && Instance.IsLoadingScene;
+
     protected override void OnInitialize()
     {
         BuildFadeCanvas();
@@ -68,9 +71,8 @@ public class FadeUI : PersistentSingleton<FadeUI>
 
     #region ==== 씬 전환 ====
 
-    /// <summary>KYH : 페이드 아웃 → (beforeLoad) → 씬 로드 → 페이드 인 (시작했으면 true)</summary>
-    /// <param name="beforeLoad">화면이 완전히 어두워진 뒤, 씬을 불러오기 전에 실행할 코루틴 (예: 세이브 로드)</param>
-    public bool LoadScene(string sceneName, float duration = DefaultDuration, IEnumerator beforeLoad = null)
+    /// <summary>KYH : 페이드 아웃 → 씬 로드 → 페이드 인 (시작했으면 true)</summary>
+    public bool LoadScene(string sceneName, float duration = DefaultDuration)
     {
         if (IsLoadingScene)
         {
@@ -83,11 +85,11 @@ public class FadeUI : PersistentSingleton<FadeUI>
             return false;
         }
 
-        StartCoroutine(LoadSceneRoutine(sceneName, duration, beforeLoad));
+        StartCoroutine(LoadSceneRoutine(sceneName, duration));
         return true;
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName, float duration, IEnumerator beforeLoad)
+    private IEnumerator LoadSceneRoutine(string sceneName, float duration)
     {
         IsLoadingScene = true;
 
@@ -99,17 +101,9 @@ public class FadeUI : PersistentSingleton<FadeUI>
 
         yield return Fade(_canvasGroup.alpha, 1f, duration);
 
-        if (beforeLoad != null)
-        {
-            yield return beforeLoad;
-        }
-
         AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
 
-        while (!loadOperation.isDone)
-        {
-            yield return null;
-        }
+        yield return loadOperation;
 
         yield return Fade(1f, 0f, duration);
 
