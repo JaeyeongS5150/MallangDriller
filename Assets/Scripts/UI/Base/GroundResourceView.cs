@@ -53,7 +53,7 @@ public class GroundResourceView : MonoBehaviour
             }
 
             _shownOreCounts[i] = count;
-            entry.text.text = $"<size=26><color=#D9D9D9>{GroundOre.GetName(entry.ore)}</color></size>\n{count:N0}";
+            entry.text.text = $"<size=26><color=#D9D9D9>{GroundOre.GetName(entry.ore)}</color></size>\n{DisplayFormat.Count(count)}";
         }
     }
 
@@ -67,6 +67,6 @@ public class GroundResourceView : MonoBehaviour
         }
 
         _shownGold = gold;
-        _goldText.text = $"{gold:N0} G";
+        _goldText.text = $"{DisplayFormat.Count(gold)} G";
     }
 }

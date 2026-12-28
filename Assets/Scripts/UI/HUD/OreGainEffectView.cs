@@ -1,14 +1,13 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>KYH : 광물 획득 연출, 초과분은 슬롯에 닿기 전에 사라지며 별도 알림</summary>
+/// <summary>KYH : 광물 획득 연출, 초과분은 슬롯에 닿기 전에 사라지며 별도 알림 (아이콘 · 문구는 재사용)</summary>
 public class OreGainEffectView : MonoBehaviour
 {
-    private const string CoalName = "석탄";
-
     [Header("참조")]
     [SerializeField] private RectTransform _effectRoot;
     [SerializeField] private Camera _worldCamera;
@@ -33,6 +32,9 @@ public class OreGainEffectView : MonoBehaviour
     [SerializeField] private string _gainFormat = "{0} +{1}";
     [SerializeField] private string _overflowFormat = "{0} 창고 가득! 초과 {1}개";
 
+    private readonly Stack<Image> _iconPool = new Stack<Image>();
+    private readonly Stack<TMP_Text> _textPool = new Stack<TMP_Text>();
+
     private Canvas _canvas;
 
     private void Awake()
@@ -51,7 +53,7 @@ public class OreGainEffectView : MonoBehaviour
         if (gain.OreType == OreType.Coal)
         {
             target = _fuelTarget;
-            oreName = CoalName;
+            oreName = OreCatalog.GetName(OreType.Coal);
             iconSprite = OreCatalog.GetSprite(OreType.Coal);
             iconColor = iconSprite != null ? Color.white : _coalColor;
         }
@@ -110,7 +112,7 @@ public class OreGainEffectView : MonoBehaviour
             yield return new WaitForSecondsRealtime(delay);
         }
 
-        Image icon = Instantiate(_flyingIconPrefab, _effectRoot);
+        Image icon = GetFromPool(_iconPool, _flyingIconPrefab);
         icon.sprite = sprite;
         icon.color = color;
         icon.raycastTarget = false;
@@ -136,13 +138,13 @@ public class OreGainEffectView : MonoBehaviour
             yield return null;
         }
 
-        Destroy(icon.gameObject);
+        ReturnToPool(_iconPool, icon);
     }
 
     /// <summary>KYH : 떠오르며 사라지는 문구</summary>
     private void ShowText(string message, Color color, Vector2 position)
     {
-        TMP_Text text = Instantiate(_floatingTextPrefab, _effectRoot);
+        TMP_Text text = GetFromPool(_textPool, _floatingTextPrefab);
         text.text = message;
         text.color = color;
         text.raycastTarget = false;
@@ -169,10 +171,31 @@ public class OreGainEffectView : MonoBehaviour
             yield return null;
         }
 
-        Destroy(text.gameObject);
+        ReturnToPool(_textPool, text);
     }
 
     #endregion ==== 연출 ====
+
+    #region ==== 재사용 ====
+
+    /// <summary>KYH : 쉬고 있는 연출 오브젝트를 꺼내 쓰고, 없으면 새로 생성</summary>
+    private T GetFromPool<T>(Stack<T> pool, T prefab) where T : Component
+    {
+        T item = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, _effectRoot);
+
+        item.transform.SetAsLastSibling();
+        item.gameObject.SetActive(true);
+
+        return item;
+    }
+
+    private static void ReturnToPool<T>(Stack<T> pool, T item) where T : Component
+    {
+        item.gameObject.SetActive(false);
+        pool.Push(item);
+    }
+
+    #endregion ==== 재사용 ====
 
     #region ==== 좌표 변환 ====
 

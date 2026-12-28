@@ -7,7 +7,5 @@ public static class GameBootstrap
     private static void Initialize()
     {
         SettingsPopup.ApplySavedSettings();
-
-        // TODO KYH : 저장 시스템 구현 후 세이브 데이터 로드 등 공통 초기화 추가
     }
 }

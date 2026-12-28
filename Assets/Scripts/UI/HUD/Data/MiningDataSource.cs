@@ -2,13 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>KYH : 굴착 HUD · 정산이 받는 데이터 창구 (팀원 데이터 확정 후 이 클래스를 상속한 연결 스크립트 하나로 교체)</summary>
-/// <remarks>
-/// 받아야 할 데이터 (WBS 기준 담당)
-/// - 깊이 · 최고 깊이 · 출격 시작/종료 · 종료 사유 · 가동 시간 · 연료 : 이수하
-/// - 지층 이름 · 시작 깊이 : 석재영
-/// - 지하 창고 광물 수량 : 백세웅
-/// </remarks>
+/// <summary>KYH : 굴착 HUD · 정산이 받는 데이터 창구</summary>
 public abstract class MiningDataSource : MonoBehaviour
 {
     #region ==== 데이터 ====

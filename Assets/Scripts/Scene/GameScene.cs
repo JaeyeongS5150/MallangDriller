@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-/// <summary>KYH : 굴착 씬(MiningScene) 흐름 관리 (수동 귀환 확인 → 출격 종료 → 정산 → 기지 / 엔딩 전환)</summary>
+/// <summary>KYH : 굴착 씬 흐름 관리 (수동 귀환 확인 → 출격 종료 → 정산 → 기지 / 엔딩 전환)</summary>
 public class GameScene : MonoBehaviour
 {
     private const string ReturnConfirmMessage = "굴착을 멈추고 귀환할까요?";
@@ -9,7 +9,7 @@ public class GameScene : MonoBehaviour
     [SerializeField] private GameHUD _gameHUD;
     [SerializeField] private MiningDataSource _dataSource;
 
-    [Header("연결할 씬 이름")]
+    [Header("연결(전환)할 씬")]
     [SerializeField] private string _baseSceneName;
     [SerializeField] private string _endingSceneName;
     [SerializeField] private float _fadeDuration = 0.5f;
@@ -66,7 +66,7 @@ public class GameScene : MonoBehaviour
 
     #region ==== 정산 ====
 
-    /// <summary>KYH : 출격 종료 결과 수신 - 같은 출격은 한 번만 정산</summary>
+    /// <summary>KYH : 출격 종료 결과 수신 : 같은 출격은 한 번만 정산</summary>
     private void HandleRunEnded(RunResult result)
     {
         if (result.RunId == _settledRunId)
@@ -77,7 +77,7 @@ public class GameScene : MonoBehaviour
         _settledRunId = result.RunId;
         _gameHUD.SetInteractable(false);
 
-        // 귀환 확인 팝업이 떠 있는 중에 연료가 바닥난 경우 등 - 열린 팝업을 닫고 결과를 띄움
+        // 열려 있는 팝업(귀환 확인 등)을 닫고 결과를 띄움
         PopupManager.Instance.CloseAll();
 
         SettlementPopup popup = PopupManager.Instance.Open<SettlementPopup>();
