@@ -60,7 +60,7 @@ namespace MallangDriller.Drilling
 		private void OnDisable()
 		{
 			_controller.Run.DroneWorkChanged -= HandleWorkChanged;
-			if (_controller.Run.OreSource == this)
+			if (ReferenceEquals(_controller.Run.OreSource, this))
 			{
 				_controller.Run.OreSource = null;
 			}

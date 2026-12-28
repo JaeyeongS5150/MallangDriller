@@ -104,7 +104,7 @@ namespace MallangDriller.Drilling
 
 		public DrillProgress CreateProgressData()
 		{
-			return new DrillProgress(HighestDepth, AvailableStartZones.Count, HologramUnlocked);
+			return new DrillProgress(HighestDepth, AvailableStartZones.Count, HologramUnlocked, Log.Completed);
 		}
 
 		public bool TryRestoreProgress(DrillProgress progress)
@@ -114,6 +114,7 @@ namespace MallangDriller.Drilling
 				return false;
 			}
 			MergeProgress(progress);
+			Log.RestoreCompleted(progress.CompletedLog);
 			_depth?.RestoreHighestDepth(HighestDepth);
 			return true;
 		}
@@ -347,7 +348,7 @@ namespace MallangDriller.Drilling
 			HighestDepthAtStart = data.HighestDepthAtStart;
 			data.RestoreStorage(storage);
 			data.RestoreOreCounts(_stored, _overflow);
-			data.Log.Restore(Log, Run.Speed, Run.StartDepth);
+			Log.RestoreRun(data);
 			MergeProgress(data.Progress);
 			SelectedZone = zone;
 			bool result = Run.State == DrillRunState.Result;

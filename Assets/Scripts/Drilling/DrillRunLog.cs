@@ -21,6 +21,7 @@ namespace MallangDriller.Drilling
 
 		public string ReturnReason { get; set; }
 		public string Summary { get; private set; }
+		internal SaveData Completed { get; private set; }
 
 		#region ===== 출격 기록 복원 =====
 
@@ -38,13 +39,41 @@ namespace MallangDriller.Drilling
 			[SerializeField] private List<StratumType> _layers;
 			[SerializeField] private List<double> _times;
 
-			internal bool IsValid => _runCount > 0 && _layers != null && _times != null && _layers.Count == _times.Count;
+			// 같은 실행에서 씬만 전환할 때 기지에 머문 시간을 포함하고 게임 종료 시간은 제외
+			private readonly double? _returnedAt;
+
+			internal bool IsValid
+			{
+				get
+				{
+					if (_runCount <= 0 || _manualReturns < 0 || _manualReturns > _runCount
+						|| !IsTime(_totalPlayTime) || (_firstIron != -1d && !IsTime(_firstIron))
+						|| (_firstTenThousand != -1d && !IsTime(_firstTenThousand))
+						|| _layers == null || _times == null || _layers.Count != _times.Count)
+					{
+						return false;
+					}
+
+					for (int i = 0; i < _layers.Count; i++)
+					{
+						if (!IsTime(_times[i]) || !System.Enum.IsDefined(typeof(StratumType), _layers[i])
+							|| _layers.IndexOf(_layers[i]) != i)
+						{
+							return false;
+						}
+					}
+					return true;
+				}
+			}
+
+			private static bool IsTime(double value) => value >= 0d && value < double.PositiveInfinity;
 
 			internal SaveData(DrillRunLog log)
 			{
 				_runCount = log._runCount;
 				_manualReturns = log._manualReturns;
 				_totalPlayTime = log._totalPlayTime;
+				_returnedAt = log._lastReturnTime;
 				_firstIron = log._firstIron ?? -1d;
 				_firstTenThousand = log._firstTenThousand ?? -1d;
 				_returnReason = log.ReturnReason;
@@ -53,14 +82,12 @@ namespace MallangDriller.Drilling
 				_times = new List<double>(log._firstEntries.Values);
 			}
 
-			internal void Restore(DrillRunLog log, double speed, double startDepth)
+			internal void Restore(DrillRunLog log)
 			{
-				log._speed = speed;
-				log._startDepth = startDepth;
 				log._runCount = _runCount;
 				log._manualReturns = _manualReturns;
 				log._totalPlayTime = _totalPlayTime;
-				log._lastReturnTime = Time.timeAsDouble;
+				log._lastReturnTime = _returnedAt ?? Time.timeAsDouble;
 				log._firstIron = _firstIron < 0d ? null : _firstIron;
 				log._firstTenThousand = _firstTenThousand < 0d ? null : _firstTenThousand;
 				log.ReturnReason = _returnReason;
@@ -71,6 +98,27 @@ namespace MallangDriller.Drilling
 					log._firstEntries[_layers[i]] = _times[i];
 				}
 			}
+		}
+
+		/// <summary>LSH : 새 씬에서만 누적 기록을 가져오고 이전 버전의 저장본은 기록 없이 시작</summary>
+		internal void RestoreCompleted(SaveData data)
+		{
+			if (_runCount != 0 || data == null || !data.IsValid)
+			{
+				return;
+			}
+
+			data.Restore(this);
+			Completed = data;
+		}
+
+		/// <summary>LSH : 결과 화면을 복원해도 같은 출격을 다시 정산하지 않고 기지 기록을 유지</summary>
+		internal void RestoreRun(DrillRunSaveData data)
+		{
+			data.Log.Restore(this);
+			_speed = data.Speed;
+			_startDepth = data.StartDepth;
+			Completed = data.State == DrillRunState.Result ? data.Log : data.Progress.CompletedLog;
 		}
 
 		#endregion ===== 출격 기록 복원 =====
@@ -139,6 +187,7 @@ namespace MallangDriller.Drilling
 				Summary += $"\n{(int)entry.Key}구역 첫 도달 {entry.Value:F2}초";
 			}
 
+			Completed = new SaveData(this);
 			Debug.Log($"[출격 {result.RunId}] 누적 {_totalPlayTime:F2}초 / 속도 {_speed}m/s / 가동 {result.Elapsed:F2}초 / " +
 				$"깊이 {result.Depth:F2}m / 채굴 {result.CompletedCount}건\n{Summary}");
 		}
