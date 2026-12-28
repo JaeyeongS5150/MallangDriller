@@ -117,7 +117,7 @@ namespace MallangDriller.Drilling
 
 		#region ===== 광물 예약 =====
 
-		/// <summary>LSH : 이어하기 시 같은 종류의 실제 광물을 다시 잡을 수 없으면 탐지부터 재개</summary>
+		/// <summary>LSH : 이어하기 시 실제 광물이 화면에 들어온 뒤 저장한 종류와 예약 가능 여부를 확인</summary>
 		private void HandleWorkChanged(MiningDrone drone)
 		{
 			Flight flight = GetFlight(drone.Number);
@@ -127,9 +127,19 @@ namespace MallangDriller.Drilling
 
 			if (drone.State == DroneState.Mining)
 			{
-				if (flight.Target != null || ReserveOre(drone.Number, drone.Target.ID) != null)
+				if (flight.Target != null || ReserveOre(drone.Number, drone.Target.ID, out bool hasCandidate) != null)
 				{
+					drone.ResumeMining(elapsed);
 					UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
+					return;
+				}
+
+				// 지층 초기화 직후에는 광물이 없으므로 다른 종류만 보이는 경우와 구분
+				if (!hasCandidate)
+				{
+					drone.WaitForOre(elapsed);
+					flight.Body.transform.position = GetDock(drone.Number);
+					flight.Body.sprite = _droneSprite;
 					return;
 				}
 				drone.ResumeSearch(elapsed);
@@ -145,12 +155,13 @@ namespace MallangDriller.Drilling
 
 		private bool CanTrackOres => _oreSpawner != null && _oreSpawner.isActiveAndEnabled && _worldCamera != null;
 
-		OreData IDroneOreSource.ReserveOre(int number) => ReserveOre(number, null);
+		OreData IDroneOreSource.ReserveOre(int number) => ReserveOre(number, null, out _);
 
 		/// <summary>LSH : 화면 안에서 다른 드론이 예약하지 않은 가장 가까운 광물을 선택</summary>
-		private OreData ReserveOre(int number, int? restoredOreId)
+		private OreData ReserveOre(int number, int? restoredOreId, out bool hasCandidate)
 		{
-			if (!CanTrackOres)
+			hasCandidate = false;
+			if (!CanTrackOres || _oreSpawner.ActiveOreCount == 0)
 			{
 				return null;
 			}
@@ -162,15 +173,23 @@ namespace MallangDriller.Drilling
 			OreObject target = null;
 			foreach (OreObject ore in _ores)
 			{
-				if (!ore.isActiveAndEnabled || ore.OreData == null || _reserved.Contains(ore)
-					|| (restoredOreId.HasValue && ore.OreData.ID != restoredOreId.Value))
+				if (!ore.isActiveAndEnabled || ore.OreData == null || _reserved.Contains(ore))
 				{
 					continue;
 				}
 
 				Vector3 position = ore.transform.position;
+				if (!IsVisible(position))
+				{
+					continue;
+				}
+				hasCandidate = true;
+				if (restoredOreId.HasValue && ore.OreData.ID != restoredOreId.Value)
+				{
+					continue;
+				}
 				float distance = (position - flight.StartPosition).sqrMagnitude;
-				if (distance < nearest && IsVisible(position))
+				if (distance < nearest)
 				{
 					nearest = distance;
 					target = ore;
@@ -254,6 +273,11 @@ namespace MallangDriller.Drilling
 			for (int i = 0; i < run.Drones.Count; i++)
 			{
 				MiningDrone drone = run.Drones[i];
+				if (drone.WaitingForOre)
+				{
+					HandleWorkChanged(drone);
+					continue;
+				}
 				Flight flight = _flights[i];
 				float progress = Mathf.Clamp01((float)drone.GetWorkProgress(run.Elapsed));
 				if (drone.State == DroneState.Mining)

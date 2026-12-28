@@ -25,9 +25,11 @@ namespace MallangDriller.Drilling
 		private double _searchSpeed = 1d;
 		private double _miningSeconds;
 		private double _nextTime;
+		private double? _pendingMiningSeconds;
 
 		private double SearchDuration => _searchSeconds / _searchSpeed;
-		internal double NextWorkTime => _nextTime;
+		internal bool WaitingForOre => _pendingMiningSeconds.HasValue;
+		internal double NextWorkTime => WaitingForOre ? double.PositiveInfinity : _nextTime;
 		internal Guid LastRewardId { get; private set; }
 		public int Number { get; }
 		public bool IsHologram { get; private set; }
@@ -62,7 +64,7 @@ namespace MallangDriller.Drilling
 				_oreId = drone.Target?.ID ?? NoOre;
 				_lastOreId = drone.LastMined?.ID ?? NoOre;
 				_completedCount = drone.CompletedCount;
-				_remaining = _state == DroneState.Stopped ? 0d : drone.NextWorkTime - elapsed;
+				_remaining = _state == DroneState.Stopped ? 0d : drone.GetRemainingTime(elapsed);
 				_searchSeconds = drone._searchSeconds;
 				_miningSeconds = drone._miningSeconds;
 			}
@@ -174,16 +176,34 @@ namespace MallangDriller.Drilling
 			ResumeSearch(elapsed);
 		}
 
+		/// <summary>LSH : 이어하기 직후 광물이 없는 동안 해당 드론의 채굴 시간만 보존</summary>
+		internal void WaitForOre(double elapsed)
+		{
+			_pendingMiningSeconds ??= _nextTime - elapsed;
+		}
+
+		internal void ResumeMining(double elapsed)
+		{
+			if (_pendingMiningSeconds.HasValue)
+			{
+				_nextTime = elapsed + _pendingMiningSeconds.Value;
+				_pendingMiningSeconds = null;
+			}
+		}
+
+		internal double GetRemainingTime(double elapsed) => _pendingMiningSeconds ?? (_nextTime - elapsed);
+
 		/// <summary>LSH : 굴착 가동 시간을 기준으로 현재 탐지 / 채굴 진행률을 계산</summary>
 		internal double GetWorkProgress(double elapsed)
 		{
 			double duration = State == DroneState.Mining ? _miningSeconds : SearchDuration;
-			return 1d - (_nextTime - elapsed) / duration;
+			return 1d - GetRemainingTime(elapsed) / duration;
 		}
 
 		/// <summary>LSH : 누적 기록을 유지하고 다음 탐지 시각을 예약</summary>
 		internal void ResumeSearch(double elapsed)
 		{
+			_pendingMiningSeconds = null;
 			Target = null;
 			State = DroneState.Searching;
 			LastRewardId = Guid.Empty;
@@ -224,6 +244,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 출격 종료 시 미완료 채굴 대상을 해제</summary>
 		internal void Stop()
 		{
+			_pendingMiningSeconds = null;
 			State = DroneState.Stopped;
 			Target = null;
 		}
