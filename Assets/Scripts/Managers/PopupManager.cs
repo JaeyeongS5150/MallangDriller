@@ -18,7 +18,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
 
     public bool HasOpenPopup => _openPopups.Count > 0;
 
-    /// <summary>KYH : 열린 팝업이 없을 때 ESC 입력 (일시정지 메뉴 등은 여기에 구독)</summary>
+    /// <summary>KYH : 열린 팝업이 없을 때 ESC 입력</summary>
     public event Action OnEscapeWithoutPopup;
 
     protected override void OnInitialize()
@@ -34,7 +34,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
-    /// <summary>KYH : ESC 입력은 여기서만 처리 - 맨 위 팝업을 닫고(닫기 허용 시), 팝업이 없으면 이벤트 전달</summary>
+    /// <summary>KYH : ESC 입력 처리 : 맨 위 팝업을 닫고(닫기 허용 시), 팝업이 없으면 이벤트 전달</summary>
     private void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape))
@@ -42,7 +42,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
             return;
         }
 
-        if (FadeUI.HasInstance && FadeUI.Instance.IsLoadingScene)
+        if (FadeUI.IsTransitioning)
         {
             return;
         }
@@ -78,18 +78,6 @@ public class PopupManager : PersistentSingleton<PopupManager>
         popup.Show();
 
         return popup;
-    }
-
-    /// <summary>KYH : 가장 위에 열린 팝업 닫기</summary>
-    public bool CloseTop()
-    {
-        if (_openPopups.Count == 0)
-        {
-            return false;
-        }
-
-        _openPopups[_openPopups.Count - 1].Close();
-        return true;
     }
 
     /// <summary>KYH : 열린 팝업 모두 닫기</summary>

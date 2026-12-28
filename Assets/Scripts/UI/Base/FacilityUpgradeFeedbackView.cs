@@ -7,7 +7,6 @@ using UnityEngine.UI;
 /// <summary>KYH : 시설 강화 팝업 보조 표시 (다음 레벨 효과 · 강화 결과 안내)</summary>
 public class FacilityUpgradeFeedbackView : MonoBehaviour
 {
-    private const int MaxLevel = 15;
     private const string LevelDataPath = "SO/Facility_LevelDataSO/";
 
     [Header("데이터")]
@@ -119,7 +118,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         else
         {
             int shortage = Mathf.Max(0, cost - _goldManager.GetGold());
-            _feedbackText.text = $"골드가 {shortage:N0}G 부족해요";
+            _feedbackText.text = $"골드가 {DisplayFormat.Count(shortage)}G 부족해요";
         }
     }
 
@@ -127,7 +126,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
 
-        _nextEffectText.text = level >= MaxLevel
+        _nextEffectText.text = level >= FacilityLevelSave.MaxLevel
             ? "더 이상 강화할 수 없어요"
             : $"다음 레벨 (Lv.{level + 1}) : {GetEffectText(level + 1)}";
     }

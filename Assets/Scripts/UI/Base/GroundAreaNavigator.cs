@@ -119,7 +119,7 @@ public class GroundAreaNavigator : MonoBehaviour
         SetAreaObjectsActive(area == EGroundArea.Base, area == EGroundArea.Relic);
     }
 
-    /// <summary>KYH : 구역별 UI와 화면 끝 이동 영역 켜기 · 끄기 (기지에서는 왼쪽, 유물 구역에서는 오른쪽 영역만)</summary>
+    /// <summary>KYH : 구역별 UI와 화면 이동 버튼 켜기 · 끄기</summary>
     private void SetAreaObjectsActive(bool isBaseActive, bool isRelicActive)
     {
         _toRelicAreaButton.gameObject.SetActive(isBaseActive);

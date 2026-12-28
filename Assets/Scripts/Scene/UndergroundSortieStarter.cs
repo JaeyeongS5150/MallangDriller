@@ -14,10 +14,7 @@ public class UndergroundSortieStarter : MonoBehaviour
     /// <summary>KYH : 씬 전환 페이드가 끝난 뒤 저장 데이터(시설 레벨 · 진행 기록)를 적용하고 요청한 구역으로 한 번만 출격</summary>
     private IEnumerator Start()
     {
-        while (FadeUI.HasInstance && FadeUI.Instance.IsLoadingScene)
-        {
-            yield return null;
-        }
+        yield return new WaitWhile(() => FadeUI.IsTransitioning);
 
         if (!SortieRequest.TryConsume(out int zone))
         {

@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 
@@ -26,7 +25,7 @@ public class RecordAlertView : MonoBehaviour
     /// <summary>KYH : 갱신된 기록으로 알림 표시</summary>
     public void Show(double depth)
     {
-        _messageText.text = string.Format(_messageFormat, ((long)depth).ToString("N0", CultureInfo.InvariantCulture));
+        _messageText.text = string.Format(_messageFormat, DisplayFormat.Meter(depth));
 
         if (_showRoutine != null)
         {

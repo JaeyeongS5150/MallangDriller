@@ -48,6 +48,7 @@ public class FacilityLabPopup : MonoBehaviour
         _exchangeBuilding.OnClicked += HandleExchangeClicked;
         _dimButton.onClick.AddListener(Close);
         _facilityManager.OnFacilityChanged += HandleFacilityChanged;
+        PopupManager.Instance.OnEscapeWithoutPopup += HandleEscape;
 
         foreach (FacilityButtonEntry entry in _buttons)
         {
@@ -66,31 +67,17 @@ public class FacilityLabPopup : MonoBehaviour
         _dimButton.onClick.RemoveListener(Close);
         _facilityManager.OnFacilityChanged -= HandleFacilityChanged;
 
+        if (PopupManager.HasInstance)
+        {
+            PopupManager.Instance.OnEscapeWithoutPopup -= HandleEscape;
+        }
+
         for (int i = 0; i < _buttons.Count && i < _buttonListeners.Count; i++)
         {
             _buttons[i].button.onClick.RemoveListener(_buttonListeners[i]);
         }
 
         _buttonListeners.Clear();
-    }
-
-    /// <summary>KYH : ESC - 판매 팝업 → 강화 팝업 → 연구소 팝업 순서로 하나씩 닫기</summary>
-    private void Update()
-    {
-        if (!Input.GetKeyDown(KeyCode.Escape))
-        {
-            return;
-        }
-
-        if (_popupGroup.CloseTopmost())
-        {
-            return;
-        }
-
-        if (IsOpen)
-        {
-            Close();
-        }
     }
 
     #region ==== 열기 · 닫기 ====
@@ -121,6 +108,20 @@ public class FacilityLabPopup : MonoBehaviour
     {
         OnFacilitySelected?.Invoke(facility);
         _upgradeUI.OpenFacility(facility);
+    }
+
+    /// <summary>KYH : ESC : 판매 팝업 → 강화 팝업 → 연구소 팝업 순서로 하나씩 닫기</summary>
+    private void HandleEscape()
+    {
+        if (_popupGroup.CloseTopmost())
+        {
+            return;
+        }
+
+        if (IsOpen)
+        {
+            Close();
+        }
     }
 
     #endregion ==== 열기 · 닫기 ====
