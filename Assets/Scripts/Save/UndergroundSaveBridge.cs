@@ -1,7 +1,7 @@
 ﻿using MallangDriller.Drilling;
 using UnityEngine;
 
-/// <summary>KYH : 굴착 씬 저장 연결 (출격 전 저장 데이터 적용, 출격 결과 확정 시 지하 적재함 → 지상 창고 이전 후 저장)</summary>
+/// <summary>KYH : 굴착 씬 저장 연결 (저장 데이터 적용, 출격 결과를 지상 창고 · 엔딩 대기 기록에 반영)</summary>
 public class UndergroundSaveBridge : MonoBehaviour
 {
     [Header("DrillRunController")]
@@ -11,10 +11,6 @@ public class UndergroundSaveBridge : MonoBehaviour
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
-
-    [Header("테스트 (슬라임 동상 구현 전 보너스 정산 확인용)")]
-    [SerializeField] private bool _isTestOreBonus;
-    [SerializeField, Min(1f)] private float _testOreBonusMultiplier = 1.5f;
 
     private void OnEnable()
     {
@@ -26,7 +22,7 @@ public class UndergroundSaveBridge : MonoBehaviour
         _drillRunController.RunEnded -= HandleRunEnded;
     }
 
-    /// <summary>KYH :시설 레벨(드릴 속도 · 연료 · 드론 · 적재함 한도)과 굴착 진행 기록 복원</summary>
+    /// <summary>KYH : 시설 레벨(드릴 속도 · 연료 · 드론 · 적재함 한도) · 굴착 진행 기록 · 동상 보너스 복원</summary>
     public void ApplySavedState()
     {
         GameSaveData save = SaveManager.Instance.Current;
@@ -38,10 +34,7 @@ public class UndergroundSaveBridge : MonoBehaviour
             Debug.LogWarning("굴착 진행 기록 복원 실패 (최고 깊이 · 해금 구역)");
         }
 
-        if (_isTestOreBonus)
-        {
-            OreBonus.Set(true, _testOreBonusMultiplier);
-        }
+        save.RestoreOreBonus();
     }
 
     /// <summary>KYH : 출격 결과 확정(같은 출격은 한 번만)</summary>
@@ -55,15 +48,21 @@ public class UndergroundSaveBridge : MonoBehaviour
             return;
         }
 
+        // 광물별 보너스 적용 (정산 화면의 최종 수량과 동일)
         foreach (EOre ore in GroundOre.StorageOres)
         {
-            int amount = OreBonus.Apply(_drillRunController.GetStoredAmount(ore));
+            int amount = OreBonus.Apply(GroundOre.ToOreType(ore), _drillRunController.GetStoredAmount(ore));
             save.SetGroundOre(ore, save.GetGroundOre(ore) + amount);
         }
 
         save.progress = _drillRunController.CreateProgressData();
         save.hasProgress = true;
         save.lastSettledRunId = runId;
+
+        if (result.IsEnding)
+        {
+            save.SetPendingEnding(runId);
+        }
 
         SaveManager.Instance.Save();
     }
