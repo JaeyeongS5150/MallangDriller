@@ -1,18 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>KYH : 다른 컴포넌트가 그린 1단계 프레임을 시설 레벨 단계의 같은 번호 프레임으로 교체 (굴착기 · 드론)</summary>
 [DefaultExecutionOrder(300)]
 public class FacilityTierFrameSwap : MonoBehaviour
 {
-    /// <summary>KYH : 한 단계의 프레임 묶음</summary>
-    [Serializable]
-    private class TierFrames
-    {
-        public Sprite[] Frames;
-    }
-
     [Header("시설 매니저 · 기준 시설")]
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private EFacility _facility = EFacility.Drill;
