@@ -17,7 +17,7 @@ MonoBehaviour:
   - rewardType: 0
     unlockId: 
     icon: {fileID: 0}
-    displayName: 
+    displayName: "\uACE8\uB4DC"
   - rewardType: 1
     unlockId: 
     icon: {fileID: 0}

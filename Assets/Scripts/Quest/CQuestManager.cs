@@ -16,6 +16,7 @@ public class CQuestManager : MonoBehaviour
     private CGameSessionData _session;
     private readonly Dictionary<int, CQuestDataSO> _questMap = new();
     private readonly List<CQuestDataSO> _activeQuests = new();
+    private bool _isInitialized = false;
 
     public IReadOnlyList<CQuestDataSO> AllQuests
     {
@@ -41,13 +42,26 @@ public class CQuestManager : MonoBehaviour
 
     private void Awake()
     {
+        EnsureInitialized();
+    }
+
+    /// <summary>
+    /// Awake보다 다른 UI의 OnEnable이 먼저 실행되는 것을 방지하기 위한 지연 초기화
+    /// </summary>
+    private void EnsureInitialized()
+    {
+        if (_isInitialized && _session != null)
+        {
+            return;
+        }
+
         if (_goldManager == null)
         {
             _goldManager = FindObjectOfType<CGoldManager>();
         }
 
         CGameSessionData session;
-        if (CGameSessionHolder.Instance != null)
+        if (CGameSessionHolder.Instance != null && CGameSessionHolder.Instance.Session != null)
         {
             session = CGameSessionHolder.Instance.Session;
         }
@@ -57,6 +71,7 @@ public class CQuestManager : MonoBehaviour
         }
 
         BindSession(session);
+        _isInitialized = true;
     }
 
     public void BindSession(CGameSessionData session)
@@ -70,6 +85,7 @@ public class CQuestManager : MonoBehaviour
             _session = new CGameSessionData();
         }
 
+        _isInitialized = true;
         RebuildQuestMap();
         RebuildActiveQuestsFromSession();
         EvaluateUnlockConditions();
@@ -85,6 +101,7 @@ public class CQuestManager : MonoBehaviour
     /// </summary>
     public void ResetSession()
     {
+        EnsureInitialized();
         _session.ResetToDefaults();
         RebuildActiveQuestsFromSession();
         EvaluateUnlockConditions();
@@ -119,11 +136,14 @@ public class CQuestManager : MonoBehaviour
 
     public bool TryGetQuest(int questId, out CQuestDataSO quest)
     {
+        EnsureInitialized();
         return _questMap.TryGetValue(questId, out quest);
     }
 
     public EQuestState GetState(int questId)
     {
+        EnsureInitialized();
+
         if (_session.IsQuestCompleted(questId))
         {
             return EQuestState.Completed;
@@ -145,11 +165,13 @@ public class CQuestManager : MonoBehaviour
 
     public bool IsActive(int questId)
     {
+        EnsureInitialized();
         return _session.IsQuestActive(questId);
     }
 
     public bool TryGetActiveQuest(int questId, out CQuestDataSO quest)
     {
+        EnsureInitialized();
         quest = null;
         if (!IsActive(questId))
         {
@@ -160,11 +182,13 @@ public class CQuestManager : MonoBehaviour
 
     public bool HasReachedLocation(EQuestLocationTrigger zone)
     {
+        EnsureInitialized();
         return _session.HasReachedLocation(zone);
     }
 
     public void NotifyLocationReached(EQuestLocationTrigger zone)
     {
+        EnsureInitialized();
         if (zone == EQuestLocationTrigger.None)
         {
             return;
@@ -178,6 +202,7 @@ public class CQuestManager : MonoBehaviour
 
     public void EvaluateUnlockConditions()
     {
+        EnsureInitialized();
         for (int i = 0; i < _questDataList.Count; i++)
         {
             CQuestDataSO quest = _questDataList[i];
@@ -213,6 +238,7 @@ public class CQuestManager : MonoBehaviour
 
     public bool AcceptQuest(int questId)
     {
+        EnsureInitialized();
         CQuestDataSO quest;
         if (!_questMap.TryGetValue(questId, out quest))
         {
@@ -246,6 +272,7 @@ public class CQuestManager : MonoBehaviour
 
     public void MarkCompleted(int questId)
     {
+        EnsureInitialized();
         CQuestDataSO quest;
         if (!_questMap.TryGetValue(questId, out quest))
         {

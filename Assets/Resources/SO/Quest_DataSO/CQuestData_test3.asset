@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
+  m_Name: CQuestData_test3
+  m_EditorClassIdentifier: 
+  _questId: 1003
+  _questKey: TQ03
+  _title: "\uD14C\uC2A4\uD2B8 \uD018\uC2A4\uD2B83"
+  _description: "\uD14C\uC2A4\uD2B8\uC6A9 (\uD14C\uC2A4\uD2B8 \uD018\uC2A4\uD2B81
+    \uD074\uB9AC\uC5B4)"
+  _unlockType: 1
+  _prerequisiteQuestIds: e9030000
+  _locationTrigger: 3
+  _autoAcceptOnUnlock: 1
+  _requiredOres:
+  - ore: 6
+    requiredCount: 1
+  _rewards:
+  - rewardType: 0
+    goldAmount: 1
+    unlockId: 
