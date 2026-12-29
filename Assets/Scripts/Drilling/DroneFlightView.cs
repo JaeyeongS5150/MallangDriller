@@ -21,9 +21,18 @@ namespace MallangDriller.Drilling
 		[SerializeField] private Sprite[] _flyFrames;
 		[SerializeField] private Sprite[] _miningFrames;
 
+		[Header("드론 출발 및 복귀 위치")]
+		[Tooltip("굴착기 중심에서 좌우로 떨어진 거리")]
+		[SerializeField, Min(0f)] private float _horizontalOffset = 1.8f;
+		[Tooltip("굴착기 기준 첫 줄 높이, 음수로 설정하면 아래에 배치")]
+		[SerializeField] private float _startHeight = 0.9f;
+		[Tooltip("드론 두 대마다 아래로 내려가는 간격")]
+		[SerializeField, Min(0f)] private float _rowSpacing = 0.95f;
+
 		private readonly List<Flight> _flights = new List<Flight>();
 		private readonly List<OreObject> _ores = new List<OreObject>();
 		private readonly HashSet<OreObject> _reserved = new HashSet<OreObject>();
+		private StratumScroller _scroller;
 
 		/// <summary>LSH : 드론 한 대의 표시 대상과 마지막 채굴 위치</summary>
 		private sealed class Flight
@@ -31,7 +40,8 @@ namespace MallangDriller.Drilling
 			public SpriteRenderer Body { get; }
 			public OreObject Target { get; set; }
 			public Vector3 OrePosition { get; set; }
-			public float MaxOreY { get; set; }
+			public float OreBottom { get; set; }
+			public int? ScrolledOreId { get; set; }
 			public Vector3 StartPosition { get; set; }
 
 			public Flight(SpriteRenderer body)
@@ -43,6 +53,10 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 작업 변경을 구독하고 진행 중인 드론을 다시 표시</summary>
 		private void OnEnable()
 		{
+			if (_oreSpawner != null)
+			{
+				_scroller = _oreSpawner.transform.root.GetComponentInChildren<StratumScroller>(true);
+			}
 			_controller.GetComponent<DrillRunDataSource>()?.ConnectDroneView(this);
 			_controller.Run.OreSource = this;
 			_controller.Run.DroneWorkChanged += HandleWorkChanged;
@@ -127,7 +141,8 @@ namespace MallangDriller.Drilling
 
 			if (drone.State == DroneState.Mining)
 			{
-				if (flight.Target != null || ReserveOre(drone.Number, drone.Target.ID, out bool hasCandidate) != null)
+				if (flight.Target != null || flight.ScrolledOreId == drone.Target.ID
+					|| ReserveOre(drone.Number, drone.Target.ID, out bool hasCandidate) != null)
 				{
 					drone.ResumeMining(elapsed);
 					UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
@@ -204,9 +219,7 @@ namespace MallangDriller.Drilling
 			_reserved.Add(target);
 			flight.Target = target;
 			flight.OrePosition = target.transform.position;
-			Vector3 point = _worldCamera.WorldToViewportPoint(flight.OrePosition);
-			point.y = point.x < 0.22f || point.x > 0.78f ? 0.7f : 0.8f;
-			flight.MaxOreY = _worldCamera.ViewportToWorldPoint(point).y;
+			flight.OreBottom = target.Bottom;
 			return target.OreData;
 		}
 
@@ -235,13 +248,20 @@ namespace MallangDriller.Drilling
 		bool IDroneOreSource.TryCollectOre(int number, OreData expected)
 		{
 			Flight flight = _flights[number - 1];
+			if (CanTrackOres && flight.ScrolledOreId == expected.ID)
+			{
+				ReleaseOre(flight);
+				return true;
+			}
 			if (!HasTarget(flight, expected))
 			{
 				return false;
 			}
 
 			OreObject target = flight.Target;
-			float top = _worldCamera.transform.position.y + _worldCamera.orthographicSize;
+			float top = _scroller != null && _scroller.IsInitialized
+				? _scroller.DisplayTop
+				: _worldCamera.transform.position.y + _worldCamera.orthographicSize;
 			target.Move(Mathf.Max(0f, top - target.Bottom) + 0.01f);
 			ReleaseOre(flight);
 			return true;
@@ -251,6 +271,7 @@ namespace MallangDriller.Drilling
 		{
 			_reserved.Remove(flight.Target);
 			flight.Target = null;
+			flight.ScrolledOreId = null;
 		}
 
 		#endregion ===== 광물 예약 =====
@@ -282,13 +303,12 @@ namespace MallangDriller.Drilling
 				float progress = Mathf.Clamp01((float)drone.GetWorkProgress(run.Elapsed));
 				if (drone.State == DroneState.Mining)
 				{
-					if (!HasTarget(flight, drone.Target))
+					if (!FollowOre(flight, drone.Target))
 					{
 						drone.ResumeSearch(run.Elapsed);
 						HandleWorkChanged(drone);
 						continue;
 					}
-					FollowOre(flight);
 					UpdateMining(flight, progress);
 				}
 				else
@@ -298,22 +318,44 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		/// <summary>LSH : 채굴하는 동안 원본 광물을 따라가며 HUD 아래까지만 이동</summary>
-		private void FollowOre(Flight flight)
+		/// <summary>LSH : 광물을 따라가며 상단을 넘어 풀에 반환된 뒤에는 남은 채굴 시간 동안 스크롤만 반영</summary>
+		private bool FollowOre(Flight flight, OreData expected)
 		{
-			OreObject target = flight.Target;
-			if (target.transform.position.y > flight.MaxOreY)
+			if (HasTarget(flight, expected))
 			{
-				target.Move(flight.MaxOreY - target.transform.position.y);
+				flight.OrePosition = flight.Target.transform.position;
+				flight.OreBottom = flight.Target.Bottom;
+				return true;
 			}
-			flight.OrePosition = target.transform.position;
+
+			if (!CanTrackOres || _scroller == null || !_scroller.IsInitialized)
+			{
+				return false;
+			}
+
+			float delta = _scroller.ScrollDelta;
+			if (!flight.ScrolledOreId.HasValue)
+			{
+				// 같은 프레임에 재사용될 수 있으므로 직전 하단 위치로 풀 반환 여부를 판정
+				if (flight.Target == null || !_reserved.Contains(flight.Target)
+					|| delta <= 0f || flight.OreBottom + delta < _scroller.DisplayTop)
+				{
+					return false;
+				}
+				ReleaseOre(flight);
+				flight.ScrolledOreId = expected.ID;
+			}
+
+			flight.OrePosition += Vector3.up * delta;
+			return flight.ScrolledOreId == expected.ID;
 		}
 
 		/// <summary>LSH : 굴착기 양옆에 번호별 드론 대기 위치를 배정</summary>
 		private Vector3 GetDock(int number)
 		{
 			float side = number % 2 == 1 ? 1f : -1f;
-			return transform.position + new Vector3(side * 1.8f, 0.9f - (number - 1) / 2 * 0.95f, 0f);
+			int row = (number - 1) / 2;
+			return transform.position + new Vector3(side * _horizontalOffset, _startHeight - row * _rowSpacing, 0f);
 		}
 
 		/// <summary>LSH : 작업 진행률에 맞춰 프레임을 선택해 일시정지와 이어하기에 동기화</summary>
