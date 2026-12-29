@@ -156,23 +156,18 @@ namespace MallangDriller.Drilling
 
 			if (drone.State == DroneState.Mining)
 			{
-				if (flight.Target != null || flight.ScrolledOreId == drone.Target.ID
-					|| ReserveOre(drone.Number, drone.Target.ID, out bool hasCandidate) != null)
-				{
-					drone.ResumeMining(elapsed);
-					UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
-					return;
-				}
-
-				// 지층 초기화 직후에는 광물이 없으므로 다른 종류만 보이는 경우와 구분
-				if (!hasCandidate)
+				if (flight.Target == null && flight.ScrolledOreId != drone.Target.ID
+					&& ReserveOre(drone.Number, drone.Target.ID) == null)
 				{
 					drone.WaitForOre(elapsed);
 					flight.Body.transform.position = GetDock(drone.Number);
 					flight.Body.sprite = _droneSprite;
 					return;
 				}
-				drone.ResumeSearch(elapsed);
+
+				drone.ResumeMining(elapsed);
+				UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
+				return;
 			}
 
 			ReleaseOre(flight);
@@ -185,12 +180,11 @@ namespace MallangDriller.Drilling
 
 		private bool CanTrackOres => _oreSpawner != null && _oreSpawner.isActiveAndEnabled && _worldCamera != null;
 
-		OreData IDroneOreSource.ReserveOre(int number) => ReserveOre(number, null, out _);
+		OreData IDroneOreSource.ReserveOre(int number) => ReserveOre(number, null);
 
 		/// <summary>LSH : 화면 안에서 다른 드론이 예약하지 않은 가장 가까운 광물을 선택</summary>
-		private OreData ReserveOre(int number, int? restoredOreId, out bool hasCandidate)
+		private OreData ReserveOre(int number, int? restoredOreId)
 		{
-			hasCandidate = false;
 			if (!CanTrackOres || _oreSpawner.ActiveOreCount == 0)
 			{
 				return null;
@@ -208,13 +202,13 @@ namespace MallangDriller.Drilling
 					continue;
 				}
 
-				Vector3 position = ore.transform.position;
-				if (!IsVisible(position))
+				if (restoredOreId.HasValue && ore.OreData.ID != restoredOreId.Value)
 				{
 					continue;
 				}
-				hasCandidate = true;
-				if (restoredOreId.HasValue && ore.OreData.ID != restoredOreId.Value)
+
+				Vector3 position = ore.transform.position;
+				if (!IsVisible(position))
 				{
 					continue;
 				}

@@ -52,6 +52,7 @@ namespace MallangDriller.Drilling
 			private const int NoOre = -1;
 
 			[SerializeField] private DroneState _state;
+			[SerializeField] private bool _isFirstSearch;
 			[SerializeField] private int _oreId;
 			[SerializeField] private int _lastOreId;
 			[SerializeField] private int _completedCount;
@@ -62,6 +63,7 @@ namespace MallangDriller.Drilling
 			internal WorkData(MiningDrone drone, double elapsed)
 			{
 				_state = drone.State;
+				_isFirstSearch = drone.IsFirstSearch;
 				_oreId = drone.Target?.ID ?? NoOre;
 				_lastOreId = drone.LastMined?.ID ?? NoOre;
 				_completedCount = drone.CompletedCount;
@@ -114,6 +116,7 @@ namespace MallangDriller.Drilling
 				return new MiningDrone(_searchSeconds, _miningSeconds, number)
 				{
 					IsHologram = isHologram,
+					IsFirstSearch = _state == DroneState.Searching && _isFirstSearch,
 					State = _state,
 					Target = target,
 					LastMined = lastMined,
@@ -178,7 +181,7 @@ namespace MallangDriller.Drilling
 			IsFirstSearch = true;
 		}
 
-		/// <summary>LSH : 이어하기 직후 광물이 없는 동안 해당 드론의 채굴 시간만 보존</summary>
+		/// <summary>LSH : 저장한 종류의 광물을 다시 예약할 때까지 해당 드론의 남은 채굴 시간 보존</summary>
 		internal void WaitForOre(double elapsed)
 		{
 			_pendingMiningSeconds ??= _nextTime - elapsed;
