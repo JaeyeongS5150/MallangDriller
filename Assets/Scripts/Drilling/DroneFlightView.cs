@@ -11,7 +11,8 @@ namespace MallangDriller.Drilling
 		#region ===== 드론 표시 =====
 
 		private const float ApproachRatio = 0.3f;
-		private const float ReturnRatio = 0.35f;
+		private const float DockFlightRatio = 0.35f;
+		private const float LaunchPairDelayRatio = 0.05f;
 
 		[SerializeField] private DrillRunController _controller;
 		[SerializeField] private OreSpawner _oreSpawner;
@@ -21,9 +22,14 @@ namespace MallangDriller.Drilling
 		[SerializeField] private Sprite[] _flyFrames;
 		[SerializeField] private Sprite[] _miningFrames;
 
-		[Header("드론 출발 및 복귀 위치")]
+		[Header("드론별 대기 및 복귀 위치")]
+		[Tooltip("Element 0부터 1번 드론 순서로 적용하며 홀로그램은 일반 드론 다음 번호부터 사용")]
+		[UnityEngine.Serialization.FormerlySerializedAs("_spawnPoints")]
+		[SerializeField] private DroneDockPoint[] _dockPoints = new DroneDockPoint[10];
+
+		[Header("개별 위치를 지정하지 않은 드론의 자동 배치")]
 		[Tooltip("굴착기 중심에서 좌우로 떨어진 거리")]
-		[SerializeField, Min(0f)] private float _horizontalOffset = 1.8f;
+		[SerializeField, Min(0f)] private float _horizontalOffset = 2.8f;
 		[Tooltip("굴착기 기준 첫 줄 높이, 음수로 설정하면 아래에 배치")]
 		[SerializeField] private float _startHeight = 0.9f;
 		[Tooltip("드론 두 대마다 아래로 내려가는 간격")]
@@ -33,6 +39,15 @@ namespace MallangDriller.Drilling
 		private readonly List<OreObject> _ores = new List<OreObject>();
 		private readonly HashSet<OreObject> _reserved = new HashSet<OreObject>();
 		private StratumScroller _scroller;
+
+		[Serializable]
+		private struct DroneDockPoint
+		{
+			[Tooltip("체크하면 이 드론만 자동 배치 대신 아래 좌표 사용")]
+			public bool UseCustomPosition;
+			[Tooltip("굴착기 중심 기준 위치 (오른쪽 +X, 위쪽 +Y)")]
+			public Vector2 Offset;
+		}
 
 		/// <summary>LSH : 드론 한 대의 표시 대상과 마지막 채굴 위치</summary>
 		private sealed class Flight
@@ -164,7 +179,7 @@ namespace MallangDriller.Drilling
 			if (drone.State == DroneState.Searching)
 			{
 				flight.StartPosition = drone.LastRewardId == Guid.Empty ? GetDock(drone.Number) : flight.Body.transform.position;
-				UpdateReturn(flight, drone.Number, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
+				UpdateDockFlight(flight, drone, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
 			}
 		}
 
@@ -287,7 +302,7 @@ namespace MallangDriller.Drilling
 			}
 		}
 
-		/// <summary>LSH : 채굴 초반에는 광물로 이동하고 다음 탐지 초반에는 굴착기로 복귀</summary>
+		/// <summary>LSH : 탐지 중에는 대기 위치로 이동하고 채굴 중에는 광물을 추적</summary>
 		private void UpdateFlights()
 		{
 			DrillRun run = _controller.Run;
@@ -311,9 +326,9 @@ namespace MallangDriller.Drilling
 					}
 					UpdateMining(flight, progress);
 				}
-				else
+				else if (drone.State == DroneState.Searching)
 				{
-					UpdateReturn(flight, drone.Number, progress);
+					UpdateDockFlight(flight, drone, progress);
 				}
 			}
 		}
@@ -350,12 +365,39 @@ namespace MallangDriller.Drilling
 			return flight.ScrolledOreId == expected.ID;
 		}
 
-		/// <summary>LSH : 굴착기 양옆에 번호별 드론 대기 위치를 배정</summary>
+		/// <summary>LSH : 드론별 지정 위치를 우선하고 나머지는 기존 번호 순서로 자동 배치</summary>
 		private Vector3 GetDock(int number)
 		{
+			int index = number - 1;
+			if (_dockPoints != null && index >= 0 && index < _dockPoints.Length && _dockPoints[index].UseCustomPosition)
+			{
+				Vector2 offset = _dockPoints[index].Offset;
+				return transform.position + new Vector3(offset.x, offset.y, 0f);
+			}
+
 			float side = number % 2 == 1 ? 1f : -1f;
-			int row = (number - 1) / 2;
+			int row = index / 2;
 			return transform.position + new Vector3(side * _horizontalOffset, _startHeight - row * _rowSpacing, 0f);
+		}
+
+		/// <summary>LSH : 씬에서 굴착기를 선택하면 개별 지정한 대기 위치를 표시</summary>
+		private void OnDrawGizmosSelected()
+		{
+			if (_dockPoints == null)
+			{
+				return;
+			}
+
+			Color previous = Gizmos.color;
+			Gizmos.color = Color.cyan;
+			for (int i = 0; i < _dockPoints.Length; i++)
+			{
+				if (_dockPoints[i].UseCustomPosition)
+				{
+					Gizmos.DrawWireSphere(GetDock(i + 1), 0.15f);
+				}
+			}
+			Gizmos.color = previous;
 		}
 
 		/// <summary>LSH : 작업 진행률에 맞춰 프레임을 선택해 일시정지와 이어하기에 동기화</summary>
@@ -387,17 +429,28 @@ namespace MallangDriller.Drilling
 				+ Vector3.up * (Mathf.Sin(travel * Mathf.PI) * 0.35f);
 		}
 
-		/// <summary>LSH : 채굴을 마친 지점에서 대기 위치로 돌아와 다음 탐지를 진행</summary>
-		private void UpdateReturn(Flight flight, int number, float progress)
+		/// <summary>LSH : 첫 탐지 때만 기지 중앙에서 두 대씩 출발하고 이후에는 채굴 지점에서 대기 위치로 복귀</summary>
+		private void UpdateDockFlight(Flight flight, MiningDrone drone, float progress)
 		{
-			Vector3 dock = GetDock(number);
-			float returnProgress = progress / ReturnRatio;
-			bool returning = returnProgress < 1f && (dock - flight.StartPosition).sqrMagnitude > 0f;
-			float travel = returning ? Mathf.SmoothStep(0f, 1f, returnProgress) : 1f;
-			flight.Body.sprite = returning ? GetFrame(_flyFrames, returnProgress, 1) : _droneSprite;
-			flight.Body.flipX = returning ? dock.x > flight.StartPosition.x : dock.x > transform.position.x;
-			flight.Body.transform.position = Vector3.Lerp(flight.StartPosition, dock, travel)
-				- Vector3.up * (Mathf.Sin(travel * Mathf.PI) * 0.25f);
+			Vector3 dock = GetDock(drone.Number);
+			Vector3 start = flight.StartPosition;
+			if (drone.IsFirstSearch)
+			{
+				start = transform.position;
+				int firstNumber = drone.IsHologram ? _controller.Run.Drones.Count / 2 + 1 : 1;
+				int pair = (drone.Number - firstNumber) / 2;
+				progress -= Mathf.Min(pair * LaunchPairDelayRatio, 0.3f);
+			}
+
+			flight.Body.enabled = progress >= 0f;
+			float t = Mathf.Clamp01(progress / DockFlightRatio);
+			bool flying = t < 1f && (dock - start).sqrMagnitude > 0f;
+			flight.Body.sprite = flying ? GetFrame(_flyFrames, t, 1) : _droneSprite;
+			flight.Body.flipX = flying ? dock.x > start.x : dock.x > transform.position.x;
+			float travel = flying ? Mathf.SmoothStep(0f, 1f, t) : 1f;
+			float arc = drone.IsFirstSearch ? 0.25f : -0.25f;
+			flight.Body.transform.position = Vector3.Lerp(start, dock, travel)
+				+ Vector3.up * (Mathf.Sin(travel * Mathf.PI) * arc);
 		}
 
 		#endregion ===== 이동 / 채굴 / 복귀 =====

@@ -28,6 +28,7 @@ namespace MallangDriller.Drilling
 		private double? _pendingMiningSeconds;
 
 		private double SearchDuration => _searchSeconds / _searchSpeed;
+		internal bool IsFirstSearch { get; private set; }
 		internal bool WaitingForOre => _pendingMiningSeconds.HasValue;
 		internal double NextWorkTime => WaitingForOre ? double.PositiveInfinity : _nextTime;
 		internal Guid LastRewardId { get; private set; }
@@ -174,6 +175,7 @@ namespace MallangDriller.Drilling
 			LastMined = null;
 			CompletedCount = 0;
 			ResumeSearch(elapsed);
+			IsFirstSearch = true;
 		}
 
 		/// <summary>LSH : 이어하기 직후 광물이 없는 동안 해당 드론의 채굴 시간만 보존</summary>
@@ -215,6 +217,7 @@ namespace MallangDriller.Drilling
 		{
 			if (State == DroneState.Searching)
 			{
+				IsFirstSearch = false;
 				Target = source?.ReserveOre(Number);
 				if (Target == null)
 				{
@@ -244,6 +247,7 @@ namespace MallangDriller.Drilling
 		/// <summary>LSH : 출격 종료 시 미완료 채굴 대상을 해제</summary>
 		internal void Stop()
 		{
+			IsFirstSearch = false;
 			_pendingMiningSeconds = null;
 			State = DroneState.Stopped;
 			Target = null;
