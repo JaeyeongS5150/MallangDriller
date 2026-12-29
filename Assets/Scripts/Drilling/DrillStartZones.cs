@@ -2,54 +2,33 @@ using System.Collections.Generic;
 
 namespace MallangDriller.Drilling
 {
-	/// <summary>LSH : 지층 에셋을 기준으로 출발 깊이와 스타트 대시 해금 순서를 관리</summary>
+	/// <summary>LSH : 퀘스트의 도달 깊이 기준으로 출발 지점과 스타트 대시 해금 순서를 관리</summary>
 	internal sealed class DrillStartZones
 	{
-		private const int MaxZone = (int)StratumType.Layer4;
-		private readonly StratumController _strata;
+		internal const int DashQuestDepth = 50_000;
+
+		// CGameSessionData.RecordRunDepth의 1~4구역 기준과 동일하며 500,000m는 출발 지점에서 제외
+		private static readonly int[] StartDepths = { 0, 10_000, DashQuestDepth, 200_000 };
 		private readonly List<int> _available = new List<int> { 1 };
 
 		internal IReadOnlyList<int> Available { get; }
-		internal int ThirdZoneDepth => GetDepth((int)StratumType.Layer3);
 
-		internal DrillStartZones(StratumController strata)
+		internal DrillStartZones()
 		{
-			_strata = strata;
 			Available = _available.AsReadOnly();
 		}
 
 		#region ===== 출발 구역 =====
 
-		internal int GetDepth(int zone)
+		internal static int GetDepth(int zone)
 		{
-			if (zone == 1)
-			{
-				return 0;
-			}
-			if (zone < 1 || zone > MaxZone || _strata == null || _strata.StratumDatas == null)
-			{
-				return -1;
-			}
-
-			foreach (StratumData layer in _strata.StratumDatas)
-			{
-				if (layer != null && layer.StratumType == (StratumType)zone
-					&& layer.StartDepth > 0 && layer.StartDepth < DepthController.MaxDepth)
-				{
-					return layer.StartDepth;
-				}
-			}
-			return -1;
+			return zone >= 1 && zone <= StartDepths.Length ? StartDepths[zone - 1] : -1;
 		}
 
-		/// <summary>LSH : 저장된 출발 깊이가 지층 경계와 일치할 때만 해당 구역으로 복원</summary>
-		internal int FindZone(double depth)
+		/// <summary>LSH : 저장된 출발 깊이가 지정된 출발 지점과 일치할 때만 복원</summary>
+		internal static int FindZone(double depth)
 		{
-			if (depth == 0d)
-			{
-				return 1;
-			}
-			for (int zone = 2; zone <= MaxZone; zone++)
+			for (int zone = 1; zone <= StartDepths.Length; zone++)
 			{
 				if (GetDepth(zone) == depth)
 				{
@@ -61,7 +40,7 @@ namespace MallangDriller.Drilling
 
 		internal bool CanSelect(int zone)
 		{
-			return _available.Contains(zone) && GetDepth(zone) >= 0;
+			return _available.Contains(zone);
 		}
 
 		#endregion ===== 출발 구역 =====
@@ -70,8 +49,7 @@ namespace MallangDriller.Drilling
 
 		internal string GetNextQuest(double highestDepth)
 		{
-			int threshold = ThirdZoneDepth;
-			if (threshold <= 0 || highestDepth < threshold || _available.Count >= MaxZone)
+			if (highestDepth < DashQuestDepth || _available.Count >= StartDepths.Length)
 			{
 				return null;
 			}
@@ -85,40 +63,15 @@ namespace MallangDriller.Drilling
 				return false;
 			}
 
-			int nextZone = _available.Count + 1;
-			if (GetDepth(nextZone) < 0)
-			{
-				return false;
-			}
-			_available.Add(nextZone);
+			_available.Add(_available.Count + 1);
 			return true;
 		}
 
-		internal bool CanRestore(DrillProgress progress)
+		internal static bool CanRestore(DrillProgress progress)
 		{
-			if (progress == null || !(progress.HighestDepth >= 0d && progress.HighestDepth <= DepthController.MaxDepth)
-				|| progress.LastZone < 1 || progress.LastZone > MaxZone)
-			{
-				return false;
-			}
-			if (progress.LastZone == 1)
-			{
-				return true;
-			}
-
-			int threshold = ThirdZoneDepth;
-			if (threshold <= 0 || progress.HighestDepth < threshold)
-			{
-				return false;
-			}
-			for (int zone = 2; zone <= progress.LastZone; zone++)
-			{
-				if (GetDepth(zone) < 0)
-				{
-					return false;
-				}
-			}
-			return true;
+			return progress != null && progress.HighestDepth >= 0d && progress.HighestDepth <= DepthController.MaxDepth
+				&& progress.LastZone >= 1 && progress.LastZone <= StartDepths.Length
+				&& (progress.LastZone == 1 || progress.HighestDepth >= DashQuestDepth);
 		}
 
 		/// <summary>LSH : 이전 저장본을 열어도 이미 해금한 구역은 유지</summary>

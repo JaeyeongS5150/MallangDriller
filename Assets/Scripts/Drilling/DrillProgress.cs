@@ -18,6 +18,19 @@ namespace MallangDriller.Drilling
 		public int LastZone => _lastZone;
 		internal DrillRunLog.SaveData CompletedLog => _completedLog;
 
+		/// <summary>LSH : 기지 출격 UI에서 해금된 구역의 출발 깊이를 미터 단위로 조회</summary>
+		public bool TryGetStartDepth(int zone, out int depth)
+		{
+			depth = -1;
+			if (!DrillStartZones.CanRestore(this) || zone < 1 || zone > LastZone)
+			{
+				return false;
+			}
+
+			depth = DrillStartZones.GetDepth(zone);
+			return true;
+		}
+
 		internal DrillProgress(double highestDepth, int lastZone, bool hologramUnlocked, DrillRunLog.SaveData completedLog = null)
 		{
 			_highestDepth = highestDepth;
