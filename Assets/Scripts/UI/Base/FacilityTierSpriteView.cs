@@ -67,7 +67,7 @@ public class FacilityTierSpriteView : MonoBehaviour
         int total = 0;
         int count = 0;
 
-        foreach (EFacility facility in FacilityLevelSave.Facilities)
+        foreach (EFacility facility in FacilityLevels.All)
         {
             total += _facilityManager.GetFacilityLevel(facility);
             count++;

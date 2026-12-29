@@ -85,7 +85,7 @@ public class TitleScene : MonoBehaviour
             return;
         }
 
-        // 저장본은 SaveManager 생성 시 이미 불러옴 (손상 시 직전 정상본)
+        // 저장본은 게임 실행 직후 이미 불러와 게임 세션에 적용됨 (손상 시 직전 정상본)
         // 목표 깊이에 도달한 뒤 엔딩을 확인하지 못하고 꺼진 경우에는 엔딩부터 다시 보여줌
         LoadScene(SaveManager.Instance.Current.HasPendingEnding ? _endingSceneName : _gameSceneName);
     }

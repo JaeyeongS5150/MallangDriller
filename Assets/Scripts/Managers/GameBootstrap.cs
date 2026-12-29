@@ -7,5 +7,8 @@ public static class GameBootstrap
     private static void Initialize()
     {
         SettingsPopup.ApplySavedSettings();
+
+        // 각 씬의 시설 · 골드 매니저가 게임 세션을 읽기 전에 저장본 적용
+        SaveManager.Instance.ConnectSession();
     }
 }

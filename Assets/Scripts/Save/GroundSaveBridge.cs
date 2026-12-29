@@ -7,15 +7,14 @@ public class GroundSaveBridge : MonoBehaviour
 {
     [Header("시설 · 골드 · 창고")]
     [SerializeField] private CFacilityManager _facilityManager;
-    [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
     [SerializeField] private CRuntimeFacility_Storage _storage;
 
     [Header("자동 저장")]
     [SerializeField, Min(0.2f)] private float _autoSaveCheckSeconds = 1f;
 
-    // 변경 비교용 값 묶음 : 골드 · 시설 레벨 5종 · 광물별 (수량 · 보너스 배분율) · 보너스 해금 · 유물 해금
-    private static readonly int SnapshotLength = 1 + FacilityLevelSave.Facilities.Length + GroundOre.StorageOres.Length * 2 + 2;
+    // 변경 비교용 값 묶음 : 골드 · 시설 레벨 5종 · 진행 / 완료 퀘스트 수 · 광물별 (수량 · 보너스 배분율) · 보너스 해금 · 유물 해금
+    private static readonly int SnapshotLength = 1 + FacilityLevels.All.Length + 2 + GroundOre.StorageOres.Length * 2 + 2;
 
     private readonly int[] _savedSnapshot = new int[SnapshotLength];
     private readonly int[] _currentSnapshot = new int[SnapshotLength];
@@ -73,15 +72,10 @@ public class GroundSaveBridge : MonoBehaviour
 
     #region ==== 복원 ====
 
-    /// <summary>KYH : 시설 레벨 → 골드 → 지상 창고 → 유물 해금 → 동상 보너스 순서로 복원</summary>
+    /// <summary>KYH : 지상 창고 → 유물 해금 → 동상 보너스 순서로 복원 (골드 · 시설 레벨은 게임 세션에 이미 적용됨)</summary>
     private void ApplySavedState()
     {
         GameSaveData save = _saveManager.Current;
-
-        FacilityLevelRestorer.Restore(_facilityManager, _costTable, _goldManager, save.facilities);
-
-        _goldManager.Initialize();
-        _goldManager.EarnGold(save.gold);
 
         SetUnlimitedCapacity();
 
@@ -129,7 +123,7 @@ public class GroundSaveBridge : MonoBehaviour
 
     #region ==== 저장 ====
 
-    /// <summary>KYH : 현재 골드 · 시설 레벨 · 지상 창고 · 유물 해금 · 동상 보너스를 저장 데이터에 옮기고 파일로 저장</summary>
+    /// <summary>KYH : 지상 창고 · 유물 해금 · 동상 보너스를 저장 데이터에 옮기고 게임 세션과 함께 파일로 저장</summary>
     public void CaptureAndSave()
     {
         if (_saveManager == null)
@@ -138,13 +132,6 @@ public class GroundSaveBridge : MonoBehaviour
         }
 
         GameSaveData save = _saveManager.Current;
-
-        save.gold = _goldManager.GetGold();
-
-        foreach (EFacility facility in FacilityLevelSave.Facilities)
-        {
-            save.facilities.Set(facility, _facilityManager.GetFacilityLevel(facility));
-        }
 
         foreach (EOre ore in GroundOre.StorageOres)
         {
@@ -190,10 +177,14 @@ public class GroundSaveBridge : MonoBehaviour
         int index = 0;
         snapshot[index++] = _goldManager.GetGold();
 
-        foreach (EFacility facility in FacilityLevelSave.Facilities)
+        foreach (EFacility facility in FacilityLevels.All)
         {
             snapshot[index++] = _facilityManager.GetFacilityLevel(facility);
         }
+
+        CGameSessionData session = _saveManager.Current.session;
+        snapshot[index++] = session.ActiveQuestIds.Count;
+        snapshot[index++] = session.CompletedQuestIds.Count;
 
         for (int i = 0; i < GroundOre.StorageOres.Length; i++)
         {

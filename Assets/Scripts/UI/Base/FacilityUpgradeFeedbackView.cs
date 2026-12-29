@@ -128,7 +128,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
 
-        _nextEffectText.text = level >= FacilityLevelSave.MaxLevel
+        _nextEffectText.text = level >= FacilityLevels.Max
             ? "더 이상 강화할 수 없어요"
             : $"다음 레벨 (Lv.{level + 1}) : {GetEffectText(level + 1)}";
     }

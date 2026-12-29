@@ -35,10 +35,11 @@ public class SaveManager : PersistentSingleton<SaveManager>
 
     #region ==== 저장 ====
 
-    /// <summary>KYH : 새 게임 데이터로 교체하고 바로 저장</summary>
+    /// <summary>KYH : 새 게임 데이터로 교체 (게임 세션도 초기값으로) 하고 바로 저장</summary>
     public void StartNewGame()
     {
         Current = new GameSaveData();
+        ConnectSession();
         Save();
     }
 
@@ -74,6 +75,36 @@ public class SaveManager : PersistentSingleton<SaveManager>
 
     #endregion ==== 저장 ====
 
+    #region ==== 게임 세션 연결 ====
+
+    /// <summary>KYH : 저장본의 세션 값을 게임 세션 (CGameSessionHolder)에 덮어쓰고, 이후 저장은 게임 세션을 그대로 기록하도록 같은 객체로 연결</summary>
+    public void ConnectSession()
+    {
+        CGameSessionData liveSession = GetOrCreateSessionHolder().Session;
+
+        if (ReferenceEquals(Current.session, liveSession))
+        {
+            return;
+        }
+
+        JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(Current.session), liveSession);
+        liveSession.RebuildRuntimeFromLists();
+        Current.session = liveSession;
+    }
+
+    /// <summary>KYH : 게임 세션 보관 오브젝트 (없으면 생성 · 씬 전환 후에도 유지)</summary>
+    private static CGameSessionHolder GetOrCreateSessionHolder()
+    {
+        if (CGameSessionHolder.Instance != null)
+        {
+            return CGameSessionHolder.Instance;
+        }
+
+        return new GameObject("GameSessionHolder").AddComponent<CGameSessionHolder>();
+    }
+
+    #endregion ==== 게임 세션 연결 ====
+
     #region ==== 불러오기 ====
 
     /// <summary>KYH : 최신 저장본 → 직전 정상본 순서로 읽기 (isSaveFileValid : 최신 저장본이 정상인지)</summary>
@@ -108,6 +139,7 @@ public class SaveManager : PersistentSingleton<SaveManager>
         try
         {
             data = JsonUtility.FromJson<GameSaveData>(File.ReadAllText(path));
+            data?.session?.RebuildRuntimeFromLists();
         }
         catch (Exception exception)
         {

@@ -2,17 +2,18 @@
 using System.Collections.Generic;
 using MallangDriller.Drilling;
 
-/// <summary>KYH : 저장 파일 한 개에 담는 진행 데이터 (지상 재고 · 골드 · 시설 레벨 · 굴착 진행 · 유물 해금 · 동상 보너스 · 엔딩 이력 · 중복 정산 방지)</summary>
+/// <summary>KYH : 저장 파일 한 개에 담는 진행 데이터 (게임 세션 · 지상 재고 · 굴착 진행 · 유물 해금 · 동상 보너스 · 엔딩 이력 · 중복 정산 방지)</summary>
 [Serializable]
 public class GameSaveData
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int version = CurrentVersion;
     public string savedAtUtc;
 
-    public int gold;
-    public FacilityLevelSave facilities = new FacilityLevelSave();
+    // 골드 · 시설 레벨 · 퀘스트 상태 · 최고 도달 깊이 (게임 중에는 CGameSessionHolder의 세션과 같은 객체)
+    public CGameSessionData session = new CGameSessionData();
+
     public List<OreCountSave> groundOres = new List<OreCountSave>();
 
     public bool hasProgress;
@@ -152,12 +153,22 @@ public class GameSaveData
 
     #endregion ==== 동상 보너스 ====
 
-    /// <summary>KYH : 불러온 데이터가 정상 범위인지 확인</summary>
+    /// <summary>KYH : 불러온 데이터가 정상 범위인지 확인 (세션은 RebuildRuntimeFromLists 이후)</summary>
     public bool IsValid()
     {
-        if (version != CurrentVersion || gold < 0 || facilities == null || !facilities.IsValid() || groundOres == null || endingClearCount < 0)
+        if (version != CurrentVersion || session == null || session.Gold < 0 || groundOres == null || endingClearCount < 0)
         {
             return false;
+        }
+
+        foreach (EFacility facility in FacilityLevels.All)
+        {
+            int level = session.GetFacilityLevel(facility);
+
+            if (level < FacilityLevels.Min || level > FacilityLevels.Max)
+            {
+                return false;
+            }
         }
 
         foreach (OreCountSave entry in groundOres)
@@ -194,15 +205,13 @@ public class GameSaveData
     }
 }
 
-/// <summary>KYH : 시설 5종 레벨</summary>
-[Serializable]
-public class FacilityLevelSave
+/// <summary>KYH : 시설 5종 목록 · 레벨 범위</summary>
+public static class FacilityLevels
 {
-    public const int MinLevel = 1;
-    public const int MaxLevel = 15;
+    public const int Min = 1;
+    public const int Max = 15;
 
-    /// <summary>KYH : 시설 5종 목록</summary>
-    public static readonly EFacility[] Facilities =
+    public static readonly EFacility[] All =
     {
         EFacility.Drill,
         EFacility.FuelTank,
@@ -210,80 +219,6 @@ public class FacilityLevelSave
         EFacility.Drone,
         EFacility.Exchange
     };
-
-    public int drill = MinLevel;
-    public int fuelTank = MinLevel;
-    public int storage = MinLevel;
-    public int drone = MinLevel;
-    public int exchange = MinLevel;
-
-    /// <summary>KYH : 시설 레벨 조회</summary>
-    public int Get(EFacility facility)
-    {
-        switch (facility)
-        {
-            case EFacility.Drill:
-                return drill;
-
-            case EFacility.FuelTank:
-                return fuelTank;
-
-            case EFacility.Storage:
-                return storage;
-
-            case EFacility.Drone:
-                return drone;
-
-            case EFacility.Exchange:
-                return exchange;
-
-            default:
-                return MinLevel;
-        }
-    }
-
-    /// <summary>KYH : 시설 레벨 기록</summary>
-    public void Set(EFacility facility, int level)
-    {
-        switch (facility)
-        {
-            case EFacility.Drill:
-                drill = level;
-                break;
-
-            case EFacility.FuelTank:
-                fuelTank = level;
-                break;
-
-            case EFacility.Storage:
-                storage = level;
-                break;
-
-            case EFacility.Drone:
-                drone = level;
-                break;
-
-            case EFacility.Exchange:
-                exchange = level;
-                break;
-        }
-    }
-
-    /// <summary>KYH : 모든 시설 레벨이 1 ~ 15 범위인지</summary>
-    public bool IsValid()
-    {
-        foreach (EFacility facility in Facilities)
-        {
-            int level = Get(facility);
-
-            if (level < MinLevel || level > MaxLevel)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }
 
 /// <summary>KYH : 광물 한 종류의 수량</summary>
