@@ -10,11 +10,13 @@ public abstract class MiningDataSource : MonoBehaviour
     public abstract bool IsRunning { get; }
     public abstract double CurrentDepth { get; }
     public abstract double HighestDepth { get; }
+    /// <summary>KYH : 출격 시작 시점의 최고 깊이</summary>
     public virtual double HighestDepthAtRunStart => HighestDepth;
     public abstract StratumData CurrentStratum { get; }
     public abstract IReadOnlyList<StratumData> StratumDatas { get; }
     public abstract double CurrentFuel { get; }
     public abstract double MaxFuel { get; }
+    /// <summary>KYH : 이번 출격에서 얻은 광물별 수량</summary>
     public abstract IReadOnlyDictionary<OreType, int> OreCounts { get; }
 
     /// <summary>KYH : 획득 연출 시작 위치 (없으면 null)</summary>
@@ -39,7 +41,7 @@ public abstract class MiningDataSource : MonoBehaviour
 
     #endregion ==== 이벤트 ====
 
-    /// <summary>KYH : 수동 귀환 요청 (출격 중이 아니면 무시, 결과는 OnRunEnded로 전달)</summary>
+    /// <summary>KYH : 수동 귀환 요청 (출격 중이 아니면 무시 · 결과는 OnRunEnded로 전달)</summary>
     public abstract void RequestReturn();
 
     #region ==== 이벤트 발생 (상속 클래스 전용) ====

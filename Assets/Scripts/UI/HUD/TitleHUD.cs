@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-/// <summary>KYH : 타이틀 화면 메뉴 UI 표시 및 입력 처리</summary>
+/// <summary>KYH : 타이틀 화면 메뉴 UI 표시 · 입력 처리</summary>
 public class TitleHUD : MonoBehaviour
 {
     private const string OverwriteMessage = "기존 데이터를 덮어쓰고 새 게임을 시작할까요?";
@@ -32,7 +32,7 @@ public class TitleHUD : MonoBehaviour
         BindButtons();
     }
 
-    /// <summary>KYH : 세이브 유무에 따른 이어하기 버튼 상태 및 버전 표기 초기화</summary>
+    /// <summary>KYH : 세이브 유무에 따른 이어하기 버튼 상태 · 버전 표기 초기화</summary>
     public void Initialize(bool hasSaveData)
     {
         if (_continueButton != null)

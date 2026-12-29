@@ -1,6 +1,7 @@
 ﻿/// <summary>KYH : 지상에서 다루는 창고 광물 공통 정보 (종류 목록 · 한글 이름 · 굴착 광물 종류 변환)</summary>
 public static class GroundOre
 {
+    /// <summary>KYH : 지상 창고 광물 5종 (표시 순서)</summary>
     public static readonly EOre[] StorageOres =
     {
         EOre.Copper,
@@ -19,7 +20,7 @@ public static class GroundOre
         return OreCatalog.GetName(ToOreType(ore));
     }
 
-    /// <summary>KYH : 지상 광물(EOre)을 굴착 광물(OreType)로 변환</summary>
+    /// <summary>KYH : 지상 광물 (EOre)을 굴착 광물 (OreType)로 변환</summary>
     public static OreType ToOreType(EOre ore)
     {
         switch (ore)

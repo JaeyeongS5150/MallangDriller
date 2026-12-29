@@ -3,15 +3,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 굴착 HUD 스킬 버튼 한 칸 (잠김 · 사용 가능 · 효과 중 · 재사용 대기 표시)</summary>
+/// <summary>KYH : 굴착 HUD 스킬 버튼 한 칸 (사용 가능 · 효과 중 · 재사용 대기 표시)</summary>
 public class SkillButtonView : MonoBehaviour
 {
-    private const string LockedText = "잠김";
-
+    [Header("버튼 · 게이지 · 시간 텍스트")]
     [SerializeField] private Button _button;
     [SerializeField] private Image _cooldownOverlay;
-    [SerializeField] private GameObject _lockOverlay;
     [SerializeField] private TMP_Text _timeText;
+
+    [Header("시간 텍스트 색")]
     [SerializeField] private Color _activeTextColor = new Color(1f, 0.85f, 0.35f);
     [SerializeField] private Color _cooldownTextColor = Color.white;
 
@@ -29,23 +29,10 @@ public class SkillButtonView : MonoBehaviour
         _button.onClick.RemoveListener(HandleClicked);
     }
 
-    /// <summary>KYH : 스킬 상태 표시 (효과 중이면 남은 지속 시간, 대기 중이면 남은 재사용 시간과 어두운 원형 게이지)</summary>
-    public void SetState(bool isUnlocked, bool canUse, float activeRemaining, float cooldownRemaining, float cooldownSeconds)
+    /// <summary>KYH : 스킬 상태 표시 (효과 중이면 남은 지속 시간 / 대기 중이면 남은 재사용 시간과 어두운 원형 게이지)</summary>
+    public void SetState(bool canUse, float activeRemaining, float cooldownRemaining, float cooldownSeconds)
     {
-        _button.interactable = isUnlocked && canUse;
-
-        // 상태가 바뀔 때만 켜고 끔
-        if (_lockOverlay.activeSelf == isUnlocked)
-        {
-            _lockOverlay.SetActive(!isUnlocked);
-        }
-
-        if (!isUnlocked)
-        {
-            _cooldownOverlay.fillAmount = 0f;
-            SetTimeText(LockedText, -2, _cooldownTextColor);
-            return;
-        }
+        _button.interactable = canUse;
 
         bool isActive = activeRemaining > 0f;
         bool isCoolingDown = !isActive && cooldownRemaining > 0f;
@@ -68,7 +55,7 @@ public class SkillButtonView : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 표시 값이 바뀔 때만 글자 갱신 (key : 효과 중 초 / 대기 중 초+10000 / 비움 -1 / 잠김 -2)</summary>
+    /// <summary>KYH : 표시 값이 바뀔 때만 글자 갱신 (key : 효과 중 초 / 대기 중 초+10000 / 비움 -1)</summary>
     private void SetTimeText(string text, int key, Color color)
     {
         if (_shownSeconds == key)

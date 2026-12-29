@@ -9,7 +9,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
 {
     private const string LevelDataPath = "SO/Facility_LevelDataSO/";
 
-    [Header("데이터")]
+    [Header("시설 · 비용 · 골드")]
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private CFacility_UpgradeCostTable _costTable;
     [SerializeField] private CGoldManager _goldManager;
@@ -18,7 +18,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     [SerializeField] private Button _upgradeButton;
     [SerializeField] private FacilityLabPopup _labPopup;
 
-    [Header("추가 표시 텍스트")]
+    [Header("다음 레벨 효과 · 결과 안내 텍스트")]
     [SerializeField] private TMP_Text _nextEffectText;
     [SerializeField] private TMP_Text _feedbackText;
 
@@ -33,6 +33,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     private bool _isWaitingResult;
     private bool _isUpgraded;
 
+    /// <summary>KYH : 시설별 레벨 데이터 불러오기</summary>
     private void Awake()
     {
         _drillLevelData = Resources.Load<CFacility_Drill_LevelDataSO>(LevelDataPath + "Facility_Drill_LevelDataSO");
@@ -122,11 +123,12 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         }
     }
 
+    /// <summary>KYH : 다음 레벨 효과 문구 갱신 (최대 레벨이면 안내)</summary>
     private void RefreshNextEffect()
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
 
-        _nextEffectText.text = level >= FacilityLevelSave.MaxLevel
+        _nextEffectText.text = level >= FacilityLevels.Max
             ? "더 이상 강화할 수 없어요"
             : $"다음 레벨 (Lv.{level + 1}) : {GetEffectText(level + 1)}";
     }

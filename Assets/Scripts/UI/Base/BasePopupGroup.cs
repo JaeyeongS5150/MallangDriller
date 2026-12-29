@@ -3,6 +3,7 @@
 /// <summary>KYH : 지상씬 시설 팝업 일괄 닫기</summary>
 public class BasePopupGroup : MonoBehaviour
 {
+    [Header("시설 팝업")]
     [SerializeField] private CFacilityUIManager _uiManager;
     [SerializeField] private CFacilityUI_ExchangeSell _exchangeSellUI;
 
@@ -17,7 +18,7 @@ public class BasePopupGroup : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 맨 위 팝업 하나 닫기 (판매 팝업 → 강화 팝업 순서) · 닫은 팝업이 없으면 false</summary>
+    /// <summary>KYH : 맨 위 팝업 하나 닫기 (판매 팝업 → 강화 팝업 순서 · 닫은 팝업이 없으면 false)</summary>
     public bool CloseTopmost()
     {
         if (_exchangeSellUI.gameObject.activeSelf)

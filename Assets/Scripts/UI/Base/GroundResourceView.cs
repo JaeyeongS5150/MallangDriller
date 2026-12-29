@@ -6,6 +6,7 @@ using UnityEngine;
 /// <summary>KYH : 지상 우상단 보유 재화 표시</summary>
 public class GroundResourceView : MonoBehaviour
 {
+    /// <summary>KYH : 광물 하나의 표시 텍스트</summary>
     [Serializable]
     public struct OreTextEntry
     {
@@ -13,11 +14,11 @@ public class GroundResourceView : MonoBehaviour
         public TMP_Text text;
     }
 
-    [Header("데이터")]
+    [Header("창고 · 골드")]
     [SerializeField] private CRuntimeFacility_Storage _storage;
     [SerializeField] private CGoldManager _goldManager;
 
-    [Header("표시 텍스트")]
+    [Header("광물 · 골드 텍스트")]
     [SerializeField] private List<OreTextEntry> _oreTexts = new List<OreTextEntry>();
     [SerializeField] private TMP_Text _goldText;
 
@@ -32,6 +33,7 @@ public class GroundResourceView : MonoBehaviour
         }
     }
 
+    /// <summary>KYH : 값이 바뀐 재화만 글자 갱신</summary>
     private void LateUpdate()
     {
         RefreshOres();

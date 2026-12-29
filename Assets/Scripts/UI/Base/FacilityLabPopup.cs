@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// <summary>KYH : 1층 연구소 팝업 (화면 전체 · 시설 5개 버튼 → 시설 강화 팝업) · 교환소 건물 클릭 시 교환소 팝업 바로 열기</summary>
 public class FacilityLabPopup : MonoBehaviour
 {
+    /// <summary>KYH : 시설 하나의 버튼 · 이름표</summary>
     [Serializable]
     public struct FacilityButtonEntry
     {
@@ -16,7 +17,7 @@ public class FacilityLabPopup : MonoBehaviour
         public TMP_Text label;
     }
 
-    [Header("열기 · 닫기")]
+    [Header("연구소 · 교환소 건물 · 팝업")]
     [SerializeField] private FacilityBuildingClickTarget _labBuilding;
     [SerializeField] private FacilityBuildingClickTarget _exchangeBuilding;
     [SerializeField] private GameObject _popupRoot;
@@ -32,6 +33,7 @@ public class FacilityLabPopup : MonoBehaviour
 
     private readonly List<UnityAction> _buttonListeners = new List<UnityAction>();
 
+    /// <summary>KYH : 연구소 팝업이 열려 있는지</summary>
     public bool IsOpen => _popupRoot.activeSelf;
 
     /// <summary>KYH : 시설 버튼을 눌렀을 때</summary>
@@ -104,6 +106,7 @@ public class FacilityLabPopup : MonoBehaviour
         SelectFacility(EFacility.Exchange);
     }
 
+    /// <summary>KYH : 시설 선택 알림 후 강화 팝업 열기</summary>
     private void SelectFacility(EFacility facility)
     {
         OnFacilitySelected?.Invoke(facility);
@@ -145,6 +148,7 @@ public class FacilityLabPopup : MonoBehaviour
         }
     }
 
+    /// <summary>KYH : 시설 한글 이름</summary>
     private static string GetFacilityName(EFacility facility)
     {
         switch (facility)

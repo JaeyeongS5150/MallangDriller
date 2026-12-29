@@ -12,7 +12,7 @@ public class EndingScene : MonoBehaviour
     // 켜면 시간 대신 NotifyPresentationFinished가 호출될 때 끝남
     [SerializeField] private bool _isWaitForPresentationSignal;
 
-    [Header("계속하기")]
+    [Header("계속하기 버튼")]
     [SerializeField] private Button _continueButton;
     [SerializeField] private GameObject _continuePrompt;
 
@@ -57,6 +57,8 @@ public class EndingScene : MonoBehaviour
         NotifyPresentationFinished();
     }
 
+    #region ==== 연출 종료 ====
+
     /// <summary>KYH : 연출 종료 알림 : 이후부터 클릭으로 기지 복귀 가능</summary>
     public void NotifyPresentationFinished()
     {
@@ -68,6 +70,10 @@ public class EndingScene : MonoBehaviour
         _isPresentationFinished = true;
         SetContinueVisible(true);
     }
+
+    #endregion ==== 연출 종료 ====
+
+    #region ==== 기지 복귀 ====
 
     /// <summary>KYH : 연출 종료 후 클릭 : 엔딩 이력 저장 → 기지로 복귀 (한 번만)</summary>
     private void HandleContinueClicked()
@@ -97,6 +103,7 @@ public class EndingScene : MonoBehaviour
         }
     }
 
+    /// <summary>KYH : 계속하기 버튼 · 안내 문구 표시 여부</summary>
     private void SetContinueVisible(bool isVisible)
     {
         _continueButton.interactable = isVisible;
@@ -106,4 +113,6 @@ public class EndingScene : MonoBehaviour
             _continuePrompt.SetActive(isVisible);
         }
     }
+
+    #endregion ==== 기지 복귀 ====
 }

@@ -6,7 +6,7 @@ public enum RunEndReason
     GoalReached
 }
 
-/// <summary>KYH : 출격 종료 결과 (정산 화면 표시용)</summary>
+/// <summary>KYH : 출격 종료 결과</summary>
 public readonly struct RunResult
 {
     public readonly string RunId;

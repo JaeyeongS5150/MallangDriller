@@ -5,11 +5,11 @@ public class GameScene : MonoBehaviour
 {
     private const string ReturnConfirmMessage = "굴착을 멈추고 귀환할까요?";
 
-    [Header("참조")]
+    [Header("HUD · 데이터 창구")]
     [SerializeField] private GameHUD _gameHUD;
     [SerializeField] private MiningDataSource _dataSource;
 
-    [Header("연결(전환)할 씬")]
+    [Header("전환할 씬")]
     [SerializeField] private string _baseSceneName;
     [SerializeField] private string _endingSceneName;
     [SerializeField] private float _fadeDuration = 0.5f;
@@ -77,7 +77,7 @@ public class GameScene : MonoBehaviour
         _settledRunId = result.RunId;
         _gameHUD.SetInteractable(false);
 
-        // 열려 있는 팝업(귀환 확인 등)을 닫고 결과를 띄움
+        // 열려 있는 팝업 (귀환 확인 등)을 닫고 결과를 띄움
         PopupManager.Instance.CloseAll();
 
         SettlementPopup popup = PopupManager.Instance.Open<SettlementPopup>();
@@ -88,7 +88,7 @@ public class GameScene : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 정산 확인 (목표 깊이 도달은 엔딩, 그 외는 기지로 한 번만 전환)</summary>
+    /// <summary>KYH : 정산 확인 (목표 깊이 도달은 엔딩 / 그 외는 기지로 한 번만 전환)</summary>
     private void HandleSettlementConfirmed(RunResult result)
     {
         if (_isLeaving)

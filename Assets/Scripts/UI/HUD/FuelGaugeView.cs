@@ -2,9 +2,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 연료통 표시 (채움 비율, 남은 양, 부족 경고 색)</summary>
+/// <summary>KYH : 연료통 표시 (채움 비율 · 남은 양 · 부족 경고 색)</summary>
 public class FuelGaugeView : MonoBehaviour
 {
+    [Header("게이지 · 연료 텍스트")]
     [SerializeField] private Image _fillImage;
     [SerializeField] private TMP_Text _fuelText;
 

@@ -2,12 +2,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 굴착 씬 HUD : 데이터 창구(MiningDataSource)의 값을 각 View에 전달하고 귀환 버튼 입력을 알림</summary>
+/// <summary>KYH : 굴착 씬 HUD : 데이터 창구 (MiningDataSource)의 값을 각 View에 전달하고 귀환 버튼 입력을 알림</summary>
 public class GameHUD : MonoBehaviour
 {
     private const string NextStratumName = "다음 구간";
 
-    [Header("데이터")]
+    [Header("데이터 창구")]
     [SerializeField] private MiningDataSource _dataSource;
 
     [Header("표시 View")]
@@ -23,6 +23,7 @@ public class GameHUD : MonoBehaviour
 
     #region ==== 이벤트 ====
 
+    /// <summary>KYH : 귀환 버튼을 눌렀을 때</summary>
     public event Action OnReturnClicked;
 
     #endregion ==== 이벤트 ====
@@ -118,7 +119,7 @@ public class GameHUD : MonoBehaviour
         UpdateRemainingDistance(depth);
     }
 
-    /// <summary>KYH : 최고 깊이 표시 + 출격 시작 시점의 기록을 처음 넘을 때 한 번만 알림 (첫 출격 0m 기록은 제외)</summary>
+    /// <summary>KYH : 최고 깊이 표시 · 출격 시작 시점의 기록을 처음 넘을 때 한 번만 알림 (첫 출격 0m 기록은 제외)</summary>
     private void HandleHighestDepthChanged(double highestDepth)
     {
         _depthInfoView.SetHighestDepth(highestDepth);
@@ -151,7 +152,7 @@ public class GameHUD : MonoBehaviour
         _oreSlotListView.SetCount(oreType, count);
     }
 
-    /// <summary>KYH : 광물 획득 연출 (아이콘 이동, 증가량, 초과 알림)</summary>
+    /// <summary>KYH : 광물 획득 연출 (아이콘 이동 · 증가량 · 초과 알림)</summary>
     private void HandleOreGained(OreGainResult gain)
     {
         if (_oreGainEffectView != null)

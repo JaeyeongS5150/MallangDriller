@@ -6,6 +6,7 @@ using UnityEngine.UI;
 /// <summary>KYH : 예 / 아니오 확인 팝업</summary>
 public class ComfirmPopup : PopupBase
 {
+    [Header("문구 · 예 / 아니오 버튼")]
     [SerializeField] private TMP_Text _messageText;
     [SerializeField] private Button _yesButton;
     [SerializeField] private Button _noButton;
@@ -25,7 +26,7 @@ public class ComfirmPopup : PopupBase
         }
     }
 
-    /// <summary>KYH : 문구 출력 및 확인 시 실행할 동작 설정 (Open 후 호출)</summary>
+    /// <summary>KYH : 문구 · 확인 시 실행할 동작 설정</summary>
     public void Setup(string message, Action onComfirmed)
     {
         if (_messageText != null && !string.IsNullOrEmpty(message))

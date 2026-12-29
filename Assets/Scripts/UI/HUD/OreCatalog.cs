@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-/// <summary>KYH : 광물 테이블(OreTable.csv)에서 한글 이름 · 아이콘 · 기본 가격 조회 (처음 사용할 때 한 번 로드)</summary>
+/// <summary>KYH : 광물 테이블 (OreTable.csv)에서 한글 이름 · 아이콘 · 기본 가격 조회 (처음 사용할 때 한 번 로드)</summary>
 public static class OreCatalog
 {
     private static OreTable _table;
@@ -18,13 +18,13 @@ public static class OreCatalog
         return TryGetTable(out OreTable table) ? table.GetSpriteByOreID((int)type) : null;
     }
 
-    /// <summary>KYH : 광물 1개 기본 판매가 (교환소 배율 적용 전, 테이블에 없으면 0)</summary>
+    /// <summary>KYH : 광물 1개 기본 판매가 (교환소 배율 적용 전 · 테이블에 없으면 0)</summary>
     public static int GetPrice(OreType type)
     {
         return TryGetData(type, out OreData data) ? data.Price : 0;
     }
 
-    /// <summary>KYH : 테이블에 없는 광물도 예외 없이 처리</summary>
+    /// <summary>KYH : 광물 데이터 조회 (테이블에 없으면 false)</summary>
     private static bool TryGetData(OreType type, out OreData data)
     {
         data = null;
@@ -32,6 +32,7 @@ public static class OreCatalog
         return TryGetTable(out OreTable table) && table.Map.TryGetValue((int)type, out data) && data != null;
     }
 
+    /// <summary>KYH : 광물 테이블 조회 (처음 한 번만 로드 · 실패하면 다시 시도하지 않음)</summary>
     private static bool TryGetTable(out OreTable table)
     {
         if (_table == null && !_isLoadFailed)
