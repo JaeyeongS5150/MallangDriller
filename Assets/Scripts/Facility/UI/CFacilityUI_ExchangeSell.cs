@@ -118,6 +118,12 @@ public class CFacilityUI_ExchangeSell : MonoBehaviour
             _rootPanel.SetActive(true);
         }
 
+        if (_rootPanel != null)
+        {
+            _rootPanel.transform.SetAsLastSibling();
+            _rootPanel.SetActive(true);
+        }
+
         RefreshUI();
     }
 

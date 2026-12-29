@@ -14,17 +14,10 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
     [Header("텍스트")]
     [SerializeField] private TMP_Text _upgradeCostText;
     [SerializeField] private TMP_Text _facilityInformation;
-    [SerializeField] private TMP_Text _exchangeGuideText;
-
-    [Header("광물 슬롯 / 판매 팝업")]
-    [SerializeField] private Transform _oreSlotRoot;
-    [SerializeField] private CFacilityUI_OreSlot _oreSlotPrefab;
-    [SerializeField] private CFacilityUI_ExchangeSell _exchangeSellUI;
 
     [Header("연동 데이터")]
     [SerializeField] private CFacilityManager _facilityManager;
     [SerializeField] private CFacility_UpgradeCostTable _upgradeCostTable;
-    [SerializeField] private CRuntimeFacility_Storage _storageRuntime;
     [SerializeField] private List<CFacilityDisplaySO> _displayDataList = new();
 
     #endregion
@@ -33,7 +26,6 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
 
     private EFacility _currentFacility = EFacility.None;
     private readonly Dictionary<EFacility, CFacilityDisplaySO> _displayMap = new();
-    private readonly List<CFacilityUI_OreSlot> _spawnedSlots = new();
     private Dictionary<EFacility, Func<CFacilityManager, string>> _statFormatters;
 
     #endregion
@@ -49,11 +41,6 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
         {
             _upgradeButton.onClick.RemoveAllListeners();
             _upgradeButton.onClick.AddListener(OnClickUpgrade);
-        }
-
-        if (_exchangeSellUI != null)
-        {
-            _exchangeSellUI.Close();
         }
     }
 
@@ -86,7 +73,10 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
 
         if (_upgradeCostTable.GetUpgradeCost(_currentFacility, out cost))
         {
-            _upgradeCostText.text = $"{cost}G";
+            if (_upgradeCostText != null)
+            {
+                _upgradeCostText.text = $"{cost}G";
+            }
 
             if (_upgradeButton != null)
             {
@@ -95,7 +85,10 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
         }
         else
         {
-            _upgradeCostText.text = "Lv Max";
+            if (_upgradeCostText != null)
+            {
+                _upgradeCostText.text = "Lv Max";
+            }
 
             if (_upgradeButton != null)
             {
@@ -103,167 +96,43 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
             }
         }
 
-        CFacilityDisplaySO meta = null;
+        if (_facilityInformation == null)
+        {
+            return;
+        }
 
-        if (!_displayMap.TryGetValue(_currentFacility, out meta))
+        if (!_displayMap.TryGetValue(_currentFacility, out CFacilityDisplaySO meta) || meta == null)
         {
             _facilityInformation.text = $"{_currentFacility} 정보 없음";
-            RefreshOreSection(false, false);
+            return;
+        }
+
+        CFacilityDataStore store = _facilityManager.GetFacilityData();
+        if (store == null)
+        {
+            _facilityInformation.text = $"{meta.displayName} 데이터 준비 중";
             return;
         }
 
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
         string statSummary = string.Empty;
 
-        Func<CFacilityManager, string> formatter = null;
-
-        if (_statFormatters.TryGetValue(_currentFacility, out formatter))
+        if (_statFormatters != null && _statFormatters.TryGetValue(_currentFacility, out Func<CFacilityManager, string> formatter) && formatter != null)
         {
             statSummary = formatter(_facilityManager);
         }
 
         _facilityInformation.text = $"{meta.displayName}\n" + string.Format(meta.descriptionFormat, level, statSummary);
-
-        bool isStorage = _currentFacility == EFacility.Storage;
-        bool isExchange = _currentFacility == EFacility.Exchange;
-
-        RefreshOreSection(isStorage, isExchange);
-    }
-
-    /// <summary>
-    /// BSU : 업그레이드 팝업에서 창고/교환소일 때 광물 정보 띄우기
-    /// </summary>
-    /// <param name="isStorage"></param>
-    /// <param name="isExchange"></param>
-    private void RefreshOreSection(bool isStorage, bool isExchange)
-    {
-        bool showSection = isStorage || isExchange;
-
-        if (_oreSlotRoot != null)
-        {
-            _oreSlotRoot.gameObject.SetActive(showSection);
-        }
-
-        if (_exchangeGuideText != null)
-        {
-            _exchangeGuideText.gameObject.SetActive(isExchange);
-
-            if (isExchange)
-            {
-                _exchangeGuideText.text = "판매할 광물을 선택하세요";
-            }
-        }
-
-        if (_exchangeSellUI != null && !isExchange)
-        {
-            _exchangeSellUI.Close();
-        }
-
-        if (!showSection)
-        {
-            ClearOreSlots();
-            return;
-        }
-
-        RebuildOreSlots(isStorage, isExchange);
-    }
-
-    /// <summary>
-    /// BSU : 광물 슬롯 생성 후 데이터 바인드
-    /// </summary>
-    /// <param name="showMaxCount"></param>
-    /// <param name="clickable"></param>
-    private void RebuildOreSlots(bool showMaxCount, bool clickable)
-    {
-        ClearOreSlots();
-
-        if (_oreSlotRoot == null || _oreSlotPrefab == null || _storageRuntime == null)
-        {
-            return;
-        }
-
-        var runtimeMap = _storageRuntime.GetStorageRuntimeData();
-
-        if (runtimeMap == null)
-        {
-            return;
-        }
-
-        foreach (EOre ore in Enum.GetValues(typeof(EOre)))
-        {
-            if (ore == EOre.None || ore == EOre.Coal)
-            {
-                continue;
-            }
-
-            CStorage_Data data = null;
-            runtimeMap.TryGetValue(ore, out data);
-
-            int currentCount = 0;
-            int maxCount = 0;
-
-            if (data != null)
-            {
-                currentCount = data.GetCount();
-                maxCount = data.GetMaximum();
-            }
-
-            CFacilityUI_OreSlot slot = Instantiate(_oreSlotPrefab, _oreSlotRoot);
-
-            slot.Bind(
-                ore,
-                null,
-                GetOreLabel(ore),
-                currentCount,
-                maxCount,
-                showMaxCount,
-                clickable,
-                OnSelectOreForSell
-            );
-
-            _spawnedSlots.Add(slot);
-        }
-    }
-
-    private void ClearOreSlots()
-    {
-        for (int i = 0; i < _spawnedSlots.Count; i++)
-        {
-            if (_spawnedSlots[i] != null)
-            {
-                Destroy(_spawnedSlots[i].gameObject);
-            }
-        }
-
-        _spawnedSlots.Clear();
-    }
-
-    private void OnSelectOreForSell(EOre ore)
-    {
-        if (_currentFacility != EFacility.Exchange || _exchangeSellUI == null)
-        {
-            return;
-        }
-
-        Debug.Log("판매 버튼 눌러짐");
-
-        _exchangeSellUI.Open(ore, GetOreLabel(ore), () =>
-        {
-            Refresh();
-            CGoldUI.Instance?.Refresh();
-        });
     }
 
     private void OnClickUpgrade()
     {
-        if (_currentFacility == EFacility.None)
+        if (_currentFacility == EFacility.None || _facilityManager == null)
         {
             return;
         }
 
         _facilityManager.FacilityLevelUp(_currentFacility);
-        Refresh();
-        CGoldUI.Instance?.Refresh();
     }
 
     /// <summary>

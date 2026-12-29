@@ -1,52 +1,108 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System;
 using UnityEngine;
 
+/// <summary>
+/// BSU : CGameSessionData 기반 골드 관리 매니저
+/// </summary>
 public class CGoldManager : MonoBehaviour
 {
-    #region 내부변수
+    private CGameSessionData _session;
+    private int _fallbackGold = 0;
 
-    private int _gold = 0;
+    public event Action<int> OnGoldChanged;
 
-    #endregion
-
-    public void Initialize()
+    public void BindSession(CGameSessionData session)
     {
-        _gold = 0;
+        if (_session != null)
+        {
+            _session.OnGoldChanged -= HandleSessionGoldChanged;
+        }
+
+        _session = session;
+
+        if (_session != null)
+        {
+            _session.OnGoldChanged += HandleSessionGoldChanged;
+            OnGoldChanged?.Invoke(_session.Gold);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (_session != null)
+        {
+            _session.OnGoldChanged -= HandleSessionGoldChanged;
+        }
+    }
+
+    private void HandleSessionGoldChanged(int newGold)
+    {
+        OnGoldChanged?.Invoke(newGold);
+    }
+
+    /// <summary>
+    /// BSU : 새 게임/명시적 리셋 전용 (씬 전환 시 호출 금지)
+    /// </summary>
+    public void ResetGold()
+    {
+        if (_session != null)
+        {
+            _session.SetGold(0);
+            return;
+        }
+
+        _fallbackGold = 0;
+        OnGoldChanged?.Invoke(_fallbackGold);
     }
 
     public void EarnGold(int gold)
     {
-        _gold += gold;
+        if (gold <= 0) return;
 
-        CGoldUI.Instance.Refresh();
+        if (_session != null)
+        {
+            _session.AddGold(gold);
+            Debug.Log($"골드 벌음 : {gold} (현재: {_session.Gold})");
+            return;
+        }
 
+        _fallbackGold += gold;
+        OnGoldChanged?.Invoke(_fallbackGold);
         Debug.Log($"골드 벌음 : {gold}");
     }
 
     public bool UseGold(int gold)
     {
-        if (gold <= _gold)
+        if (gold < 0) return false;
+
+        if (_session != null)
         {
+            bool paid = _session.TrySpendGold(gold);
+            if (paid)
+            {
+                Debug.Log($"골드 사용 : {gold} (남은 골드: {_session.Gold})");
+            }
+            else
+            {
+                Debug.Log($"골드 부족, 현재 골드 : {_session.Gold}");
+            }
+            return paid;
+        }
+
+        if (gold <= _fallbackGold)
+        {
+            _fallbackGold -= gold;
+            OnGoldChanged?.Invoke(_fallbackGold);
             Debug.Log($"골드 사용 : {gold}");
-
-            _gold -= gold;
-
-            CGoldUI.Instance.Refresh();
-
             return true;
         }
 
-        else
-        {
-            Debug.Log($"골드 부족, 현재 골드 : {_gold}");
-
-            return false;
-        }
+        Debug.Log($"골드 부족, 현재 골드 : {_fallbackGold}");
+        return false;
     }
 
     public int GetGold()
     {
-        return _gold;
+        return _session != null ? _session.Gold : _fallbackGold;
     }
 }

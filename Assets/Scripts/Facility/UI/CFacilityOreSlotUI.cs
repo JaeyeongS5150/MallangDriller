@@ -68,8 +68,6 @@ public class CFacilityUI_OreSlot : MonoBehaviour
             _button.onClick.RemoveAllListeners();
             _button.onClick.AddListener(() =>
             {
-                Debug.Log($"[OreSlot Click] ore={_ore}, interactable={_button.interactable}, hasCallback={_onClick != null}");
-
                 if (_onClick != null)
                 {
                     _onClick.Invoke(_ore);
