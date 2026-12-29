@@ -12,22 +12,45 @@ public class UndergroundSortieStarter : MonoBehaviour
     [Header("테스트 자동 시작 (1구역부터)")]
     [SerializeField] private bool _isStartWithoutRequest = true;
 
-    /// <summary>KYH : 씬 전환 페이드가 끝난 뒤 저장 데이터 (시설 레벨 · 진행 기록)를 적용하고 요청한 구역으로 한 번만 출격</summary>
+    private bool _isHoldingFade;
+
+    private void Awake()
+    {
+        if (FadeUI.IsTransitioning)
+        {
+            FadeUI.Instance.HoldFadeIn();
+            _isHoldingFade = true;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseFade();
+    }
+
+    /// <summary>KYH : 검은 화면에서 저장 데이터 (시설 레벨 · 진행 기록)를 적용 → 페이드가 끝난 뒤 요청한 구역으로 한 번만 출격</summary>
     private IEnumerator Start()
     {
-        yield return new WaitWhile(() => FadeUI.IsTransitioning);
+        // 다른 컴포넌트의 Start가 끝난 뒤 적용
+        yield return null;
 
-        if (!SortieRequest.TryConsume(out int zone))
+        bool hasRequest = SortieRequest.TryConsume(out int zone);
+
+        if (!hasRequest && !_isStartWithoutRequest)
         {
-            if (!_isStartWithoutRequest)
-            {
-                yield break;
-            }
+            ReleaseFade();
+            yield break;
+        }
 
+        if (!hasRequest)
+        {
             zone = SortieRequest.DefaultZone;
         }
 
         _saveBridge.ApplySavedState();
+        ReleaseFade();
+
+        yield return new WaitWhile(() => FadeUI.IsTransitioning);
 
         if (!_drillRunController.TrySelectStartZone(zone))
         {
@@ -37,6 +60,21 @@ public class UndergroundSortieStarter : MonoBehaviour
         if (!_drillRunController.TryStartRun())
         {
             Debug.LogWarning($"출격 시작 실패 - 현재 상태 : {_drillRunController.Run.State} (DrillRunController의 Base Storage 연결 · 시설 데이터 확인)");
+        }
+    }
+
+    private void ReleaseFade()
+    {
+        if (!_isHoldingFade)
+        {
+            return;
+        }
+
+        _isHoldingFade = false;
+
+        if (FadeUI.HasInstance)
+        {
+            FadeUI.Instance.ReleaseFadeIn();
         }
     }
 }

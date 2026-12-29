@@ -12,6 +12,7 @@ public class FadeUI : PersistentSingleton<FadeUI>
 
     private CanvasGroup _canvasGroup;
     private Coroutine _fadeRoutine;
+    private int _fadeInHoldCount;
 
     /// <summary>KYH : 씬 전환 진행 중인지</summary>
     public bool IsLoadingScene { get; private set; }
@@ -92,7 +93,7 @@ public class FadeUI : PersistentSingleton<FadeUI>
         return true;
     }
 
-    /// <summary>KYH : 페이드 아웃 → 비동기 씬 로드 → 페이드 인</summary>
+    /// <summary>KYH : 페이드 아웃 → 비동기 씬 로드 → 대기 해제까지 검은 화면 유지 → 페이드 인</summary>
     private IEnumerator LoadSceneRoutine(string sceneName, float duration)
     {
         IsLoadingScene = true;
@@ -105,13 +106,27 @@ public class FadeUI : PersistentSingleton<FadeUI>
 
         yield return Fade(_canvasGroup.alpha, 1f, duration);
 
+        _fadeInHoldCount = 0;
         AsyncOperation loadOperation = SceneManager.LoadSceneAsync(sceneName);
 
         yield return loadOperation;
+        yield return new WaitWhile(() => _fadeInHoldCount > 0);
 
         yield return Fade(1f, 0f, duration);
 
         IsLoadingScene = false;
+    }
+
+    /// <summary>KYH : 씬 전환 페이드 인을 검은 화면에서 대기 (ReleaseFadeIn과 짝 · 새 씬의 Awake에서 호출)</summary>
+    public void HoldFadeIn()
+    {
+        _fadeInHoldCount++;
+    }
+
+    /// <summary>KYH : HoldFadeIn 대기 해제</summary>
+    public void ReleaseFadeIn()
+    {
+        _fadeInHoldCount = Mathf.Max(0, _fadeInHoldCount - 1);
     }
 
     #endregion ==== 씬 전환 ====

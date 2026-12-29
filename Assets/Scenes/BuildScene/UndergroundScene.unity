@@ -355,6 +355,7 @@ GameObject:
   - component: {fileID: 174310841}
   - component: {fileID: 174310840}
   - component: {fileID: 174310839}
+  - component: {fileID: 712340101}
   m_Layer: 0
   m_Name: Main
   m_TagString: Untagged
@@ -391,6 +392,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _spriteRenderer: {fileID: 174310841}
   _highlightColor: {r: 1, g: 1, b: 0.75, a: 1}
+--- !u!114 &712340101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174310837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6912ed32d49e1b1dd062607d3bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _spriteRenderer: {fileID: 174310841}
+  _facility: 1
+  _isAverageOfAll: 1
+  _tierSprites:
+  - {fileID: -931243155, guid: f22c2a2b08fd9cb449e5276785faadc6, type: 3}
+  - {fileID: 1953261402, guid: 0739f33415d873943a6e29d77b16cbe4, type: 3}
+  - {fileID: 1141292262, guid: 466fbb6e2023e144386479209f523286, type: 3}
+  _levelsPerTier: 5
 --- !u!61 &174310840
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -498,6 +520,7 @@ GameObject:
   m_Component:
   - component: {fileID: 282656054}
   - component: {fileID: 282656055}
+  - component: {fileID: 712340105}
   m_Layer: 0
   m_Name: BDrone
   m_TagString: Untagged
@@ -572,6 +595,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &712340105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282656053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6912ed32d49e1b1dd062607d3bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _spriteRenderer: {fileID: 282656055}
+  _facility: 4
+  _isAverageOfAll: 0
+  _tierSprites:
+  - {fileID: 930768725, guid: 12dcc8a1c9be6a747ac3d413176fc3df, type: 3}
+  - {fileID: -1723843788, guid: 0d6b04b1d66ba3a45b66ff1d83f47b47, type: 3}
+  - {fileID: 1969933359, guid: 1c34719eadc4fba4b98d16ad7e351c92, type: 3}
+  _levelsPerTier: 5
 --- !u!1001 &305992423
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -752,6 +796,7 @@ GameObject:
   m_Component:
   - component: {fileID: 379848151}
   - component: {fileID: 379848152}
+  - component: {fileID: 712340102}
   m_Layer: 0
   m_Name: BStroage
   m_TagString: Untagged
@@ -826,6 +871,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &712340102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379848150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6912ed32d49e1b1dd062607d3bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _spriteRenderer: {fileID: 379848152}
+  _facility: 3
+  _isAverageOfAll: 0
+  _tierSprites:
+  - {fileID: -2133239358, guid: 16fd8d53a22d61949b83739bbd69ed57, type: 3}
+  - {fileID: 1888238428, guid: 59e321ed6dbf79b47bddb2d6c7d0aab8, type: 3}
+  - {fileID: -1957555195, guid: f3da591487e5e4647b9827d2bac5e0b2, type: 3}
+  _levelsPerTier: 5
 --- !u!1 &712340011
 GameObject:
   m_ObjectHideFlags: 0
@@ -1317,6 +1383,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1704537920}
   - component: {fileID: 1704537921}
+  - component: {fileID: 712340103}
   m_Layer: 0
   m_Name: BDrill
   m_TagString: Untagged
@@ -1391,6 +1458,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &712340103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704537919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6912ed32d49e1b1dd062607d3bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _spriteRenderer: {fileID: 1704537921}
+  _facility: 1
+  _isAverageOfAll: 0
+  _tierSprites:
+  - {fileID: -316957673, guid: ffea0ea84f69a7a4eb01feda230a103a, type: 3}
+  - {fileID: 1779744082, guid: 5247a818746e0164199ef884017a9484, type: 3}
+  - {fileID: 1939076899, guid: 20f8c72d5a4e6714098675c1ba943aeb, type: 3}
+  _levelsPerTier: 5
 --- !u!1 &1766761125
 GameObject:
   m_ObjectHideFlags: 0
@@ -1401,6 +1489,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1766761126}
   - component: {fileID: 1766761127}
+  - component: {fileID: 712340104}
   m_Layer: 0
   m_Name: BFuel
   m_TagString: Untagged
@@ -1475,6 +1564,27 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &712340104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1766761125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89e6912ed32d49e1b1dd062607d3bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _spriteRenderer: {fileID: 1766761127}
+  _facility: 2
+  _isAverageOfAll: 0
+  _tierSprites:
+  - {fileID: -1530796689, guid: b844975775f0c1b45914382e25e6474d, type: 3}
+  - {fileID: 1011984761, guid: 7c139f20619347241b2f207ceffe00b5, type: 3}
+  - {fileID: -97692940, guid: 8608aec54cf657349bc48e4707442e1b, type: 3}
+  _levelsPerTier: 5
 --- !u!1 &1806187035
 GameObject:
   m_ObjectHideFlags: 0
@@ -1905,6 +2015,127 @@ MonoBehaviour:
   _oreSpawner: {fileID: 1110817886}
   _duration: 10
   _spawnRateMultiplier: 3
+--- !u!1 &712340201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 712340202}
+  - component: {fileID: 712340203}
+  - component: {fileID: 712340204}
+  m_Layer: 0
+  m_Name: FacilityTierFrames
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &712340202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712340201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &712340203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712340201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4bee2af38214846b229646fef8112ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _facility: 1
+  _root: {fileID: 712340205}
+  _tiers:
+  - Frames:
+    - {fileID: -1308579145, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+    - {fileID: 1341998196, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+    - {fileID: -825378064, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+    - {fileID: 319548085, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+    - {fileID: -1361838185, guid: 44e0f09944c1d40478b7421a318dc756, type: 3}
+  - Frames:
+    - {fileID: -1205235355, guid: 3dea734e53bbe1548a175f70282d1fd4, type: 3}
+    - {fileID: 1957896275, guid: 3dea734e53bbe1548a175f70282d1fd4, type: 3}
+    - {fileID: -844870893, guid: 3dea734e53bbe1548a175f70282d1fd4, type: 3}
+    - {fileID: 919412205, guid: 3dea734e53bbe1548a175f70282d1fd4, type: 3}
+    - {fileID: 1239087006, guid: 3dea734e53bbe1548a175f70282d1fd4, type: 3}
+  - Frames:
+    - {fileID: 672214309, guid: a1a523cf0733f464bbf97bab8a715db4, type: 3}
+    - {fileID: 376215320, guid: a1a523cf0733f464bbf97bab8a715db4, type: 3}
+    - {fileID: -532275895, guid: a1a523cf0733f464bbf97bab8a715db4, type: 3}
+    - {fileID: 68085342, guid: a1a523cf0733f464bbf97bab8a715db4, type: 3}
+    - {fileID: -1091006659, guid: a1a523cf0733f464bbf97bab8a715db4, type: 3}
+  _levelsPerTier: 5
+--- !u!114 &712340204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712340201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4bee2af38214846b229646fef8112ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _facilityManager: {fileID: 305992430}
+  _facility: 4
+  _root: {fileID: 2044503226}
+  _tiers:
+  - Frames:
+    - {fileID: 1128525728, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: 1731859934, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: 1183223067, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: -1324722988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: -965894654, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: -1004573734, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: 1208650811, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: 544653988, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+    - {fileID: -169568788, guid: 440ebd5392401a842a98b3aeac65f4a4, type: 3}
+  - Frames:
+    - {fileID: -181481069, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: -440869503, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: 599573942, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: 1679450430, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: -405984104, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: 1937719830, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: 1538593179, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: 1128427794, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+    - {fileID: -221048108, guid: ac1a9c0c418b9bd46a822baec32cdc05, type: 3}
+  - Frames:
+    - {fileID: 2101821970, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -688507970, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: 1674765825, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -452932332, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -1472363651, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -570912409, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -918253547, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: -1299944235, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+    - {fileID: 1111360400, guid: ff6def445ba1b2b43a51e47dd8000ff7, type: 3}
+  _levelsPerTier: 5
+--- !u!4 &712340205 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9040879890795188118, guid: 0e673c45899f2d34cacc111f3f0ea37e,
+    type: 3}
+  m_PrefabInstance: {fileID: 2044503223}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1919,3 +2150,4 @@ SceneRoots:
   - {fileID: 712340021}
   - {fileID: 1905560502}
   - {fileID: 712340031}
+  - {fileID: 712340201}
