@@ -17,7 +17,7 @@ public class UndergroundSaveBridge : MonoBehaviour
         _drillRunController.RunEnded -= HandleRunEnded;
     }
 
-    /// <summary>KYH : 굴착 진행 기록 · 유물 해금 · 동상 보너스 복원 (시설 레벨은 게임 세션에 이미 적용됨)</summary>
+    /// <summary>KYH : 굴착 진행 기록 · 유물 해금 · 퀘스트 보상 해금 · 동상 보너스 복원 (시설 레벨은 게임 세션에 이미 적용됨)</summary>
     public void ApplySavedState()
     {
         GameSaveData save = SaveManager.Instance.Current;
@@ -28,6 +28,8 @@ public class UndergroundSaveBridge : MonoBehaviour
         }
 
         save.RestoreRelics();
+        QuestRewardLink.SyncRelics(save.session);
+        QuestRewardLink.ApplyToDrill(save.session, _drillRunController);
         save.RestoreOreBonus();
     }
 

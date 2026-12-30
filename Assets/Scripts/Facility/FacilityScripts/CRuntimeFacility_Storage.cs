@@ -52,7 +52,12 @@ public class CRuntimeFacility_Storage : CRuntimeFacility
                 hasMax = maximum.TryGetValue(ore, out maxCount);
             }
 
-            if (hasMax)
+            // KYH : 이미 있는 광물은 보유량을 유지하고 최대치만 갱신
+            if (hasMax && _runtimeData.TryGetValue(ore, out CStorage_Data existingData) && existingData != null)
+            {
+                existingData.SetMaximum(maxCount);
+            }
+            else if (hasMax)
             {
                 CStorage_Data newData = new CStorage_Data(ore, maxCount);
                 _runtimeData[ore] = newData;
@@ -292,4 +297,4 @@ public class CStorage_Data
     {
         _count = 0;
     }
-}
+}

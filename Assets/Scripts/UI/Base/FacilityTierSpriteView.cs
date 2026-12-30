@@ -48,7 +48,6 @@ public class FacilityTierSpriteView : MonoBehaviour
 
     private void Start()
     {
-        _facilityManager.EnsureInitialized();
         Refresh();
 
         if (_isRandomStartFrame && _frames != null)
