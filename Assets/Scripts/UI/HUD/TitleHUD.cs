@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// <summary>KYH : 타이틀 화면 메뉴 UI 표시 · 입력 처리</summary>
 public class TitleHUD : MonoBehaviour
 {
-    private const string OverwriteMessage = "기존 데이터를 덮어쓰고 새 게임을 시작할까요?";
+    private const string OverwriteMessage = "기존 데이터를 덮어쓰고\n새 게임을 시작할까요?";
 
     [Header("메뉴")]
     [SerializeField] private Button _newGameButton;

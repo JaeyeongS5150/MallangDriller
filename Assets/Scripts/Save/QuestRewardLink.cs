@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using MallangDriller.Drilling;
 
@@ -45,6 +45,14 @@ public static class QuestRewardLink
     }
 
     /// <summary>KYH : 게임 세션의 스타트 대시 보상으로 열린 출발 구역 수 (1구역 포함 · 앞 구역부터 이어진 것만)</summary>
+    /// <summary>KYH : 해당 출발 구역을 여는 보상 해금 ID (2구역부터 · 없으면 null)</summary>
+    public static string GetStartZoneUnlockId(int zone)
+    {
+        int index = zone - 2;
+
+        return index >= 0 && index < StartZoneUnlockIds.Length ? StartZoneUnlockIds[index] : null;
+    }
+
     public static int GetUnlockedStartZoneCount(CGameSessionData session)
     {
         int count = 1;

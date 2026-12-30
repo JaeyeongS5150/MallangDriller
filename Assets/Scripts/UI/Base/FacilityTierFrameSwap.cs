@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>KYH : 다른 컴포넌트가 그린 1단계 프레임을 시설 레벨 단계의 같은 번호 프레임으로 교체 (굴착기 · 드론)</summary>
@@ -20,6 +20,9 @@ public class FacilityTierFrameSwap : MonoBehaviour
     private readonly Dictionary<Sprite, int> _frameIndices = new Dictionary<Sprite, int>();
     private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
     private int _tier;
+
+    // 하위 오브젝트 수가 바뀌었을 때만 렌더러 목록을 다시 모음
+    private int _cachedHierarchyCount = -1;
 
     private void Awake()
     {
@@ -49,7 +52,7 @@ public class FacilityTierFrameSwap : MonoBehaviour
         RefreshTier();
     }
 
-    /// <summary>KYH : 1단계 프레임을 찾아 현재 단계의 같은 번호 프레임으로 교체</summary>
+    /// <summary>KYH : 1단계 프레임을 찾아 현재 단계의 같은 번호 프레임으로 교체 (렌더러 목록은 하위 구성이 바뀔 때만 갱신)</summary>
     private void LateUpdate()
     {
         if (_tier == 0)
@@ -58,11 +61,17 @@ public class FacilityTierFrameSwap : MonoBehaviour
         }
 
         Sprite[] frames = _tiers[_tier].Frames;
-        _root.GetComponentsInChildren(false, _renderers);
+
+        if (_root.hierarchyCount != _cachedHierarchyCount)
+        {
+            _cachedHierarchyCount = _root.hierarchyCount;
+            _root.GetComponentsInChildren(true, _renderers);
+        }
 
         foreach (SpriteRenderer spriteRenderer in _renderers)
         {
-            if (spriteRenderer.sprite != null
+            if (spriteRenderer != null
+                && spriteRenderer.sprite != null
                 && _frameIndices.TryGetValue(spriteRenderer.sprite, out int index)
                 && index < frames.Length && frames[index] != null)
             {

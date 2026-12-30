@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using MallangDriller.Drilling;
 using TMPro;
@@ -6,11 +6,14 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>KYH : 출격 시 출발 구역 선택 팝업 (스타트 대시로 열린 구역만 선택 가능)</summary>
-public class SortieZonePopup : MonoBehaviour
+public class SortieZonePopup : MonoBehaviour, IEscapeLayer
 {
     [Header("팝업")]
     [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _dimButton;
+
+    [Header("해금 조건 안내용 퀘스트 목록")]
+    [SerializeField] private CQuestManager _questManager;
 
     [Header("구역 버튼 · 문구 (1구역부터)")]
     [SerializeField] private List<Button> _zoneButtons = new List<Button>();
@@ -36,7 +39,6 @@ public class SortieZonePopup : MonoBehaviour
     private void OnEnable()
     {
         _dimButton.onClick.AddListener(Close);
-        PopupManager.Instance.OnEscapeWithoutPopup += HandleEscape;
 
         for (int i = 0; i < _zoneButtons.Count; i++)
         {
@@ -50,7 +52,7 @@ public class SortieZonePopup : MonoBehaviour
 
         if (PopupManager.HasInstance)
         {
-            PopupManager.Instance.OnEscapeWithoutPopup -= HandleEscape;
+            PopupManager.Instance.RemoveSceneLayer(this);
         }
 
         for (int i = 0; i < _zoneButtons.Count; i++)
@@ -70,16 +72,22 @@ public class SortieZonePopup : MonoBehaviour
             bool isUnlocked = zone <= unlockedZones;
 
             _zoneButtons[i].interactable = isUnlocked;
-            _zoneLabels[i].text = isUnlocked ? $"{zone}구역\n{GetStartText(zone)}" : $"{zone}구역\n잠김";
+            _zoneLabels[i].text = isUnlocked ? $"{zone}구역\n{GetStartText(zone)}" : $"{zone}구역\n{GetLockedText(zone)}";
         }
 
         _popupRoot.SetActive(true);
+        PopupManager.Instance.PushSceneLayer(this);
     }
 
     public void Close()
     {
         _popupRoot.SetActive(false);
         _onSelected = null;
+
+        if (PopupManager.HasInstance)
+        {
+            PopupManager.Instance.RemoveSceneLayer(this);
+        }
     }
 
     private void HandleZoneClicked(int zone)
@@ -90,12 +98,50 @@ public class SortieZonePopup : MonoBehaviour
         onSelected?.Invoke(zone);
     }
 
-    private void HandleEscape()
+    /// <summary>KYH : ESC로 닫기</summary>
+    public void HandleEscape()
     {
         if (IsOpen)
         {
             Close();
         }
+    }
+
+    /// <summary>KYH : 잠긴 구역의 해금 조건 (그 구역을 여는 퀘스트 이름 · 찾지 못하면 잠김만)</summary>
+    private string GetLockedText(int zone)
+    {
+        string questTitle = FindUnlockQuestTitle(QuestRewardLink.GetStartZoneUnlockId(zone));
+
+        return string.IsNullOrEmpty(questTitle)
+            ? "잠김"
+            : $"<size=60%><color=#D9D9D9>잠김\n'{questTitle}'\n퀘스트 완료 시 해금</color></size>";
+    }
+
+    /// <summary>KYH : 보상으로 해당 해금 ID를 주는 퀘스트 이름</summary>
+    private string FindUnlockQuestTitle(string unlockId)
+    {
+        if (_questManager == null || string.IsNullOrEmpty(unlockId))
+        {
+            return null;
+        }
+
+        foreach (CQuestDataSO quest in _questManager.AllQuests)
+        {
+            if (quest == null)
+            {
+                continue;
+            }
+
+            foreach (QuestRewardEntry reward in quest.Rewards)
+            {
+                if (reward.unlockId == unlockId)
+                {
+                    return quest.Title;
+                }
+            }
+        }
+
+        return null;
     }
 
     private static string GetStartText(int zone)
