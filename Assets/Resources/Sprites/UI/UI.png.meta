@@ -621,6 +621,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Coin
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 167
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a9045f75ab06bc48b242a35aaef3c56
+      internalID: -523453194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -634,6 +655,7 @@ TextureImporter:
     nameFileIdTable:
       Button_0: -1427790785
       Button_1: 858864300
+      Coin: -523453194
       DrillIcon: 1691404157
       DroneIcon: -2125369800
       FuelIcon: -362355358

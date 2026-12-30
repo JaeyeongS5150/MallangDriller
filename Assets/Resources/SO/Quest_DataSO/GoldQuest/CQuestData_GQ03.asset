@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
+  m_Name: CQuestData_GQ03
+  m_EditorClassIdentifier: 
+  _questId: 103
+  _questKey: GQ03
+  _title: "\uCCA0\uAD11\uC11D \uC218\uC9D1"
+  _description: "\uC0C8\uB85C\uC6B4 \uC9C0\uCE35\uC5D0\uC11C \uBC1C\uACAC\uD55C \uCCA0\uAD11\uC11D\uC744
+    \uC5F0\uAD6C\uC18C\uC5D0 \uC804\uB2EC\uD574 \uC8FC\uC138\uC694."
+  _unlockType: 2
+  _prerequisiteQuestIds: 
+  _locationTrigger: 2
+  _autoAcceptOnUnlock: 1
+  _requiredOres:
+  - ore: 3
+    requiredCount: 20
+  _rewards:
+  - rewardType: 0
+    goldAmount: 1800
+    unlockId: 

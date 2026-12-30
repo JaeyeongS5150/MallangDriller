@@ -10,20 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
-  m_Name: CQuestData_GQ01
+  m_Name: CQuestData_GQ10
   m_EditorClassIdentifier: 
-  _questId: 101
-  _questKey: GQ01
-  _title: "\uCCAB \uBC88\uC9F8 \uB0A9\uD488"
-  _description: "\uC124\uBA85"
-  _unlockType: 2
-  _prerequisiteQuestIds: 
-  _locationTrigger: 1
+  _questId: 110
+  _questKey: GQ10
+  _title: "\uCD5C\uD6C4\uC758 \uAD11\uBB3C \uAC70\uB798"
+  _description: "\uC2EC\uC5F0 \uD0D0\uC0AC\uB97C \uC704\uD55C \uB9C8\uC9C0\uB9C9
+    \uB300\uADDC\uBAA8 \uAD11\uBB3C \uACF5\uAE09 \uC758\uB8B0\uC785\uB2C8\uB2E4."
+  _unlockType: 1
+  _prerequisiteQuestIds: 6d000000
+  _locationTrigger: 0
   _autoAcceptOnUnlock: 1
   _requiredOres:
-  - ore: 2
-    requiredCount: 20
+  - ore: 5
+    requiredCount: 30
+  - ore: 6
+    requiredCount: 15
   _rewards:
   - rewardType: 0
-    goldAmount: 500
+    goldAmount: 90000
     unlockId: 
