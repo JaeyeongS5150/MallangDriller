@@ -38,6 +38,7 @@ namespace MallangDriller.Drilling
 		private readonly List<Flight> _flights = new List<Flight>();
 		private readonly List<OreObject> _ores = new List<OreObject>();
 		private readonly HashSet<OreObject> _reserved = new HashSet<OreObject>();
+		private readonly StratumOreTable _stratumOres = new StratumOreTable();
 		private StratumScroller _scroller;
 
 		[Serializable]
@@ -154,10 +155,11 @@ namespace MallangDriller.Drilling
 			flight.Body.color = drone.IsHologram ? new Color(0.4f, 0.9f, 1f, 0.7f) : Color.white;
 			double elapsed = _controller.Run.Elapsed;
 
-			if (drone.State == DroneState.Mining)
+			if (drone.State == DroneState.Mining && flight.Target == null && flight.ScrolledOreId != drone.Target.ID
+				&& ReserveOre(drone.Number, drone.Target.ID) == null)
 			{
-				if (flight.Target == null && flight.ScrolledOreId != drone.Target.ID
-					&& ReserveOre(drone.Number, drone.Target.ID) == null)
+				_stratumOres.Initialize();
+				if (_stratumOres.GetStratumOreData(_controller.CurrentStratum).GetWeight(drone.Target.Type) > 0)
 				{
 					drone.WaitForOre(elapsed);
 					flight.Body.transform.position = GetDock(drone.Number);
@@ -165,6 +167,12 @@ namespace MallangDriller.Drilling
 					return;
 				}
 
+				// 현재 지층에 나오지 않는 광물의 남은 채굴 시간은 다른 광물에 넘기지 않음
+				drone.ResumeSearch(elapsed);
+			}
+
+			if (drone.State == DroneState.Mining)
+			{
 				drone.ResumeMining(elapsed);
 				UpdateMining(flight, Mathf.Clamp01((float)drone.GetWorkProgress(elapsed)));
 				return;
