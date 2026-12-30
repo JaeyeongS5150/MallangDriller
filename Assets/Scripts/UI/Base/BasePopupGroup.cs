@@ -1,16 +1,18 @@
 ﻿using UnityEngine;
 
-/// <summary>KYH : 지상씬 시설 팝업 일괄 닫기</summary>
+/// <summary>KYH : 지상씬 시설 팝업 일괄 닫기 (시설 강화 · 판매 · 교환소)</summary>
 public class BasePopupGroup : MonoBehaviour
 {
     [Header("시설 팝업")]
     [SerializeField] private CFacilityUIManager _uiManager;
     [SerializeField] private CFacilityUI_ExchangeSell _exchangeSellUI;
+    [SerializeField] private ExchangeSellPopup _exchangePopup;
 
     /// <summary>KYH : 열려 있는 시설 팝업을 모두 닫기</summary>
     public void CloseAll()
     {
         _exchangeSellUI.Close();
+        _exchangePopup.Close();
 
         foreach (CFacilityPopupUIBase popup in FindObjectsOfType<CFacilityPopupUIBase>())
         {

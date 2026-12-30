@@ -4,10 +4,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 시설 강화 팝업 보조 표시 (다음 레벨 효과 · 강화 결과 안내)</summary>
+/// <summary>KYH : 시설 강화 팝업 보조 표시 (다음 레벨 효과 · 교환소 판매가 미리보기 · 강화 결과 안내)</summary>
 public class FacilityUpgradeFeedbackView : MonoBehaviour
 {
     private const string LevelDataPath = "SO/Facility_LevelDataSO/";
+
+    // 가격 단위가 커서 판매가 아랫줄에 따로 표시하는 광물
+    private static readonly EOre[] LowerLineOres = { EOre.Diamond, EOre.Abyssite };
 
     [Header("시설 · 비용 · 골드")]
     [SerializeField] private CFacilityManager _facilityManager;
@@ -21,6 +24,10 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     [Header("다음 레벨 효과 · 결과 안내 텍스트")]
     [SerializeField] private TMP_Text _nextEffectText;
     [SerializeField] private TMP_Text _feedbackText;
+
+    [Header("교환소 판매가 미리보기")]
+    [SerializeField] private TMP_Text _salePriceText;
+    [SerializeField] private CRuntimeFacility_Exchange _exchange;
 
     private CFacility_Drill_LevelDataSO _drillLevelData;
     private CFacility_FuelTank_LevelDataSO _fuelTankLevelData;
@@ -123,14 +130,49 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         }
     }
 
-    /// <summary>KYH : 다음 레벨 효과 문구 갱신 (최대 레벨이면 안내)</summary>
+    /// <summary>KYH : 다음 레벨 효과 · 교환소 판매가 문구 갱신 (최대 레벨이면 안내)</summary>
     private void RefreshNextEffect()
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
+        bool isMaxLevel = level >= FacilityLevels.Max;
 
-        _nextEffectText.text = level >= FacilityLevels.Max
+        _nextEffectText.text = isMaxLevel
             ? "더 이상 강화할 수 없어요"
             : $"다음 레벨 (Lv.{level + 1}) : {GetEffectText(level + 1)}";
+
+        bool isExchange = _currentFacility == EFacility.Exchange;
+        _salePriceText.gameObject.SetActive(isExchange);
+
+        if (isExchange)
+        {
+            _salePriceText.text = $"판매가 : {GetSalePriceText(level, isMaxLevel)}";
+        }
+    }
+
+    /// <summary>KYH : 광물별 개당 판매가 2줄 (윗줄 구리 · 철 · 금 / 아랫줄 다이아몬드 · 심연석 · 현재 → 다음 레벨 · 최대 레벨이면 현재만)</summary>
+    private string GetSalePriceText(int level, bool isMaxLevel)
+    {
+        string upper = string.Join(" · ", GroundOre.StorageOres.Where(ore => !LowerLineOres.Contains(ore)).Select(ore => GetOrePriceText(ore, level, isMaxLevel)));
+        string lower = string.Join(" · ", LowerLineOres.Select(ore => GetOrePriceText(ore, level, isMaxLevel)));
+
+        return $"{upper}\n{lower}";
+    }
+
+    private string GetOrePriceText(EOre ore, int level, bool isMaxLevel)
+    {
+        string current = DisplayFormat.Count(GetSalePrice(ore, level));
+
+        return isMaxLevel
+            ? $"{GroundOre.GetName(ore)} {current}G"
+            : $"{GroundOre.GetName(ore)} {current}→{DisplayFormat.Count(GetSalePrice(ore, level + 1))}G";
+    }
+
+    /// <summary>KYH : 해당 레벨의 판매율을 적용한 개당 판매가 (교환소 판매 계산식과 같음)</summary>
+    private int GetSalePrice(EOre ore, int level)
+    {
+        float saleRate = _exchangeLevelData.GetFacilityLevelData(level) * 0.01f + 1f;
+
+        return Mathf.FloorToInt(_exchange.GetOreUnitPrice(ore) * saleRate);
     }
 
     /// <summary>KYH : 레벨 데이터에서 해당 레벨의 효과 문구 생성</summary>

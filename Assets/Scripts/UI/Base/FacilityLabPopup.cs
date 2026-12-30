@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-/// <summary>KYH : 1층 연구소 팝업 (화면 전체 · 시설 5개 버튼 → 시설 강화 팝업) · 교환소 건물 클릭 시 교환소 팝업 바로 열기</summary>
+/// <summary>KYH : 1층 연구소 팝업 (화면 전체 · 시설 5개 버튼 → 시설 강화 팝업)</summary>
 public class FacilityLabPopup : MonoBehaviour
 {
     /// <summary>KYH : 시설 하나의 버튼 · 이름표</summary>
@@ -17,9 +17,8 @@ public class FacilityLabPopup : MonoBehaviour
         public TMP_Text label;
     }
 
-    [Header("연구소 · 교환소 건물 · 팝업")]
+    [Header("연구소 건물 · 팝업")]
     [SerializeField] private FacilityBuildingClickTarget _labBuilding;
-    [SerializeField] private FacilityBuildingClickTarget _exchangeBuilding;
     [SerializeField] private GameObject _popupRoot;
     [SerializeField] private Button _dimButton;
 
@@ -47,7 +46,6 @@ public class FacilityLabPopup : MonoBehaviour
     private void OnEnable()
     {
         _labBuilding.OnClicked += Open;
-        _exchangeBuilding.OnClicked += HandleExchangeClicked;
         _dimButton.onClick.AddListener(Close);
         _facilityManager.OnFacilityChanged += HandleFacilityChanged;
         PopupManager.Instance.OnEscapeWithoutPopup += HandleEscape;
@@ -65,7 +63,6 @@ public class FacilityLabPopup : MonoBehaviour
     private void OnDisable()
     {
         _labBuilding.OnClicked -= Open;
-        _exchangeBuilding.OnClicked -= HandleExchangeClicked;
         _dimButton.onClick.RemoveListener(Close);
         _facilityManager.OnFacilityChanged -= HandleFacilityChanged;
 
@@ -97,13 +94,6 @@ public class FacilityLabPopup : MonoBehaviour
     {
         _popupGroup.CloseAll();
         _popupRoot.SetActive(false);
-    }
-
-    /// <summary>KYH : 교환소 건물 클릭 → 연구소를 거치지 않고 교환소 팝업 열기</summary>
-    private void HandleExchangeClicked()
-    {
-        _popupGroup.CloseAll();
-        SelectFacility(EFacility.Exchange);
     }
 
     /// <summary>KYH : 시설 선택 알림 후 강화 팝업 열기</summary>
