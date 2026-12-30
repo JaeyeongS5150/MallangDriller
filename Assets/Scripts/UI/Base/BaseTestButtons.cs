@@ -1,15 +1,24 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 지상씬 테스트 버튼 (창고에 광물 5종 채우기)</summary>
+/// <summary>KYH : 지상씬 테스트 버튼 (창고에 광물 5종 채우기 · 정식 빌드에서는 테스트 패널을 숨김)</summary>
 public class BaseTestButtons : MonoBehaviour
 {
-    [Header("테스트 버튼")]
+    [Header("테스트 패널 · 버튼")]
+    [SerializeField] private GameObject _testPanel;
     [SerializeField] private Button _fillOreButton;
 
     [Header("광물 채우기")]
     [SerializeField] private CRuntimeFacility_Storage _storage;
     [SerializeField, Min(1)] private int _fillAmount = 10;
+
+    private void Awake()
+    {
+        if (!Debug.isDebugBuild)
+        {
+            _testPanel.SetActive(false);
+        }
+    }
 
     private void OnEnable()
     {

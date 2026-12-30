@@ -9703,6 +9703,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d7441b8e946c74e820845ac8896a3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _testPanel: {fileID: 1971000001}
   _fillOreButton: {fileID: 1258095170}
   _storage: {fileID: 2017403618}
   _fillAmount: 10

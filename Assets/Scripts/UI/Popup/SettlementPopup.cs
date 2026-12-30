@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -127,7 +127,7 @@ public class SettlementPopup : PopupBase
         values = valueBuilder.ToString();
     }
 
-    /// <summary>KYH : 교환소 레벨에 따른 판매 배율 (교환소 수치 x 0.01 + 1)</summary>
+    /// <summary>KYH : 교환소 레벨에 따른 판매 배율 (교환소 수치 x 0.01 · 100이면 1배)</summary>
     private static float GetSaleRate()
     {
         CFacilityManager facilityManager = FindObjectOfType<CFacilityManager>();
@@ -137,7 +137,7 @@ public class SettlementPopup : PopupBase
             return 1f;
         }
 
-        return facilityManager.Data.ExchangeData * 0.01f + 1f;
+        return facilityManager.Data.ExchangeData * 0.01f;
     }
 
     private static int GetAmount(IReadOnlyDictionary<OreType, int> oreCounts, OreType ore)

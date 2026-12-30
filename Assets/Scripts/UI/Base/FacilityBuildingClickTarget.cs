@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -46,11 +46,6 @@ public class FacilityBuildingClickTarget : MonoBehaviour, IPointerClickHandler, 
     /// <summary>KYH : 왼쪽 버튼으로 클릭됐을 때</summary>
     public event Action OnClicked;
 
-    private void Awake()
-    {
-        _normalColor = _spriteRenderer.color;
-    }
-
     private void OnDisable()
     {
         SetHovered(false);
@@ -95,6 +90,17 @@ public class FacilityBuildingClickTarget : MonoBehaviour, IPointerClickHandler, 
     /// <summary>KYH : 색 변경 · 외곽선 켜고 끄기</summary>
     private void SetHovered(bool isHovered)
     {
+        if (isHovered == _isHovered)
+        {
+            return;
+        }
+
+        // 마우스가 올라간 순간의 색을 기억해 두었다가 되돌림 (잠금 색 등 다른 스크립트가 칠한 색 유지)
+        if (isHovered)
+        {
+            _normalColor = _spriteRenderer.color;
+        }
+
         _isHovered = isHovered;
         _spriteRenderer.color = isHovered ? _highlightColor : _normalColor;
 
