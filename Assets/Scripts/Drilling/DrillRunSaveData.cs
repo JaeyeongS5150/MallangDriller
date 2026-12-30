@@ -153,7 +153,8 @@ namespace MallangDriller.Drilling
 			// 착지 전 화면에 표시되는 깊이는 최고 기록에서 제외
 			if (_state == DrillRunState.Dashing)
 			{
-				return zone > 1 && _dashRemaining > 0d && _dashRemaining <= DrillRun.DashDuration
+				return zone > 1 && HighestDepth == _highestDepthAtStart
+					&& _dashRemaining > 0d && _dashRemaining <= DrillRun.DashDuration
 					&& Math.Abs(_depth - DrillRun.DashDepth(_startDepth, _dashRemaining)) <= DepthTolerance;
 			}
 
@@ -161,6 +162,7 @@ namespace MallangDriller.Drilling
 			bool reachedGoal = _elapsed == targetTime;
 			bool atMaxDepth = _depth == DepthController.MaxDepth;
 			return reachedGoal == atMaxDepth && _dashRemaining == 0d && _depth <= HighestDepth
+				&& Math.Abs(HighestDepth - Math.Max(_highestDepthAtStart, _depth)) <= DepthTolerance
 				&& Math.Abs(_depth - expected) <= DepthTolerance;
 		}
 
@@ -266,7 +268,7 @@ namespace MallangDriller.Drilling
 			{
 				total += (long)amount.Stored + amount.Overflow;
 				if (amount.Ore == EOre.None || amount.Ore == EOre.Coal || !Enum.IsDefined(typeof(EOre), amount.Ore)
-					|| amount.Inventory < 0 || (!_hasStorage && amount.Inventory != 0)
+					|| (_hasStorage ? amount.Inventory < amount.Stored : amount.Inventory != 0)
 					|| amount.Stored < 0 || amount.Overflow < 0 || !types.Add(amount.Ore))
 				{
 					return false;
