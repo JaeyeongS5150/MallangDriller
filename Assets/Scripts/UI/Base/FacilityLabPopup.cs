@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -6,7 +6,7 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 /// <summary>KYH : 1층 연구소 팝업 (화면 전체 · 시설 5개 버튼 → 시설 강화 팝업)</summary>
-public class FacilityLabPopup : MonoBehaviour
+public class FacilityLabPopup : MonoBehaviour, IEscapeLayer
 {
     /// <summary>KYH : 시설 하나의 버튼 · 이름표</summary>
     [Serializable]
@@ -48,7 +48,6 @@ public class FacilityLabPopup : MonoBehaviour
         _labBuilding.OnClicked += Open;
         _dimButton.onClick.AddListener(Close);
         _facilityManager.OnFacilityChanged += HandleFacilityChanged;
-        PopupManager.Instance.OnEscapeWithoutPopup += HandleEscape;
 
         foreach (FacilityButtonEntry entry in _buttons)
         {
@@ -68,7 +67,7 @@ public class FacilityLabPopup : MonoBehaviour
 
         if (PopupManager.HasInstance)
         {
-            PopupManager.Instance.OnEscapeWithoutPopup -= HandleEscape;
+            PopupManager.Instance.RemoveSceneLayer(this);
         }
 
         for (int i = 0; i < _buttons.Count && i < _buttonListeners.Count; i++)
@@ -86,6 +85,7 @@ public class FacilityLabPopup : MonoBehaviour
     {
         _popupGroup.CloseAll();
         _popupRoot.SetActive(true);
+        PopupManager.Instance.PushSceneLayer(this);
         RefreshLabels();
     }
 
@@ -94,6 +94,11 @@ public class FacilityLabPopup : MonoBehaviour
     {
         _popupGroup.CloseAll();
         _popupRoot.SetActive(false);
+
+        if (PopupManager.HasInstance)
+        {
+            PopupManager.Instance.RemoveSceneLayer(this);
+        }
     }
 
     /// <summary>KYH : 시설 선택 알림 후 강화 팝업 열기</summary>
@@ -104,7 +109,7 @@ public class FacilityLabPopup : MonoBehaviour
     }
 
     /// <summary>KYH : ESC : 판매 팝업 → 강화 팝업 → 연구소 팝업 순서로 하나씩 닫기</summary>
-    private void HandleEscape()
+    public void HandleEscape()
     {
         if (_popupGroup.CloseTopmost())
         {

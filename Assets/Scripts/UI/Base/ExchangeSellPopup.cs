@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>KYH : 교환소 건물 클릭 시 여는 팝업 (광물별 수량 판매 · 모두 판매 · 퀘스트 게시판으로 화면 전환)</summary>
-public class ExchangeSellPopup : MonoBehaviour
+public class ExchangeSellPopup : MonoBehaviour, IEscapeLayer
 {
     [Header("교환소 건물 · 팝업")]
     [SerializeField] private FacilityBuildingClickTarget _exchangeBuilding;
@@ -45,7 +45,6 @@ public class ExchangeSellPopup : MonoBehaviour
         _dimButton.onClick.AddListener(Close);
         _sellAllButton.onClick.AddListener(HandleSellAllClicked);
         _questButton.onClick.AddListener(HandleQuestClicked);
-        PopupManager.Instance.OnEscapeWithoutPopup += HandleEscape;
 
         foreach (ExchangeOreRow row in _rows)
         {
@@ -62,7 +61,7 @@ public class ExchangeSellPopup : MonoBehaviour
 
         if (PopupManager.HasInstance)
         {
-            PopupManager.Instance.OnEscapeWithoutPopup -= HandleEscape;
+            PopupManager.Instance.RemoveSceneLayer(this);
         }
 
         foreach (ExchangeOreRow row in _rows)
@@ -103,6 +102,7 @@ public class ExchangeSellPopup : MonoBehaviour
         _popupGroup.CloseAll();
         _popupRoot.SetActive(true);
         _contentRoot.SetActive(true);
+        PopupManager.Instance.PushSceneLayer(this);
         _wasQuestBoardOpen = false;
         Refresh();
     }
@@ -116,10 +116,15 @@ public class ExchangeSellPopup : MonoBehaviour
         }
 
         _popupRoot.SetActive(false);
+
+        if (PopupManager.HasInstance)
+        {
+            PopupManager.Instance.RemoveSceneLayer(this);
+        }
     }
 
     /// <summary>KYH : ESC : 퀘스트 게시판 → 교환소 팝업 순서로 하나씩 닫기</summary>
-    private void HandleEscape()
+    public void HandleEscape()
     {
         if (!IsOpen)
         {

@@ -1,10 +1,12 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
 
 /// <summary>KYH : 타이틀 씬 흐름 관리 (세이브 유무 확인 · 게임 씬 / 엔딩 씬 전환 · 게임 종료)</summary>
 public class TitleScene : MonoBehaviour
 {
-    [Header("타이틀 HUD")]
+    [Header("타이틀 HUD · 안내 토스트")]
     [SerializeField] private TitleHUD _titleHUD;
+    [SerializeField] private ToastView _toast;
 
     [Header("전환할 씬")]
     [SerializeField] private string _gameSceneName = "GroundScene";
@@ -33,6 +35,20 @@ public class TitleScene : MonoBehaviour
     {
         _titleHUD.Initialize(_hasSaveData);
         PlayStartFadeIn();
+        StartCoroutine(ShowFallbackMessage());
+    }
+
+    /// <summary>KYH : 다른 씬에서 실패해 돌아왔으면 페이드가 끝난 뒤 실패 안내 표시</summary>
+    private IEnumerator ShowFallbackMessage()
+    {
+        if (!SceneFallback.TryConsumeMessage(out string message))
+        {
+            yield break;
+        }
+
+        yield return new WaitWhile(() => FadeUI.IsTransitioning);
+
+        _toast.Show(message);
     }
 
     #region ==== 이벤트 구독 ====
@@ -128,11 +144,16 @@ public class TitleScene : MonoBehaviour
         FadeUI.Instance.PlayFadeIn(_fadeDuration);
     }
 
-    /// <summary>KYH : 페이드와 함께 씬 전환 (전환이 시작된 경우에만 메뉴 입력 잠금)</summary>
+    /// <summary>KYH : 페이드와 함께 씬 전환 (전환이 시작된 경우에만 메뉴 입력 잠금 · 씬을 불러올 수 없으면 안내)</summary>
     private void LoadScene(string sceneName)
     {
         if (!FadeUI.Instance.LoadScene(sceneName, _fadeDuration))
         {
+            if (!FadeUI.Instance.IsLoadingScene)
+            {
+                _toast.Show("화면을 불러오지 못했어요");
+            }
+
             return;
         }
 

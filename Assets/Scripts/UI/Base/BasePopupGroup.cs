@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>KYH : 지상씬 시설 팝업 일괄 닫기 (시설 강화 · 판매 · 교환소)</summary>
 public class BasePopupGroup : MonoBehaviour
@@ -29,9 +29,10 @@ public class BasePopupGroup : MonoBehaviour
             return true;
         }
 
-        foreach (CFacilityPopupUIBase popup in FindObjectsOfType<CFacilityPopupUIBase>())
+        // 강화 팝업은 열린 순서를 아는 UI 매니저가 맨 위 하나만 닫음
+        if (FindObjectOfType<CFacilityPopupUIBase>() != null)
         {
-            _uiManager.ClosePopup(popup);
+            _uiManager.CloseTopPopup();
             return true;
         }
 

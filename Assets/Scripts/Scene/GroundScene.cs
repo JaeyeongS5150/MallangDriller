@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>KYH : 지상 씬 흐름 관리 (출격 버튼 → 출발 구역 선택 (스타트 대시 해금 시) → 굴착 씬 전환)</summary>
@@ -59,7 +59,7 @@ public class GroundScene : MonoBehaviour
 
         _saveBridge.CaptureAndSave();
 
-        if (!FadeUI.Instance.LoadScene(_undergroundSceneName, _fadeDuration))
+        if (!SceneFallback.TryLoadScene(_undergroundSceneName, _fadeDuration, "출격 화면으로 이동하지 못해 타이틀로 돌아왔어요"))
         {
             SortieRequest.Cancel();
             return;
