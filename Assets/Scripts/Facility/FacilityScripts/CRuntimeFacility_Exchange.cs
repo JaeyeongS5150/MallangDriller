@@ -37,71 +37,24 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
 
     public void SellOre(EOre ore, int amount)
     {
-        int price = 0;
-
-        switch (ore)
+        if (amount <= 0)
         {
-            case EOre.None:
+            return;
+        }
 
-                Debug.Log("잘못된 광물 판매 : None");
-                price = 0;
-
-                break;
-
-            case EOre.Coal:
-
-                Debug.Log("잘못된 광물 판매 : Coal");
-                price = 0;
-
-                break;
-
-            case EOre.Copper:
-
-                price = _copper;
-
-                break;
-
-            case EOre.Iron:
-
-                price = _iron;
-
-                break;
-
-            case EOre.Gold:
-
-                price = _gold;
-
-                break;
-
-            case EOre.Diamond:
-
-                price = _diamond;
-
-                break;
-
-            case EOre.Abyssite:
-
-                price = _abyssite;
-
-                break;
-
-            default:
-
-                Debug.Log("잘못된 광물 판매 : default");
-                price = 0;
-
-                break;
+        if (ore == EOre.None || ore == EOre.Coal)
+        {
+            Debug.Log($"잘못된 광물 판매 : {ore}");
+            return;
         }
 
         if (_storage.RemoveOre(ore, amount))
         {
-            float saleRate = _data.ExchangeData * 0.01f + 1;
-
-            int earn = (int) (price * amount * saleRate);
-
+            int earn = CalculateEarnGold(ore, amount);
             _goldManager.EarnGold(earn);
         }
     }
+
     public int GetOreUnitPrice(EOre ore)
     {
         switch (ore)
@@ -126,6 +79,19 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
         }
     }
 
+    /// <summary>
+    /// ExchangeData가 기본값 100(100%) 기준, 레벨당 +7.5씩 증가하는 구조에 맞춘 판매 배율 반환
+    /// </summary>
+    public float GetSaleRate()
+    {
+        if (_data == null)
+        {
+            return 1f;
+        }
+
+        return Mathf.Max(0f, _data.ExchangeData * 0.01f);
+    }
+
     public int CalculateEarnGold(EOre ore, int amount)
     {
         if (amount <= 0)
@@ -134,12 +100,7 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
         }
 
         int price = GetOreUnitPrice(ore);
-        float saleRate = 1f;
-
-        if (_data != null)
-        {
-            saleRate = _data.ExchangeData * 0.01f + 1f;
-        }
+        float saleRate = GetSaleRate();
 
         return Mathf.FloorToInt(price * amount * saleRate);
     }
