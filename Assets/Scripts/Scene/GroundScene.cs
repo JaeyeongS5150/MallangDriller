@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>KYH : 지상 씬 흐름 관리 (출격 버튼 → 굴착 씬 전환)</summary>
+/// <summary>KYH : 지상 씬 흐름 관리 (출격 버튼 → 출발 구역 선택 (스타트 대시 해금 시) → 굴착 씬 전환)</summary>
 public class GroundScene : MonoBehaviour
 {
     [Header("출격 버튼 · 팝업 · 저장")]
@@ -9,8 +9,8 @@ public class GroundScene : MonoBehaviour
     [SerializeField] private BasePopupGroup _popupGroup;
     [SerializeField] private GroundSaveBridge _saveBridge;
 
-    [Header("출발 구역")]
-    [SerializeField, Min(1)] private int _startZone = SortieRequest.DefaultZone;
+    [Header("출발 구역 선택 팝업")]
+    [SerializeField] private SortieZonePopup _zonePopup;
 
     [Header("전환할 씬")]
     [SerializeField] private string _undergroundSceneName = "UndergroundScene";
@@ -26,10 +26,33 @@ public class GroundScene : MonoBehaviour
         _sortieButton.onClick.RemoveListener(HandleSortieClicked);
     }
 
-    /// <summary>KYH : 출격 요청을 한 번만 등록하고 지상 상태를 저장한 뒤 굴착 씬으로 전환 (중복 입력 잠금)</summary>
+    /// <summary>KYH : 스타트 대시 유물이 해금되고 열린 구역이 2개 이상이면 출발 구역 선택 / 아니면 1구역으로 바로 출격</summary>
     private void HandleSortieClicked()
     {
-        if (!SortieRequest.TryRequest(_startZone))
+        int unlockedZones = GetUnlockedStartZoneCount();
+
+        if (RelicUnlocks.IsUnlocked(ERelic.StartDash) && unlockedZones > 1)
+        {
+            _zonePopup.Open(unlockedZones, StartSortie);
+            return;
+        }
+
+        StartSortie(SortieRequest.DefaultZone);
+    }
+
+    /// <summary>KYH : 열린 출발 구역 수 (마지막 출격 기록 · 게임 세션의 스타트 대시 보상 중 큰 값)</summary>
+    private int GetUnlockedStartZoneCount()
+    {
+        GameSaveData save = SaveManager.Instance.Current;
+        int recordedZones = save.hasProgress ? save.progress.LastZone : SortieRequest.DefaultZone;
+
+        return Mathf.Max(recordedZones, QuestRewardLink.GetUnlockedStartZoneCount(save.session));
+    }
+
+    /// <summary>KYH : 출격 요청을 한 번만 등록하고 지상 상태를 저장한 뒤 굴착 씬으로 전환 (중복 입력 잠금)</summary>
+    private void StartSortie(int zone)
+    {
+        if (!SortieRequest.TryRequest(zone))
         {
             return;
         }

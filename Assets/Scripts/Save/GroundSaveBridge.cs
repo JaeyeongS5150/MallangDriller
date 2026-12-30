@@ -72,7 +72,7 @@ public class GroundSaveBridge : MonoBehaviour
 
     #region ==== 복원 ====
 
-    /// <summary>KYH : 지상 창고 → 유물 해금 → 동상 보너스 순서로 복원 (골드 · 시설 레벨은 게임 세션에 이미 적용됨)</summary>
+    /// <summary>KYH : 지상 창고 → 유물 해금 (퀘스트 보상 포함) → 동상 보너스 순서로 복원 (골드 · 시설 레벨은 게임 세션에 이미 적용됨)</summary>
     private void ApplySavedState()
     {
         GameSaveData save = _saveManager.Current;
@@ -98,16 +98,14 @@ public class GroundSaveBridge : MonoBehaviour
         }
 
         save.RestoreRelics();
+        QuestRewardLink.SyncRelics(save.session);
         save.RestoreOreBonus();
     }
 
-    /// <summary>KYH : 창고 강화는 굴착 적재 한도만 올리므로 지상에서는 레벨 최대치를 덮어써 제한을 없앰</summary>
+    /// <summary>KYH : 시설 강화 때마다 창고 최대치가 레벨 값으로 돌아가므로 다시 제한을 없앰 (창고 강화는 굴착 적재 한도만 올림)</summary>
     private void HandleFacilityChanged(EFacility facility)
     {
-        if (facility == EFacility.Storage)
-        {
-            SetUnlimitedCapacity();
-        }
+        SetUnlimitedCapacity();
     }
 
     /// <summary>KYH : 지상 창고 광물별 최대 수량을 int 최대값으로</summary>
