@@ -71,7 +71,8 @@ public class UndergroundSortieStarter : MonoBehaviour
 
         if (!_drillRunController.TryStartRun())
         {
-            Debug.LogWarning($"출격 시작 실패 - 현재 상태 : {_drillRunController.Run.State} (DrillRunController의 Base Storage 연결 · 시설 데이터 확인)");
+            Debug.LogError($"출격 시작 실패 - 현재 상태 : {_drillRunController.Run.State} (DrillRunController의 Base Storage 연결 · 시설 데이터 확인) → 타이틀로 이동");
+            SceneFallback.ReturnToTitle("출격을 시작하지 못해 타이틀로 돌아왔어요");
         }
     }
 

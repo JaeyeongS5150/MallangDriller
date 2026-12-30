@@ -1,10 +1,17 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>KYH : 팝업 생성 · 재사용 · 열린 순서 관리 (첫 사용 시 자동 생성 · 씬 전환 후에도 유지)</summary>
+/// <summary>KYH : 씬에 놓인 채 직접 켜고 끄는 팝업 (ESC 한 번에 맨 위 하나만 처리)</summary>
+public interface IEscapeLayer
+{
+    /// <summary>KYH : ESC 입력 처리 (안쪽 화면이 있으면 그것부터 닫기)</summary>
+    void HandleEscape();
+}
+
+/// <summary>KYH : 팝업 생성 · 재사용 · 열린 순서 관리 (첫 사용 시 자동 생성 · 씬 전환 후에도 유지) · 씬 팝업까지 한 줄로 ESC 처리</summary>
 public class PopupManager : PersistentSingleton<PopupManager>
 {
     private const string PopupResourcePath = "Prefab/UI/Popup";
@@ -16,9 +23,12 @@ public class PopupManager : PersistentSingleton<PopupManager>
     private readonly Dictionary<Type, PopupBase> _popups = new Dictionary<Type, PopupBase>();
     private readonly List<PopupBase> _openPopups = new List<PopupBase>();
 
+    // 열린 순서대로 쌓인 씬 팝업 (생성 팝업보다 아래에 있다고 봄)
+    private readonly List<IEscapeLayer> _sceneLayers = new List<IEscapeLayer>();
+
     public bool HasOpenPopup => _openPopups.Count > 0;
 
-    /// <summary>KYH : 열린 팝업이 없을 때 ESC 입력</summary>
+    /// <summary>KYH : 열린 팝업 · 씬 팝업이 모두 없을 때 ESC 입력</summary>
     public event Action OnEscapeWithoutPopup;
 
     /// <summary>KYH : 씬 전환 구독 · 팝업 캔버스 생성 · 팝업 프리팹 등록</summary>
@@ -35,7 +45,7 @@ public class PopupManager : PersistentSingleton<PopupManager>
         SceneManager.sceneLoaded -= HandleSceneLoaded;
     }
 
-    /// <summary>KYH : ESC 입력 처리 : 맨 위 팝업 닫기 (닫기 허용 시) / 팝업이 없으면 이벤트 전달</summary>
+    /// <summary>KYH : ESC 입력 처리 : 맨 위 팝업 닫기 (닫기 허용 시) → 없으면 맨 위 씬 팝업 → 둘 다 없으면 이벤트 전달</summary>
     private void Update()
     {
         if (!Input.GetKeyDown(KeyCode.Escape))
@@ -50,6 +60,14 @@ public class PopupManager : PersistentSingleton<PopupManager>
 
         if (_openPopups.Count == 0)
         {
+            IEscapeLayer topLayer = GetTopSceneLayer();
+
+            if (topLayer != null)
+            {
+                topLayer.HandleEscape();
+                return;
+            }
+
             OnEscapeWithoutPopup?.Invoke();
             return;
         }
@@ -97,6 +115,40 @@ public class PopupManager : PersistentSingleton<PopupManager>
     }
 
     #endregion ==== 팝업 열기 / 닫기 ====
+
+    #region ==== 씬 팝업 ====
+
+    /// <summary>KYH : 씬 팝업이 열릴 때 맨 위로 등록</summary>
+    public void PushSceneLayer(IEscapeLayer layer)
+    {
+        _sceneLayers.Remove(layer);
+        _sceneLayers.Add(layer);
+    }
+
+    /// <summary>KYH : 씬 팝업이 닫힐 때 등록 해제</summary>
+    public void RemoveSceneLayer(IEscapeLayer layer)
+    {
+        _sceneLayers.Remove(layer);
+    }
+
+    /// <summary>KYH : 맨 위 씬 팝업 (이미 파괴된 항목은 정리)</summary>
+    private IEscapeLayer GetTopSceneLayer()
+    {
+        for (int i = _sceneLayers.Count - 1; i >= 0; i--)
+        {
+            if (_sceneLayers[i] is UnityEngine.Object unityObject && unityObject == null)
+            {
+                _sceneLayers.RemoveAt(i);
+                continue;
+            }
+
+            return _sceneLayers[i];
+        }
+
+        return null;
+    }
+
+    #endregion ==== 씬 팝업 ====
 
     #region ==== 생성 ====
 
@@ -174,9 +226,10 @@ public class PopupManager : PersistentSingleton<PopupManager>
         _openPopups.Remove(popup);
     }
 
-    /// <summary>KYH : 씬이 바뀌면 열려 있던 팝업 정리</summary>
+    /// <summary>KYH : 씬이 바뀌면 열려 있던 팝업 · 이전 씬의 씬 팝업 정리</summary>
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         CloseAll();
+        _sceneLayers.Clear();
     }
 }

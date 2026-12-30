@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -85,7 +85,7 @@ public class EndingScene : MonoBehaviour
 
         RecordEnding();
 
-        if (!FadeUI.Instance.LoadScene(_groundSceneName, _fadeDuration))
+        if (!SceneFallback.TryLoadScene(_groundSceneName, _fadeDuration, "기지로 이동하지 못해 타이틀로 돌아왔어요"))
         {
             return;
         }
