@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MallangDriller.Drilling;
 using UnityEngine;
 
@@ -28,11 +28,14 @@ public class SkillBarView : MonoBehaviour
 
     /// <summary>KYH : 유물 · 퀘스트 · 테스트 중 하나로 해금됐는지</summary>
     private bool IsHologramUnlocked => _drillRunController != null
-        && (_isUnlockAllForTest || RelicUnlocks.IsUnlocked(ERelic.HologramDrone) || _drillRunController.HologramUnlocked);
+        && (IsTestUnlock || RelicUnlocks.IsUnlocked(ERelic.HologramDrone) || _drillRunController.HologramUnlocked);
 
     /// <summary>KYH : 정밀 탐지 오브젝트가 있고 유물 · 테스트로 해금됐는지</summary>
     private bool IsPrecisionUnlocked => _drillRunController != null && _precisionDetection != null
-        && (_isUnlockAllForTest || RelicUnlocks.IsUnlocked(ERelic.PrecisionDetection));
+        && (IsTestUnlock || RelicUnlocks.IsUnlocked(ERelic.PrecisionDetection));
+
+    // 테스트 해금은 에디터 · 개발 빌드에서만
+    private bool IsTestUnlock => _isUnlockAllForTest && Debug.isDebugBuild;
 
     private void Awake()
     {

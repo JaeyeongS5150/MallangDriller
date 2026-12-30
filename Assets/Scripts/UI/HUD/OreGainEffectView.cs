@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -34,12 +34,30 @@ public class OreGainEffectView : MonoBehaviour
 
     private readonly Stack<Image> _iconPool = new Stack<Image>();
     private readonly Stack<TMP_Text> _textPool = new Stack<TMP_Text>();
+    private readonly List<Image> _activeIcons = new List<Image>();
+    private readonly List<TMP_Text> _activeTexts = new List<TMP_Text>();
 
     private Canvas _canvas;
 
     private void Awake()
     {
         _canvas = _effectRoot.GetComponentInParent<Canvas>();
+    }
+
+    /// <summary>KYH : 꺼질 때 멈춘 연출을 모두 반납 (다시 켰을 때 화면에 남지 않도록)</summary>
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+
+        for (int i = _activeIcons.Count - 1; i >= 0; i--)
+        {
+            ReturnToPool(_iconPool, _activeIcons, _activeIcons[i]);
+        }
+
+        for (int i = _activeTexts.Count - 1; i >= 0; i--)
+        {
+            ReturnToPool(_textPool, _activeTexts, _activeTexts[i]);
+        }
     }
 
     /// <summary>KYH : 획득 결과로 연출 재생 (드론 위치가 없으면 슬롯 자리에서 문구만 표시)</summary>
@@ -112,7 +130,7 @@ public class OreGainEffectView : MonoBehaviour
             yield return new WaitForSecondsRealtime(delay);
         }
 
-        Image icon = GetFromPool(_iconPool, _flyingIconPrefab);
+        Image icon = GetFromPool(_iconPool, _activeIcons, _flyingIconPrefab);
         icon.sprite = sprite;
         icon.color = color;
         icon.raycastTarget = false;
@@ -138,13 +156,13 @@ public class OreGainEffectView : MonoBehaviour
             yield return null;
         }
 
-        ReturnToPool(_iconPool, icon);
+        ReturnToPool(_iconPool, _activeIcons, icon);
     }
 
     /// <summary>KYH : 떠오르며 사라지는 문구</summary>
     private void ShowText(string message, Color color, Vector2 position)
     {
-        TMP_Text text = GetFromPool(_textPool, _floatingTextPrefab);
+        TMP_Text text = GetFromPool(_textPool, _activeTexts, _floatingTextPrefab);
         text.text = message;
         text.color = color;
         text.raycastTarget = false;
@@ -172,7 +190,7 @@ public class OreGainEffectView : MonoBehaviour
             yield return null;
         }
 
-        ReturnToPool(_textPool, text);
+        ReturnToPool(_textPool, _activeTexts, text);
     }
 
     #endregion ==== 연출 ====
@@ -180,19 +198,28 @@ public class OreGainEffectView : MonoBehaviour
     #region ==== 재사용 ====
 
     /// <summary>KYH : 쉬고 있는 연출 오브젝트를 꺼내 쓰고 / 없으면 새로 생성</summary>
-    private T GetFromPool<T>(Stack<T> pool, T prefab) where T : Component
+    private T GetFromPool<T>(Stack<T> pool, List<T> active, T prefab) where T : Component
     {
         T item = pool.Count > 0 ? pool.Pop() : Instantiate(prefab, _effectRoot);
 
         item.transform.SetAsLastSibling();
         item.gameObject.SetActive(true);
+        active.Add(item);
 
         return item;
     }
 
     /// <summary>KYH : 연출 오브젝트를 꺼서 보관</summary>
-    private static void ReturnToPool<T>(Stack<T> pool, T item) where T : Component
+    private static void ReturnToPool<T>(Stack<T> pool, List<T> active, T item) where T : Component
     {
+        active.Remove(item);
+
+        // 씬 종료 중 이미 파괴된 오브젝트는 보관하지 않음
+        if (item == null)
+        {
+            return;
+        }
+
         item.gameObject.SetActive(false);
         pool.Push(item);
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using MallangDriller.Drilling;
 
@@ -153,10 +153,19 @@ public class GameSaveData
 
     #endregion ==== 동상 보너스 ====
 
-    /// <summary>KYH : 불러온 데이터가 정상 범위인지 확인 (세션은 RebuildRuntimeFromLists 이후)</summary>
+    /// <summary>KYH : 이전 버전 저장본을 현재 버전으로 변환 (버전별 변환은 이곳에 차례로 추가)</summary>
+    public void UpgradeVersion()
+    {
+        if (version < CurrentVersion)
+        {
+            version = CurrentVersion;
+        }
+    }
+
+    /// <summary>KYH : 불러온 데이터가 정상 범위인지 확인 (세션은 RebuildRuntimeFromLists 이후 · 최신보다 새 버전은 거부)</summary>
     public bool IsValid()
     {
-        if (version != CurrentVersion || session == null || session.Gold < 0 || groundOres == null || endingClearCount < 0)
+        if (version > CurrentVersion || session == null || session.Gold < 0 || groundOres == null || endingClearCount < 0)
         {
             return false;
         }
@@ -165,7 +174,7 @@ public class GameSaveData
         {
             int level = session.GetFacilityLevel(facility);
 
-            if (level < FacilityLevels.Min || level > FacilityLevels.Max)
+            if (level < FacilityLevels.Min)
             {
                 return false;
             }
@@ -205,11 +214,10 @@ public class GameSaveData
     }
 }
 
-/// <summary>KYH : 시설 5종 목록 · 레벨 범위</summary>
+/// <summary>KYH : 시설 5종 목록 · 최소 레벨</summary>
 public static class FacilityLevels
 {
     public const int Min = 1;
-    public const int Max = 15;
 
     public static readonly EFacility[] All =
     {

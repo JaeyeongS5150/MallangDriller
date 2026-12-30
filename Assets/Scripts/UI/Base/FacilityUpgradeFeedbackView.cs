@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -151,7 +151,8 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     private void RefreshNextEffect()
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
-        bool isMaxLevel = level >= FacilityLevels.Max;
+        // 다음 강화 비용이 없으면 최대 레벨
+        bool isMaxLevel = !_costTable.GetUpgradeCost(_currentFacility, out _);
 
         _nextEffectText.text = isMaxLevel
             ? "더 이상 강화할 수 없어요"

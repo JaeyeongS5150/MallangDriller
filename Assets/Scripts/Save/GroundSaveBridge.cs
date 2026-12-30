@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,19 +19,12 @@ public class GroundSaveBridge : MonoBehaviour
     private readonly int[] _savedSnapshot = new int[SnapshotLength];
     private readonly int[] _currentSnapshot = new int[SnapshotLength];
 
+    // 지상 창고 광물별 최대 수량 (더해도 int 범위를 넘지 않을 만큼 큰 값)
+    private const int UnlimitedCapacity = 999999999;
+
     private SaveManager _saveManager;
     private bool _isRestored;
     private float _nextCheckTime;
-
-    private void OnEnable()
-    {
-        _facilityManager.OnFacilityChanged += HandleFacilityChanged;
-    }
-
-    private void OnDisable()
-    {
-        _facilityManager.OnFacilityChanged -= HandleFacilityChanged;
-    }
 
     /// <summary>KYH : 시설 · UI 초기화 (각 Start)가 끝난 다음 프레임에 저장 데이터 적용</summary>
     private IEnumerator Start()
@@ -56,6 +49,24 @@ public class GroundSaveBridge : MonoBehaviour
         _nextCheckTime = Time.unscaledTime + _autoSaveCheckSeconds;
 
         if (HasChanged())
+        {
+            CaptureAndSave();
+        }
+    }
+
+    /// <summary>KYH : 시설 매니저가 창고 최대치를 레벨 값으로 되돌렸으면 (강화 성공 · 실패 모두) 다시 제한을 없앰</summary>
+    private void LateUpdate()
+    {
+        if (_isRestored)
+        {
+            SetUnlimitedCapacity();
+        }
+    }
+
+    /// <summary>KYH : 앱이 백그라운드로 갈 때 저장 (모바일은 종료 알림 없이 꺼질 수 있음)</summary>
+    private void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused && _isRestored && HasChanged())
         {
             CaptureAndSave();
         }
@@ -102,18 +113,15 @@ public class GroundSaveBridge : MonoBehaviour
         save.RestoreOreBonus();
     }
 
-    /// <summary>KYH : 시설 강화 때마다 창고 최대치가 레벨 값으로 돌아가므로 다시 제한을 없앰 (창고 강화는 굴착 적재 한도만 올림)</summary>
-    private void HandleFacilityChanged(EFacility facility)
-    {
-        SetUnlimitedCapacity();
-    }
-
-    /// <summary>KYH : 지상 창고 광물별 최대 수량을 int 최대값으로</summary>
+    /// <summary>KYH : 지상 창고 광물별 최대 수량을 사실상 무제한으로 (창고 강화는 굴착 적재 한도만 올림)</summary>
     private void SetUnlimitedCapacity()
     {
         foreach (CStorage_Data data in _storage.GetStorageRuntimeData().Values)
         {
-            data.SetMaximum(int.MaxValue);
+            if (data.GetMaximum() != UnlimitedCapacity)
+            {
+                data.SetMaximum(UnlimitedCapacity);
+            }
         }
     }
 
@@ -124,7 +132,8 @@ public class GroundSaveBridge : MonoBehaviour
     /// <summary>KYH : 지상 창고 · 유물 해금 · 동상 보너스를 저장 데이터에 옮기고 게임 세션과 함께 파일로 저장</summary>
     public void CaptureAndSave()
     {
-        if (_saveManager == null)
+        // 복원 전 빈 창고를 저장하지 않음
+        if (_saveManager == null || !_isRestored)
         {
             return;
         }

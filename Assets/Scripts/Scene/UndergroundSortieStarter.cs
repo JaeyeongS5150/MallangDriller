@@ -1,4 +1,5 @@
-﻿using System.Collections;
+using System;
+using System.Collections;
 using MallangDriller.Drilling;
 using UnityEngine;
 
@@ -47,8 +48,19 @@ public class UndergroundSortieStarter : MonoBehaviour
             zone = SortieRequest.DefaultZone;
         }
 
-        _saveBridge.ApplySavedState();
-        ReleaseFade();
+        // 적용 중 오류가 나도 검은 화면에 멈추지 않도록 페이드는 항상 풂
+        try
+        {
+            _saveBridge.ApplySavedState();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+        }
+        finally
+        {
+            ReleaseFade();
+        }
 
         yield return new WaitWhile(() => FadeUI.IsTransitioning);
 
