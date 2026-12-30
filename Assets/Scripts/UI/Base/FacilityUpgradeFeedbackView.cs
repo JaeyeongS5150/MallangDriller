@@ -29,6 +29,9 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     [SerializeField] private TMP_Text _salePriceText;
     [SerializeField] private CRuntimeFacility_Exchange _exchange;
 
+    [Header("골드 부족 알림")]
+    [SerializeField] private ToastView _toast;
+
     private CFacility_Drill_LevelDataSO _drillLevelData;
     private CFacility_FuelTank_LevelDataSO _fuelTankLevelData;
     private CFacility_Storage_LevelDataSO _storageLevelData;
@@ -39,6 +42,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     private bool _isDirty;
     private bool _isWaitingResult;
     private bool _isUpgraded;
+    private bool _isStarted;
 
     /// <summary>KYH : 시설별 레벨 데이터 불러오기</summary>
     private void Awake()
@@ -53,9 +57,19 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     private void OnEnable()
     {
         _labPopup.OnFacilitySelected += HandleFacilityOpened;
-
-        _upgradeButton.onClick.AddListener(HandleUpgradeClicked);
         _facilityManager.OnFacilityChanged += HandleFacilityChanged;
+
+        if (_isStarted)
+        {
+            _upgradeButton.onClick.AddListener(HandleUpgradeClicked);
+        }
+    }
+
+    /// <summary>KYH : 모든 초기화가 끝난 뒤 강화 버튼 구독 (초기화 중 버튼 구독이 지워지는 것 방지)</summary>
+    private void Start()
+    {
+        _isStarted = true;
+        _upgradeButton.onClick.AddListener(HandleUpgradeClicked);
     }
 
     private void OnDisable()
@@ -80,6 +94,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
 
         _isDirty = false;
         _isWaitingResult = false;
+        _isUpgraded = false;
         RefreshNextEffect();
     }
 
@@ -89,13 +104,13 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     {
         _currentFacility = facility;
         _feedbackText.text = string.Empty;
+        _isUpgraded = false;
         _isDirty = true;
     }
 
     private void HandleUpgradeClicked()
     {
         _isWaitingResult = true;
-        _isUpgraded = false;
     }
 
     private void HandleFacilityChanged(EFacility facility)
@@ -103,6 +118,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         if (facility == _currentFacility)
         {
             _isUpgraded = true;
+            _isDirty = true;
         }
     }
 
@@ -110,7 +126,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
 
     #region ==== 표시 ====
 
-    /// <summary>KYH : 강화 성공 · 최대 레벨 · 골드 부족 안내</summary>
+    /// <summary>KYH : 강화 성공 · 최대 레벨 안내 / 골드 부족은 토스트로 알림</summary>
     private void ShowResult()
     {
         int level = _facilityManager.GetFacilityLevel(_currentFacility);
@@ -126,7 +142,8 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         else
         {
             int shortage = Mathf.Max(0, cost - _goldManager.GetGold());
-            _feedbackText.text = $"골드가 {DisplayFormat.Count(shortage)}G 부족해요";
+            _feedbackText.text = string.Empty;
+            _toast.Show($"골드가 {DisplayFormat.Count(shortage)}G 부족해요");
         }
     }
 
@@ -170,7 +187,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
     /// <summary>KYH : 해당 레벨의 판매율을 적용한 개당 판매가 (교환소 판매 계산식과 같음)</summary>
     private int GetSalePrice(EOre ore, int level)
     {
-        float saleRate = _exchangeLevelData.GetFacilityLevelData(level) * 0.01f + 1f;
+        float saleRate = _exchangeLevelData.GetFacilityLevelData(level) * 0.01f;
 
         return Mathf.FloorToInt(_exchange.GetOreUnitPrice(ore) * saleRate);
     }

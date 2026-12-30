@@ -46,7 +46,6 @@ public class FacilityTierFrameSwap : MonoBehaviour
 
     private void Start()
     {
-        _facilityManager.EnsureInitialized();
         RefreshTier();
     }
 
