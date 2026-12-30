@@ -18430,9 +18430,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _questDataList:
   - {fileID: 11400000, guid: 0361b201b7d49784c8d97103f493afac, type: 2}
-  - {fileID: 11400000, guid: 1dac925533f3ec14aa8feb715823cdb1, type: 2}
-  - {fileID: 11400000, guid: e50a11a4c4c37ce45a1a666d92e7e05e, type: 2}
-  - {fileID: 11400000, guid: 65955ae13fdc86342a6c25108b0e8d82, type: 2}
+  - {fileID: 11400000, guid: 041f010f7dde9a94eb969c9ed74483e0, type: 2}
+  - {fileID: 11400000, guid: e10523fac4ba15f49a9cfc7334f5d410, type: 2}
+  - {fileID: 11400000, guid: 23f46385eaa61254eb0d1cf92aefd215, type: 2}
+  - {fileID: 11400000, guid: d103a023dc07aab43ac124d4518de261, type: 2}
+  - {fileID: 11400000, guid: 1aad6b56270c83f49b7e6ced14a1900e, type: 2}
+  - {fileID: 11400000, guid: 458ec36ee8494ba4d984e8dde998fda2, type: 2}
+  - {fileID: 11400000, guid: fe38e34b05acb0544becf19b49d70827, type: 2}
+  - {fileID: 11400000, guid: 6a06d2885ef36b1469bf97b5c1cb862e, type: 2}
+  - {fileID: 11400000, guid: a2f035903c1ec8248b8595718145ef06, type: 2}
+  - {fileID: 11400000, guid: 5b27e79e1559b07429f23c15cfbc7079, type: 2}
+  - {fileID: 11400000, guid: 9561f8e203c97e94dafa7829cb3ea23b, type: 2}
+  - {fileID: 11400000, guid: 5382f9501e4272d468c28cb1225628b5, type: 2}
+  - {fileID: 11400000, guid: fe18d72e22fac2643b56509859e20d73, type: 2}
+  - {fileID: 11400000, guid: 47e06ee99b68a9544bbd1eeef8a69e23, type: 2}
+  - {fileID: 11400000, guid: cb0d5c03e42d4a9459cbee3fae58a046, type: 2}
   _goldManager: {fileID: 2017403615}
 --- !u!114 &2017403624
 MonoBehaviour:
