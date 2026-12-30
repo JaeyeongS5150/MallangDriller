@@ -16,7 +16,7 @@ PrefabInstance:
     - target: {fileID: 7074739635494020682, guid: cb56f249294ae7d4881dca20617694b5,
         type: 3}
       propertyPath: m_text
-      value: Return
+      value: "\uc989\uc2dc \uadc0\ud658"
       objectReference: {fileID: 0}
     - target: {fileID: 7760498046391309797, guid: cb56f249294ae7d4881dca20617694b5,
         type: 3}

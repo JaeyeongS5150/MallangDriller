@@ -87,7 +87,7 @@ public class CFacilityUpgradeUI : CFacilityPopupUIBase
         {
             if (_upgradeCostText != null)
             {
-                _upgradeCostText.text = "Lv Max";
+                _upgradeCostText.text = "Lv 최대";
             }
 
             if (_upgradeButton != null)
