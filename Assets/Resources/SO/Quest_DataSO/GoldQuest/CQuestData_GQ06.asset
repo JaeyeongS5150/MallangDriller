@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
+  m_Name: CQuestData_GQ06
+  m_EditorClassIdentifier: 
+  _questId: 106
+  _questKey: GQ06
+  _title: "\uD669\uAE08\uBE5B \uAC70\uB798"
+  _description: "\uAD50\uD658\uC18C\uC5D0\uC11C \uAE08\uAD11\uC11D\uC744 \uB300\uB7C9\uC73C\uB85C
+    \uB9E4\uC785\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4. \uAE08\uAD11\uC11D\uC744 \uB0A9\uD488\uD558\uC5EC
+    \uB192\uC740 \uC218\uC775\uC744 \uC5BB\uC73C\uC138\uC694."
+  _unlockType: 1
+  _prerequisiteQuestIds: 69000000
+  _locationTrigger: 0
+  _autoAcceptOnUnlock: 1
+  _requiredOres:
+  - ore: 4
+    requiredCount: 30
+  _rewards:
+  - rewardType: 0
+    goldAmount: 10800
+    unlockId: 

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
+  m_Name: CQuestData_SD03
+  m_EditorClassIdentifier: 
+  _questId: 303
+  _questKey: SD03
+  _title: "\uC2EC\uCE35 \uB3C4\uC57D"
+  _description: "\uC2EC\uC5F0\uC758 \uAD11\uBB3C\uB85C \uACE0\uB300 \uAD74\uCC29\uAE30\uB97C
+    \uC644\uC131\uD558\uC138\uC694. \uCD9C\uACA9 \uC2DC 4\uAD6C\uC5ED\uBD80\uD130
+    \uAD74\uCC29\uD560 \uC218 \uC788\uAC8C \uB429\uB2C8\uB2E4."
+  _unlockType: 1
+  _prerequisiteQuestIds: 2e010000
+  _locationTrigger: 0
+  _autoAcceptOnUnlock: 1
+  _requiredOres:
+  - ore: 5
+    requiredCount: 200
+  - ore: 6
+    requiredCount: 10
+  _rewards:
+  - rewardType: 2
+    goldAmount: 0
+    unlockId: StartDash_4

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf8825a59e9974abe8e19353cd5f77, type: 3}
+  m_Name: CQuestData_SD02
+  m_EditorClassIdentifier: 
+  _questId: 302
+  _questKey: SD02
+  _title: "\uAD74\uCC29 \uACBD\uB85C \uD655\uC7A5"
+  _description: "\uACE0\uB300 \uAD74\uCC29\uAE30\uC758 \uB3C4\uC57D \uC131\uB2A5\uC744
+    \uAC15\uD654\uD558\uC138\uC694. \uCD9C\uACA9 \uC2DC 3\uAD6C\uC5ED\uBD80\uD130
+    \uAD74\uCC29\uD560 \uC218 \uC788\uAC8C \uB429\uB2C8\uB2E4"
+  _unlockType: 1
+  _prerequisiteQuestIds: 2d010000
+  _locationTrigger: 0
+  _autoAcceptOnUnlock: 1
+  _requiredOres:
+  - ore: 4
+    requiredCount: 150
+  - ore: 5
+    requiredCount: 35
+  _rewards:
+  - rewardType: 2
+    goldAmount: 0
+    unlockId: StartDash_3
