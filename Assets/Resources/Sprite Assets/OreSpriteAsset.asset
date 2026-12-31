@@ -82,8 +82,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 0
       m_Y: 16
@@ -98,8 +98,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 16
       m_Y: 16
@@ -114,8 +114,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 32
       m_Y: 16
@@ -130,8 +130,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 0
       m_Y: 0
@@ -146,8 +146,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 16
       m_Y: 0
@@ -162,8 +162,8 @@ MonoBehaviour:
       m_Width: 16
       m_Height: 16
       m_HorizontalBearingX: -8
-      m_HorizontalBearingY: 8
-      m_HorizontalAdvance: 16
+      m_HorizontalBearingY: 13
+      m_HorizontalAdvance: 3
     m_GlyphRect:
       m_X: 32
       m_Y: 0
