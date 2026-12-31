@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MallangDriller.Drilling;
+using UnityEngine;
 
 /// <summary>KYH : 저장 파일 한 개에 담는 진행 데이터 (게임 세션 · 지상 재고 · 굴착 진행 · 유물 해금 · 동상 보너스 · 엔딩 이력 · 중복 정산 방지)</summary>
 [Serializable]
@@ -21,6 +22,9 @@ public class GameSaveData
 
     // 같은 출격 결과가 지상 창고에 두 번 옮겨지지 않도록 마지막으로 반영한 출격 ID
     public string lastSettledRunId;
+
+    // 진행 중인 출격 (굴착 중 종료 시 이어하기용 · 비어 있으면 없음 · 출격 데이터를 JSON 문자열로 보관)
+    public string activeRunJson;
 
     // 해금한 유물
     public List<ERelic> unlockedRelics = new List<ERelic>();
@@ -71,6 +75,47 @@ public class GameSaveData
     }
 
     #endregion ==== 지상 창고 ====
+
+    #region ==== 진행 중 출격 ====
+
+    /// <summary>KYH : 이어서 진행할 출격이 있는지</summary>
+    public bool HasActiveRun => !string.IsNullOrEmpty(activeRunJson);
+
+    /// <summary>KYH : 진행 중 출격 저장 (null이면 지움)</summary>
+    public void SetActiveRun(DrillRunSaveData data)
+    {
+        activeRunJson = data != null ? JsonUtility.ToJson(data) : null;
+    }
+
+    public void ClearActiveRun()
+    {
+        activeRunJson = null;
+    }
+
+    /// <summary>KYH : 저장된 출격 데이터 꺼내기 (없거나 읽지 못하면 false)</summary>
+    public bool TryGetActiveRun(out DrillRunSaveData data)
+    {
+        data = null;
+
+        if (!HasActiveRun)
+        {
+            return false;
+        }
+
+        try
+        {
+            data = JsonUtility.FromJson<DrillRunSaveData>(activeRunJson);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"진행 중 출격 기록을 읽지 못함 : {exception.Message}");
+            data = null;
+        }
+
+        return data != null;
+    }
+
+    #endregion ==== 진행 중 출격 ====
 
     #region ==== 엔딩 이력 ====
 

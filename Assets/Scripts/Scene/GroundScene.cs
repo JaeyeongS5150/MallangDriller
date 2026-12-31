@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,8 +10,9 @@ public class GroundScene : MonoBehaviour
     [SerializeField] private BasePopupGroup _popupGroup;
     [SerializeField] private GroundSaveBridge _saveBridge;
 
-    [Header("출발 구역 선택 팝업")]
+    [Header("출발 구역 선택 팝업 · 안내 토스트")]
     [SerializeField] private SortieZonePopup _zonePopup;
+    [SerializeField] private ToastView _toast;
 
     [Header("전환할 씬")]
     [SerializeField] private string _undergroundSceneName = "UndergroundScene";
@@ -24,6 +26,19 @@ public class GroundScene : MonoBehaviour
     private void OnDisable()
     {
         _sortieButton.onClick.RemoveListener(HandleSortieClicked);
+    }
+
+    /// <summary>KYH : 다른 씬에서 안내할 내용을 남겼으면 페이드가 끝난 뒤 토스트로 표시</summary>
+    private IEnumerator Start()
+    {
+        if (!SceneFallback.TryConsumeMessage(out string message))
+        {
+            yield break;
+        }
+
+        yield return new WaitWhile(() => FadeUI.IsTransitioning);
+
+        _toast.Show(message);
     }
 
     /// <summary>KYH : 스타트 대시 유물이 해금되고 열린 구역이 2개 이상이면 출발 구역 선택 / 아니면 1구역으로 바로 출격</summary>

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>KYH : 씬 이동 · 출격 시작에 실패했을 때 타이틀로 돌아가고 타이틀에서 실패 안내 토스트 표시</summary>
@@ -42,7 +42,13 @@ public static class SceneFallback
         }
     }
 
-    /// <summary>KYH : 타이틀에서 보여 줄 실패 안내를 한 번만 꺼냄</summary>
+    /// <summary>KYH : 다음 씬에서 보여 줄 안내 문구 등록 (타이틀 · 기지가 시작할 때 한 번만 꺼내 표시)</summary>
+    public static void SetPendingMessage(string message)
+    {
+        _pendingMessage = message;
+    }
+
+    /// <summary>KYH : 다음 씬에서 보여 줄 안내를 한 번만 꺼냄</summary>
     public static bool TryConsumeMessage(out string message)
     {
         message = _pendingMessage;
