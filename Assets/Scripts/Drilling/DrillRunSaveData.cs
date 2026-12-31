@@ -60,6 +60,8 @@ namespace MallangDriller.Drilling
 
 		#region ===== 출격 저장 =====
 
+		private DrillRunSaveData() { }
+
 		/// <summary>LSH : 같은 프레임의 출격 수치와 드론별 작업 상태를 복사</summary>
 		internal DrillRunSaveData(DrillRunController controller, CRuntimeFacility_Storage storage)
 		{
