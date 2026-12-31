@@ -11,6 +11,7 @@ public class TitleScene : MonoBehaviour
     [Header("전환할 씬")]
     [SerializeField] private string _gameSceneName = "GroundScene";
     [SerializeField] private string _endingSceneName = "EndingScene";
+    [SerializeField] private string _undergroundSceneName = "UndergroundScene";
     [SerializeField] private float _fadeDuration = 0.5f;
 
     private bool _hasSaveData;
@@ -102,8 +103,9 @@ public class TitleScene : MonoBehaviour
         }
 
         // 저장본은 게임 실행 직후 이미 불러와 게임 세션에 적용됨 (손상 시 직전 정상본)
-        // 목표 깊이에 도달한 뒤 엔딩을 확인하지 못하고 꺼진 경우에는 엔딩부터 다시 보여줌
-        LoadScene(SaveManager.Instance.Current.HasPendingEnding ? _endingSceneName : _gameSceneName);
+        // 엔딩을 확인하지 못하고 꺼졌으면 엔딩부터 · 굴착 중에 꺼졌으면 그 출격부터 · 아니면 기지
+        GameSaveData save = SaveManager.Instance.Current;
+        LoadScene(save.HasPendingEnding ? _endingSceneName : save.HasActiveRun ? _undergroundSceneName : _gameSceneName);
     }
 
     /// <summary>KYH : 게임 종료</summary>

@@ -68,6 +68,8 @@ namespace MallangDriller.Drilling
 
 			private static bool IsTime(double value) => value >= 0d && value < double.PositiveInfinity;
 
+			private SaveData() { }
+
 			internal SaveData(DrillRunLog log)
 			{
 				_runCount = log._runCount;

@@ -60,6 +60,8 @@ namespace MallangDriller.Drilling
 			[SerializeField] private double _searchSeconds;
 			[SerializeField] private double _miningSeconds;
 
+			private WorkData() { }
+
 			internal WorkData(MiningDrone drone, double elapsed)
 			{
 				_state = drone.State;

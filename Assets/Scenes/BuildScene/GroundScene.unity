@@ -15425,6 +15425,7 @@ MonoBehaviour:
   _popupGroup: {fileID: 1847302003}
   _saveBridge: {fileID: 1847302303}
   _zonePopup: {fileID: 1974000052}
+  _toast: {fileID: 1975000011}
   _undergroundSceneName: UndergroundScene
   _fadeDuration: 0.5
 --- !u!114 &1847302303

@@ -31,6 +31,8 @@ namespace MallangDriller.Drilling
 			return true;
 		}
 
+		private DrillProgress() { }
+
 		internal DrillProgress(double highestDepth, int lastZone, bool hologramUnlocked, DrillRunLog.SaveData completedLog = null)
 		{
 			_highestDepth = highestDepth;
