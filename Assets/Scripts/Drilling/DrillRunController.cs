@@ -188,8 +188,24 @@ namespace MallangDriller.Drilling
 			return _stored.TryGetValue(ore, out int amount) ? amount : 0;
 		}
 
-		/// <summary>LSH : 이번 출격에서 한도를 초과한 광물 수량을 조회</summary>
-		public int GetOverflowAmount(EOre ore)
+        /// <summary>SJY : 이번 출격의 광물별 최대 보관 수량을 조회</summary>
+        public int GetStoredMaximum(EOre ore)
+        {
+            if (_storage == null)
+            {
+                return 0;
+            }
+
+            if (_storage.GetStorageRuntimeData().TryGetValue(ore, out CStorage_Data data) && data != null)
+            {
+                return data.GetMaximum();
+            }
+
+            return 0;
+        }
+
+        /// <summary>LSH : 이번 출격에서 한도를 초과한 광물 수량을 조회</summary>
+        public int GetOverflowAmount(EOre ore)
 		{
 			return _overflow.TryGetValue(ore, out int amount) ? amount : 0;
 		}

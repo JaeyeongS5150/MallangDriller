@@ -16,6 +16,9 @@ public class CQuestBoardCardUI : MonoBehaviour
     [SerializeField] private TMP_Text _requirementText;
     [SerializeField] private TMP_Text _rewardText;
 
+    [Header("광물 아이콘")]
+    [SerializeField] private TMP_SpriteAsset _oreSpriteAsset;
+
     [Header("제출 버튼")]
     [SerializeField] private Button _submitButton;
     [SerializeField] private TMP_Text _submitButtonLabel;
@@ -45,6 +48,7 @@ public class CQuestBoardCardUI : MonoBehaviour
 
         if (_requirementText != null)
         {
+            _requirementText.richText = true;
             _requirementText.text = BuildRequirementSummary(quest.RequiredOres, currentOreCount, requiredOreCount);
         }
 
@@ -95,6 +99,7 @@ public class CQuestBoardCardUI : MonoBehaviour
         }
     }
 
+    /// <summary>SJY : 퀘스트 요구 광물 아이콘 및 수량 표시</summary>
     private string BuildRequirementSummary(
         IReadOnlyList<QuestOreRequirement> requirements,
         int currentOreCount,
@@ -110,16 +115,16 @@ public class CQuestBoardCardUI : MonoBehaviour
         }
 
         StringBuilder sb = new StringBuilder("요구량: ");
+
         for (int i = 0; i < requirements.Count; i++)
         {
             if (i > 0)
             {
-                sb.Append(", ");
+                sb.Append("  ");
             }
 
             QuestOreRequirement req = requirements[i];
-            string oreName = GetOreDisplayName(req.ore);
-            sb.Append($"{oreName} {req.requiredCount}개");
+            sb.Append($"<sprite=\"OreSpriteAsset\" name=\"{req.ore}\"> {DisplayFormat.Count(req.requiredCount)}개");
         }
         return sb.ToString();
     }
@@ -136,10 +141,8 @@ public class CQuestBoardCardUI : MonoBehaviour
                 return "구리광석";
             case "Gold":
                 return "금광석";
-            case "Silver":
-                return "은광석";
-            case "Mythril":
-                return "미스릴";
+            case "Abyssite":
+                return "심연석";
             case "Diamond":
                 return "다이아몬드";
             default:

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -197,7 +197,7 @@ public class ExchangeSellPopup : MonoBehaviour, IEscapeLayer
 
         int total = GetTotalEarn();
 
-        _totalText.text = $"모두 팔면 {DisplayFormat.Count(total)}G";
+        _totalText.text = DisplayFormat.Gold(total);
         _sellAllButton.interactable = total > 0;
     }
 

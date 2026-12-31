@@ -232,6 +232,7 @@ MonoBehaviour:
   _descText: {fileID: 215813770053647469}
   _requirementText: {fileID: 7729286396714616829}
   _rewardText: {fileID: 1069345349606867192}
+  _oreSpriteAsset: {fileID: 11400000, guid: 3bd1dea9b524c2a419500388a97a3d46, type: 2}
   _submitButton: {fileID: 3396732242013313952}
   _submitButtonLabel: {fileID: 6969921310300211986}
 --- !u!1 &2051568989997995379
@@ -845,7 +846,7 @@ MonoBehaviour:
     bottomLeft: {r: 1, g: 1, b: 1, a: 1}
     bottomRight: {r: 1, g: 1, b: 1, a: 1}
   m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: 3bd1dea9b524c2a419500388a97a3d46, type: 2}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
   m_TextStyleHashCode: -1183493901
