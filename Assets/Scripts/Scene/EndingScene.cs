@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +25,11 @@ public class EndingScene : MonoBehaviour
 
     private void Awake()
     {
+        if (_presentationRoot != null)
+        {
+            _presentationRoot.SetActive(false);
+        }
+
         SetContinueVisible(false);
     }
 
