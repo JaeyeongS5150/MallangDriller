@@ -9,6 +9,9 @@ public class OreSlotView : MonoBehaviour
     [SerializeField] private Image _iconImage;
     [SerializeField] private TMP_Text _countText;
 
+    private int _currentCount;
+    private int _maxCount = -1;
+
     public OreType OreType { get; private set; }
     public string DisplayName { get; private set; }
     public RectTransform IconRect => _iconImage.rectTransform;
@@ -39,6 +42,20 @@ public class OreSlotView : MonoBehaviour
     /// <summary>KYH : 수량 표시</summary>
     public void SetCount(int count)
     {
-        _countText.text = DisplayFormat.Count(count);
+        _currentCount = count;
+        RefreshCount();
+    }
+
+    /// <summary>SJY : 최대 보관 수량 설정</summary>
+	public void SetMaxCount(int maxCount)
+    {
+        _maxCount = maxCount;
+        RefreshCount();
+    }
+
+    /// <summary>SJY : 광물 수량 텍스트 갱신</summary>
+    private void RefreshCount()
+    {
+        _countText.text = _maxCount < 0 ? DisplayFormat.Count(_currentCount) : $"{DisplayFormat.Count(_currentCount)}/ {DisplayFormat.Count(_maxCount)}";
     }
 }

@@ -392,6 +392,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _spriteRenderer: {fileID: 174310841}
   _highlightColor: {r: 1, g: 1, b: 0.75, a: 1}
+  _hasOutline: 1
+  _outlineShape: 0
+  _outlineColor: {r: 1, g: 0.95, b: 0.55, a: 1}
+  _outlinePixels: 1
+  _silhouetteMaterial: {fileID: 0}
+  _boxSortingOrder: 2
 --- !u!61 &174310840
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1472,6 +1478,11 @@ PrefabInstance:
       propertyPath: m_lineSpacing
       value: 25
       objectReference: {fileID: 0}
+    - target: {fileID: 621108805694115430, guid: 5f22df2b9c3b8c34484cfbd9efe836ef,
+        type: 3}
+      propertyPath: _drillRunController
+      value: 
+      objectReference: {fileID: 305992425}
     - target: {fileID: 979663092202930675, guid: 5f22df2b9c3b8c34484cfbd9efe836ef,
         type: 3}
       propertyPath: m_AnchorMax.x

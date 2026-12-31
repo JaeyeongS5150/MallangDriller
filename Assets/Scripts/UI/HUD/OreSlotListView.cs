@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MallangDriller.Drilling;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -28,6 +29,9 @@ public class OreSlotListView : MonoBehaviour
     [SerializeField] private OreSlotView _slotPrefab;
     [SerializeField] private Transform _slotRoot;
 
+    [Header("굴착 컨트롤러")]
+    [SerializeField] private DrillRunController _drillRunController;
+
     [Header("슬롯 (위에서부터 표시 순서)")]
     [SerializeField] private OreSlotSetting[] _slotSettings =
     {
@@ -43,6 +47,26 @@ public class OreSlotListView : MonoBehaviour
     private void Awake()
     {
         BuildSlots();
+    }
+
+    private void OnEnable()
+    {
+        if (_drillRunController != null)
+        {
+            _drillRunController.RunRestored += RefreshMaxCounts;
+            _drillRunController.DashFinished += RefreshMaxCounts;
+        }
+
+        RefreshMaxCounts();
+    }
+
+    private void OnDisable()
+    {
+        if (_drillRunController != null)
+        {
+            _drillRunController.RunRestored -= RefreshMaxCounts;
+            _drillRunController.DashFinished -= RefreshMaxCounts;
+        }
     }
 
     /// <summary>KYH : 해당 광물 수량 표시 (슬롯이 없는 광물은 무시)</summary>
@@ -67,6 +91,39 @@ public class OreSlotListView : MonoBehaviour
         {
             slot.SetCount(0);
         }
+
+        RefreshMaxCounts();
+    }
+
+    /// <summary>SJY : 모든 광물의 최대 보관 수량 갱신</summary>
+	public void RefreshMaxCounts()
+    {
+        if (_drillRunController == null || _drillRunController.Run.State == DrillRunState.Base)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<OreType, OreSlotView> pair in _slots)
+        {
+            EOre ore = GetStorageOre(pair.Key);
+            int maxCount = _drillRunController.GetStoredMaximum(ore);
+
+            pair.Value.SetMaxCount(maxCount);
+        }
+    }
+
+    /// <summary>SJY : UI 광물 종류를 창고 광물 종류로 변환</summary>
+    private static EOre GetStorageOre(OreType oreType)
+    {
+        return oreType switch
+        {
+            OreType.Copper => EOre.Copper,
+            OreType.Iron => EOre.Iron,
+            OreType.Gold => EOre.Gold,
+            OreType.Diamond => EOre.Diamond,
+            OreType.Abyssite => EOre.Abyssite,
+            _ => EOre.None
+        };
     }
 
     /// <summary>KYH : 설정 순서대로 슬롯 생성</summary>
