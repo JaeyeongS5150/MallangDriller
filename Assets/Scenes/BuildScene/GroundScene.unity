@@ -3755,6 +3755,7 @@ MonoBehaviour:
   _toBaseAreaButton: {fileID: 1847302034}
   _baseAreaObjects:
   - {fileID: 1847302310}
+  - {fileID: 1847302200}
   _relicAreaObjects:
   - {fileID: 1847302040}
   _popupGroup: {fileID: 1847302003}
@@ -3989,6 +3990,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1847302200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3853743368665455388, guid: 5affdf83ca49e4546b35b5ed68f93ef3,
+    type: 3}
+  m_PrefabInstance: {fileID: 156715939940020877}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1847302213 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 400943819552843109, guid: 5affdf83ca49e4546b35b5ed68f93ef3,
@@ -6992,6 +6999,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 6825718889662237485, guid: 5affdf83ca49e4546b35b5ed68f93ef3,
+        type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7228,15 +7240,35 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3894404197613448288, guid: 19d61d1b87f9c134ca353f489495e245,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -485.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 4385711518636795374, guid: 19d61d1b87f9c134ca353f489495e245,
+        type: 3}
+      propertyPath: m_Color.a
+      value: 0.9411765
+      objectReference: {fileID: 0}
     - target: {fileID: 5277912973095825023, guid: 19d61d1b87f9c134ca353f489495e245,
         type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 9
       objectReference: {fileID: 0}
+    - target: {fileID: 5464669579146268122, guid: 19d61d1b87f9c134ca353f489495e245,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -485.83
+      objectReference: {fileID: 0}
     - target: {fileID: 5846553236653852671, guid: 19d61d1b87f9c134ca353f489495e245,
         type: 3}
       propertyPath: m_Name
       value: LabPopupCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 5880015656326420113, guid: 19d61d1b87f9c134ca353f489495e245,
+        type: 3}
+      propertyPath: m_Color.a
+      value: 0.9411765
       objectReference: {fileID: 0}
     - target: {fileID: 7363765852875792580, guid: 19d61d1b87f9c134ca353f489495e245,
         type: 3}
