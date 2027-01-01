@@ -577,7 +577,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c85fc491fc862e4691b2801121b8b29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bgmClip: {fileID: 0}
+  _bgmClip: {fileID: 8300000, guid: 405e997b5d9b9d744bfd38aabbf4acfa, type: 3}
   _volume: 0.4
   _loop: 1
 --- !u!4 &1006634137
