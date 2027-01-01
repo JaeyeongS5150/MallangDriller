@@ -1258,6 +1258,21 @@ PrefabInstance:
       propertyPath: _popupCloseClip
       value: 
       objectReference: {fileID: 8300000, guid: 7573f3950a2d7e34eb86be901503c4a6, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _bonusAdjustClip
+      value: 
+      objectReference: {fileID: 8300000, guid: fafe905248b021c41be999dd1fc3d71f, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _relicUnlockClip
+      value: 
+      objectReference: {fileID: 8300000, guid: c792c9b5e4d1d5b4e939cac8874c2b4f, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _questCompleteClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 250de18310c5fd84685d572eb1eedb0b, type: 3}
     - target: {fileID: 4726468662175443324, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
       propertyPath: _buttonClickClip

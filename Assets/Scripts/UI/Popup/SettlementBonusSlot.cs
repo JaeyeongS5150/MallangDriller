@@ -53,5 +53,10 @@ public class SettlementBonusSlot : MonoBehaviour
         int rate = Mathf.RoundToInt(value) * BonusStep;
 
         OnBonusChanged?.Invoke(this, rate);
+
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayBonusAdjust();
+        }
     }
 }

@@ -43,7 +43,17 @@ public class MinerStatue : MonoBehaviour
     /// <summary> SJY : 정산 보너스 설정 팝업 열기 </summary>
     public void Open()
     {
+        if (IsOpen)
+        {
+            return;
+        }
+
         _popupRoot.SetActive(true);
+
+        if (AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            AudioManager.Instance.PlayPopupOpen();
+        }
     }
 
     /// <summary> SJY : 정산 보너스 설정 팝업 닫기 </summary>
@@ -60,5 +70,10 @@ public class MinerStatue : MonoBehaviour
         }
 
         _popupRoot.SetActive(false);
+
+        if (AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            AudioManager.Instance.PlayPopupClose();
+        }
     }
 }
