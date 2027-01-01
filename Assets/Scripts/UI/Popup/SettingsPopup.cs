@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>KYH : 설정 팝업 (볼륨 · 전체화면 · 해상도)</summary>
 public class SettingsPopup : PopupBase
@@ -205,6 +206,14 @@ public class SettingsPopup : PopupBase
         _resolutionDropdown.options.RemoveAt(_resolutionDropdown.options.Count - 1);
         _resolutionDropdown.RefreshShownValue();
         _hasCustomOption = false;
+    }
+
+    /// <summary>SJY : 설정값 저장 후 메인 메뉴로 이동</summary>
+    public void ReturnToMainMenu()
+    {
+        PlayerPrefs.Save();
+        Close();
+        SceneManager.LoadScene("TitleScene");
     }
 
     #endregion ==== 설정 변경 ====
