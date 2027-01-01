@@ -13,6 +13,12 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip _popupCloseClip;
     [SerializeField, Range(0f, 1f)] private float _popupVolume = 0.35f;
 
+    [Header("지상 효과음")]
+    [SerializeField] private AudioClip _areaMoveClip;
+    [SerializeField] private AudioClip _upgradeClip;
+    [SerializeField] private AudioClip _sellClip;
+    [SerializeField] private AudioClip _errorClip;
+
     protected override void OnInitialize()
     {
         SettingsPopup.ApplySavedSettings();
@@ -113,6 +119,30 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void PlayPopupClose()
     {
         PlaySFX(_popupCloseClip, _popupVolume);
+    }
+
+    /// <summary>SJY : 구역 이동 효과음 재생</summary>
+    public void PlayAreaMove()
+    {
+        PlaySFX(_areaMoveClip, 0.35f);
+    }
+
+    /// <summary>SJY : 시설 강화 효과음 재생</summary>
+    public void PlayUpgrade()
+    {
+        PlaySFX(_upgradeClip, 0.6f);
+    }
+
+    /// <summary>SJY : 광물 판매 효과음 재생</summary>
+    public void PlaySell()
+    {
+        PlaySFX(_sellClip, 0.5f);
+    }
+
+    /// <summary>SJY : 행동 실패 효과음 재생</summary>
+    public void PlayError()
+    {
+        PlaySFX(_errorClip, 0.4f);
     }
 
     #endregion

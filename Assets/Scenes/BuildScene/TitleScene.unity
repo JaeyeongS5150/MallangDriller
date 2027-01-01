@@ -1230,6 +1230,26 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _sellClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 90bfc881302c7c749ba635e8bbaec802, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _errorClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 10d304b1dc24bda48b29688e97747e43, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _upgradeClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 177b44a5e282fb04182922b8d16a6b38, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _areaMoveClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 2281c70b8ddd9a64fa4ed23a194d412d, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _popupOpenClip
       value: 
       objectReference: {fileID: 8300000, guid: 66fab22363d464d4f816d51bf5afa1ee, type: 3}

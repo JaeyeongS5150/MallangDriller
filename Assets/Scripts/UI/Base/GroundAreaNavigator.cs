@@ -76,6 +76,8 @@ public class GroundAreaNavigator : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance.PlayAreaMove();
+
         _popupGroup.CloseAll();
         SetAreaObjectsActive(false, false);
         _moveRoutine = StartCoroutine(MoveRoutine(area));
