@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -134,6 +134,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
         if (_isUpgraded)
         {
             _feedbackText.text = $"Lv.{level} 강화 완료!";
+            AudioManager.Instance.PlayUpgrade();
         }
         else if (!_costTable.GetUpgradeCost(_currentFacility, out int cost))
         {
@@ -144,6 +145,7 @@ public class FacilityUpgradeFeedbackView : MonoBehaviour
             int shortage = Mathf.Max(0, cost - _goldManager.GetGold());
             _feedbackText.text = string.Empty;
             _toast.Show($"골드가 {DisplayFormat.Count(shortage)}G 부족해요");
+            AudioManager.Instance.PlayError();
         }
     }
 

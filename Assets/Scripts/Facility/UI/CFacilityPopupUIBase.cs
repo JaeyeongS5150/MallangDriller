@@ -24,14 +24,28 @@ public class CFacilityPopupUIBase : MonoBehaviour
 
     public virtual void Open()
     {
+        bool wasOpen = gameObject.activeSelf;
+
         gameObject.SetActive(true);
         Refresh();
+
+        if (!wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayPopupOpen();
+        }
     }
 
     public virtual void Close()
     {
+        bool wasOpen = gameObject.activeSelf;
+
         OnBeforeClose();
         gameObject.SetActive(false);
+
+        if (wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayPopupClose();
+        }
     }
 
     protected virtual void RequestClose()
