@@ -40,6 +40,13 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip _fuelLowClip;
     [SerializeField] private AudioClip _fuelEmptyClip;
 
+    [Header("엔딩 효과음")]
+    [SerializeField] private AudioClip _endingRumbleClip;
+    [SerializeField] private AudioClip _endingCrackClip;
+    [SerializeField] private AudioClip _endingBreakClip;
+    [SerializeField] private AudioClip _endingRevealClip;
+    [SerializeField] private AudioClip _endingWaterClip;
+
     private float _lastDroneLaunchTime = float.NegativeInfinity;
     private float _lastDroneMiningTime = float.NegativeInfinity;
     private float _lastOreGainTime = float.NegativeInfinity;
@@ -272,6 +279,40 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void PlayFuelEmpty()
     {
         PlaySFX(_fuelEmptyClip, 0.6f);
+    }
+
+    #endregion
+
+    #region ==== 엔딩 효과음 ====
+
+    /// <summary>SJY : 엔딩 지하 진동 효과음</summary>
+    public void PlayEndingRumble()
+    {
+        PlaySFX(_endingRumbleClip, 0.5f);
+    }
+
+    /// <summary>SJY : 엔딩 벽 균열 효과음</summary>
+    public void PlayEndingCrack()
+    {
+        PlaySFX(_endingCrackClip, 0.7f);
+    }
+
+    /// <summary>SJY : 엔딩 벽 파괴 효과음</summary>
+    public void PlayEndingBreak()
+    {
+        PlaySFX(_endingBreakClip, 0.8f);
+    }
+
+    /// <summary>SJY : 엔딩 온천 발견 효과음</summary>
+    public void PlayEndingReveal()
+    {
+        PlaySFX(_endingRevealClip, 0.7f);
+    }
+
+    /// <summary>SJY : 엔딩 온천 물소리 반복 재생</summary>
+    public void PlayEndingWater()
+    {
+        PlayLoopSFX(_endingWaterClip, 0.25f);
     }
 
     #endregion

@@ -1310,6 +1310,21 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: e8ef3002c1047e445870b5a631308d36, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _endingBreakClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 8294bf37f4a8b5d449fc89a9747fa79e, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _endingCrackClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 386c4b5aefd533c42857a546a2ca8362, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _endingWaterClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 051caed1242b4ea4d9625678085c5440, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _relicUnlockClip
       value: 
       objectReference: {fileID: 8300000, guid: c792c9b5e4d1d5b4e939cac8874c2b4f, type: 3}
@@ -1318,6 +1333,16 @@ PrefabInstance:
       propertyPath: _storageFullClip
       value: 
       objectReference: {fileID: 8300000, guid: 96c42f8b91042c84a86265960506e0fc, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _endingRevealClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 3c29b65cf6244eb4f8111248922d515e, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _endingRumbleClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 49a8954d4406ee94d859d4a2514026d4, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
       propertyPath: _questCompleteClip
