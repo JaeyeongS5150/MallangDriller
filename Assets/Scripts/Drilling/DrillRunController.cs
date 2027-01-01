@@ -21,7 +21,12 @@ namespace MallangDriller.Drilling
 		[SerializeField, Min(0.01f)] private float _searchSeconds = 2f;
 		[SerializeField, Min(0.01f)] private float _miningSeconds = 3f;
 
-		private readonly OreTable _ores = new OreTable();
+        [Header("연료 부족 경고")]
+        [SerializeField, Range(0.01f, 1f)] private float _fuelLowThreshold = 0.2f;
+
+        private bool _hasFuelLowWarning;
+
+        private readonly OreTable _ores = new OreTable();
 		private readonly Dictionary<EOre, int> _stored = new Dictionary<EOre, int>();
 		private readonly Dictionary<EOre, int> _overflow = new Dictionary<EOre, int>();
 		private CRuntimeFacility_Storage _storage;
@@ -140,6 +145,7 @@ namespace MallangDriller.Drilling
 
             Run.PauseChanged += HandleDrillSoundPaused;
             Run.DroneWorkChanged += HandleDroneWorkChanged;
+            Run.FuelDepleted += HandleFuelDepleted;
 
             if (_strata != null)
 			{
@@ -156,6 +162,7 @@ namespace MallangDriller.Drilling
 
             Run.PauseChanged -= HandleDrillSoundPaused;
             Run.DroneWorkChanged -= HandleDroneWorkChanged;
+            Run.FuelDepleted -= HandleFuelDepleted;
         }
 
 		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
@@ -430,6 +437,7 @@ namespace MallangDriller.Drilling
 			LastResult = result ? new DrillRunResult(Run, data.HighestDepth, _stored, _overflow) : null;
 			_depth?.RestoreExpedition((float)Run.Speed, Run.Depth, HighestDepth,
 				active: !result, dashing: Run.State == DrillRunState.Dashing, paused: Run.State == DrillRunState.Paused);
+            _hasFuelLowWarning = Run.MaxFuel > 0d && Run.Fuel / Run.MaxFuel <= _fuelLowThreshold;
             RestoreDroneSoundStates();
             Run.NotifyDroneStates();
 
@@ -503,7 +511,9 @@ namespace MallangDriller.Drilling
 				DashQuestAvailable?.Invoke(AvailableDashQuest);
 			}
 
-			if (Run.State == DrillRunState.Result)
+            CheckFuelLow();
+
+            if (Run.State == DrillRunState.Result)
 			{
 				FinishRun();
 			}
@@ -627,7 +637,8 @@ namespace MallangDriller.Drilling
 			_stored.Clear();
 			_overflow.Clear();
 			_previousDroneStates.Clear();
-			LastResult = null;
+            _hasFuelLowWarning = false;
+            LastResult = null;
 			Log.StartRun(speed, Run.StartDepth);
 			if (Run.State == DrillRunState.Drilling)
 			{
@@ -675,6 +686,44 @@ namespace MallangDriller.Drilling
                 {
                     _previousDroneStates[drone] = drone.State;
                 }
+            }
+        }
+
+        /// <summary>SJY : 잔여 연료 비율에 따른 연료 부족 경고</summary>
+        private void CheckFuelLow()
+        {
+            if (Run.State != DrillRunState.Drilling || Run.MaxFuel <= 0d || Run.Fuel <= 0d)
+            {
+                return;
+            }
+
+            double fuelRatio = Run.Fuel / Run.MaxFuel;
+
+            if (fuelRatio > _fuelLowThreshold)
+            {
+                _hasFuelLowWarning = false;
+                return;
+            }
+
+            if (_hasFuelLowWarning)
+            {
+                return;
+            }
+
+            _hasFuelLowWarning = true;
+
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayFuelLow();
+            }
+        }
+
+        /// <summary>SJY : 연료 소진 시 효과음 재생</summary>
+        private void HandleFuelDepleted(Guid runId)
+        {
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayFuelEmpty();
             }
         }
     }

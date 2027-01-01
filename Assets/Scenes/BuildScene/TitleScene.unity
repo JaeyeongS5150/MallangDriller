@@ -1245,6 +1245,11 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 737c09a5e2dac524292cf977d5200622, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _fuelLowClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 065601f55f9113c47983e3e51e1912c9, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _oreGainClip
       value: 
       objectReference: {fileID: 8300000, guid: ac1be85e7e4c3b949870bffc51844ad2, type: 3}
@@ -1268,6 +1273,11 @@ PrefabInstance:
       propertyPath: _drillStopClip
       value: 
       objectReference: {fileID: 8300000, guid: 907e8f2e3546c5547a693c4c652fc85e, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _fuelEmptyClip
+      value: 
+      objectReference: {fileID: 8300000, guid: e14a216af6e02584183e2b6094c6c261, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
       propertyPath: _popupOpenClip

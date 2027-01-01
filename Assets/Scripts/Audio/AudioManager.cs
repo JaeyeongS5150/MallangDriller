@@ -36,6 +36,10 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip _oreGainClip;
     [SerializeField] private AudioClip _storageFullClip;
 
+    [Header("연료 효과음")]
+    [SerializeField] private AudioClip _fuelLowClip;
+    [SerializeField] private AudioClip _fuelEmptyClip;
+
     private float _lastDroneLaunchTime = float.NegativeInfinity;
     private float _lastDroneMiningTime = float.NegativeInfinity;
     private float _lastOreGainTime = float.NegativeInfinity;
@@ -253,6 +257,21 @@ public class AudioManager : PersistentSingleton<AudioManager>
 
         lastTime = Time.unscaledTime;
         PlaySFX(clip, volume);
+    }
+
+    #endregion
+
+    #region ==== 연료 효과음 ====
+    /// <summary>SJY : 연료 부족 경고음 재생</summary>
+    public void PlayFuelLow()
+    {
+        PlaySFX(_fuelLowClip, 0.5f);
+    }
+
+    /// <summary>SJY : 연료 소진 효과음 재생</summary>
+    public void PlayFuelEmpty()
+    {
+        PlaySFX(_fuelEmptyClip, 0.6f);
     }
 
     #endregion
