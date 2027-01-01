@@ -21,15 +21,21 @@ namespace MallangDriller.Drilling
 		[SerializeField, Min(0.01f)] private float _searchSeconds = 2f;
 		[SerializeField, Min(0.01f)] private float _miningSeconds = 3f;
 
-		private readonly OreTable _ores = new OreTable();
+        [Header("연료 부족 경고")]
+        [SerializeField, Range(0.01f, 1f)] private float _fuelLowThreshold = 0.2f;
+
+        private bool _hasFuelLowWarning;
+
+        private readonly OreTable _ores = new OreTable();
 		private readonly Dictionary<EOre, int> _stored = new Dictionary<EOre, int>();
 		private readonly Dictionary<EOre, int> _overflow = new Dictionary<EOre, int>();
 		private CRuntimeFacility_Storage _storage;
 		private int _lastDrillingFrame;
 		private double _previousBest;
 		private readonly DrillStartZones _startZones = new DrillStartZones();
+        private readonly Dictionary<MiningDrone, DroneState> _previousDroneStates = new Dictionary<MiningDrone, DroneState>();
 
-		public DrillRun Run { get; } = new DrillRun();
+        public DrillRun Run { get; } = new DrillRun();
 		internal DrillRunLog Log { get; } = new DrillRunLog();
 		internal OreData Coal => _ores.IsLoaded ? _ores.GetOreData(OreType.Coal) : null;
 		public DrillRunResult LastResult { get; private set; }
@@ -137,7 +143,11 @@ namespace MallangDriller.Drilling
 				Run.PauseChanged += _depth.SetPaused;
 			}
 
-			if (_strata != null)
+            Run.PauseChanged += HandleDrillSoundPaused;
+            Run.DroneWorkChanged += HandleDroneWorkChanged;
+            Run.FuelDepleted += HandleFuelDepleted;
+
+            if (_strata != null)
 			{
 				_ores.Initialize();
 			}
@@ -149,7 +159,11 @@ namespace MallangDriller.Drilling
 			{
 				Run.PauseChanged -= _depth.SetPaused;
 			}
-		}
+
+            Run.PauseChanged -= HandleDrillSoundPaused;
+            Run.DroneWorkChanged -= HandleDroneWorkChanged;
+            Run.FuelDepleted -= HandleFuelDepleted;
+        }
 
 		/// <summary>LSH : 출격 시 드론 수와 탐지 / 채굴 시간을 적용</summary>
 		private bool InitializeDrones(CFacilityDataStore facilities, int startDepth, int? previewDroneCount)
@@ -267,7 +281,12 @@ namespace MallangDriller.Drilling
 
 			if (storageOre == EOre.Coal)
 			{
-				RewardProcessed?.Invoke(runId, rewardId, EOre.Coal, false);
+                if (AudioManager.HasInstance)
+                {
+                    AudioManager.Instance.PlayOreGain();
+                }
+
+                RewardProcessed?.Invoke(runId, rewardId, EOre.Coal, false);
 				return;
 			}
 
@@ -275,7 +294,12 @@ namespace MallangDriller.Drilling
 			if (overflow)
 			{
 				_overflow[storageOre] = GetOverflowAmount(storageOre) + 1;
-			}
+
+                if (AudioManager.HasInstance)
+                {
+                    AudioManager.Instance.PlayStorageFull();
+                }
+            }
 			else
 			{
 				_stored[storageOre] = GetStoredAmount(storageOre) + 1;
@@ -283,7 +307,12 @@ namespace MallangDriller.Drilling
 				{
 					Log.RecordIron(Run.Elapsed);
 				}
-			}
+
+                if (AudioManager.HasInstance)
+                {
+                    AudioManager.Instance.PlayOreGain();
+                }
+            }
 
 			RewardProcessed?.Invoke(runId, rewardId, storageOre, overflow);
 		}
@@ -303,12 +332,50 @@ namespace MallangDriller.Drilling
 			};
 		}
 
-		#endregion ===== 드론 탐지 / 채굴 보상 =====
+        /// <summary>SJY : 드론 상태 변경에 따른 효과음 재생</summary>
+        private void HandleDroneWorkChanged(MiningDrone drone)
+        {
+            if (drone == null)
+            {
+                return;
+            }
 
-		#region ===== 출격 저장 / 이어하기 =====
+            DroneState currentState = drone.State;
 
-		/// <summary>LSH : 같은 시각에 완료된 드론 보상을 모두 처리한 뒤 저장 가능</summary>
-		public DrillRunSaveData CreateSaveData()
+            if (!_previousDroneStates.TryGetValue(drone, out DroneState previousState))
+            {
+                previousState = DroneState.Stopped;
+            }
+
+            if (currentState == DroneState.Stopped)
+            {
+                _previousDroneStates.Remove(drone);
+                return;
+            }
+
+            _previousDroneStates[drone] = currentState;
+
+            if (previousState == currentState || Run.State != DrillRunState.Drilling || !AudioManager.HasInstance)
+            {
+                return;
+            }
+
+            if (previousState == DroneState.Stopped && currentState == DroneState.Searching)
+            {
+                AudioManager.Instance.PlayDroneLaunch();
+            }
+            else if (previousState == DroneState.Searching && currentState == DroneState.Mining)
+            {
+                AudioManager.Instance.PlayDroneMining();
+            }
+        }
+
+        #endregion ===== 드론 탐지 / 채굴 보상 =====
+
+        #region ===== 출격 저장 / 이어하기 =====
+
+        /// <summary>LSH : 같은 시각에 완료된 드론 보상을 모두 처리한 뒤 저장 가능</summary>
+        public DrillRunSaveData CreateSaveData()
 		{
 			if (!Run.CanSave || (Run.State == DrillRunState.Result && LastResult?.RunId != Run.RunId))
 			{
@@ -370,8 +437,24 @@ namespace MallangDriller.Drilling
 			LastResult = result ? new DrillRunResult(Run, data.HighestDepth, _stored, _overflow) : null;
 			_depth?.RestoreExpedition((float)Run.Speed, Run.Depth, HighestDepth,
 				active: !result, dashing: Run.State == DrillRunState.Dashing, paused: Run.State == DrillRunState.Paused);
-			Run.NotifyDroneStates();
-			RunRestored?.Invoke();
+            _hasFuelLowWarning = Run.MaxFuel > 0d && Run.Fuel / Run.MaxFuel <= _fuelLowThreshold;
+            RestoreDroneSoundStates();
+            Run.NotifyDroneStates();
+
+            if (AudioManager.HasInstance)
+            {
+                if (Run.State == DrillRunState.Drilling)
+                {
+                    AudioManager.Instance.PlayDrillLoop();
+                }
+                else if (Run.State == DrillRunState.Paused)
+                {
+                    AudioManager.Instance.PlayDrillLoop();
+                    AudioManager.Instance.PauseLoopSFX();
+                }
+            }
+
+            RunRestored?.Invoke();
 			return true;
 		}
 
@@ -408,7 +491,12 @@ namespace MallangDriller.Drilling
 					return;
 				}
 
-				Run.NotifyDroneStates();
+                if (Run.State == DrillRunState.Drilling && AudioManager.HasInstance)
+                {
+                    AudioManager.Instance.PlayDrillStart();
+                }
+
+                Run.NotifyDroneStates();
 				DashFinished?.Invoke();
 			}
 			else
@@ -423,7 +511,9 @@ namespace MallangDriller.Drilling
 				DashQuestAvailable?.Invoke(AvailableDashQuest);
 			}
 
-			if (Run.State == DrillRunState.Result)
+            CheckFuelLow();
+
+            if (Run.State == DrillRunState.Result)
 			{
 				FinishRun();
 			}
@@ -478,7 +568,13 @@ namespace MallangDriller.Drilling
 			LastResult = new DrillRunResult(Run, HighestDepth, _stored, _overflow);
 			Log.FinishRun(LastResult);
 			_depth?.StopDrilling();
-			RunEnded?.Invoke(LastResult);
+
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayDrillStop();
+            }
+
+            RunEnded?.Invoke(LastResult);
 		}
 
 		/// <summary>LSH : 연결된 지하 창고로 출격하고 시설과 창고가 모두 없는 단독 테스트만 예외 처리</summary>
@@ -540,17 +636,95 @@ namespace MallangDriller.Drilling
 			_lastDrillingFrame = Time.frameCount;
 			_stored.Clear();
 			_overflow.Clear();
-			LastResult = null;
+			_previousDroneStates.Clear();
+            _hasFuelLowWarning = false;
+            LastResult = null;
 			Log.StartRun(speed, Run.StartDepth);
 			if (Run.State == DrillRunState.Drilling)
 			{
 				Log.RecordDepth(0d, _strata?.StratumDatas);
 			}
 			_depth?.StartExpedition(speed, Run.State == DrillRunState.Dashing);
-			Run.NotifyDroneStates();
+
+            if (Run.State == DrillRunState.Drilling && AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayDrillStart();
+            }
+
+            Run.NotifyDroneStates();
 			return true;
 		}
 
-		#endregion ===== 출격 / 굴착 처리 =====
-	}
+        #endregion ===== 출격 / 굴착 처리 =====
+
+        /// <summary>SJY : 굴착 일시정지 상태에 따른 반복 효과음 제어</summary>
+        private void HandleDrillSoundPaused(bool isPaused)
+        {
+            if (!AudioManager.HasInstance)
+            {
+                return;
+            }
+
+            if (isPaused)
+            {
+                AudioManager.Instance.PauseLoopSFX();
+            }
+            else if (Run.State == DrillRunState.Drilling)
+            {
+                AudioManager.Instance.ResumeLoopSFX();
+            }
+        }
+
+        /// <summary>SJY : 복원된 드론의 현재 상태를 효과음 기록에 반영</summary>
+        private void RestoreDroneSoundStates()
+        {
+            _previousDroneStates.Clear();
+
+            foreach (MiningDrone drone in Run.Drones)
+            {
+                if (drone.State != DroneState.Stopped)
+                {
+                    _previousDroneStates[drone] = drone.State;
+                }
+            }
+        }
+
+        /// <summary>SJY : 잔여 연료 비율에 따른 연료 부족 경고</summary>
+        private void CheckFuelLow()
+        {
+            if (Run.State != DrillRunState.Drilling || Run.MaxFuel <= 0d || Run.Fuel <= 0d)
+            {
+                return;
+            }
+
+            double fuelRatio = Run.Fuel / Run.MaxFuel;
+
+            if (fuelRatio > _fuelLowThreshold)
+            {
+                _hasFuelLowWarning = false;
+                return;
+            }
+
+            if (_hasFuelLowWarning)
+            {
+                return;
+            }
+
+            _hasFuelLowWarning = true;
+
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayFuelLow();
+            }
+        }
+
+        /// <summary>SJY : 연료 소진 시 효과음 재생</summary>
+        private void HandleFuelDepleted(Guid runId)
+        {
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayFuelEmpty();
+            }
+        }
+    }
 }

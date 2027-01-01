@@ -99,17 +99,29 @@ public class ExchangeSellPopup : MonoBehaviour, IEscapeLayer
     /// <summary>KYH : 교환소 팝업 열기 (다른 시설 팝업은 먼저 닫음)</summary>
     public void Open()
     {
+        if (IsOpen)
+        {
+            return;
+        }
+
         _popupGroup.CloseAll();
         _popupRoot.SetActive(true);
         _contentRoot.SetActive(true);
         PopupManager.Instance.PushSceneLayer(this);
         _wasQuestBoardOpen = false;
         Refresh();
+
+        if (AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            AudioManager.Instance.PlayPopupOpen();
+        }
     }
 
     /// <summary>KYH : 교환소 팝업 닫기 (위에 떠 있는 퀘스트 게시판도 함께 닫음)</summary>
     public void Close()
     {
+        bool wasOpen = IsOpen;
+
         if (_questBoardRoot.activeSelf)
         {
             _questBoardUI.HideBoard();
@@ -120,6 +132,11 @@ public class ExchangeSellPopup : MonoBehaviour, IEscapeLayer
         if (PopupManager.HasInstance)
         {
             PopupManager.Instance.RemoveSceneLayer(this);
+        }
+
+        if (wasOpen && AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            AudioManager.Instance.PlayPopupClose();
         }
     }
 
@@ -165,14 +182,24 @@ public class ExchangeSellPopup : MonoBehaviour, IEscapeLayer
 
     private void SellAll()
     {
+        bool hasSold = false;
+
         foreach (EOre ore in GroundOre.StorageOres)
         {
             int owned = _storage.GetOreAmount(ore);
 
             if (owned > 0)
             {
-                _exchange.SellOre(ore, owned);
+                if (_exchange.SellOre(ore, owned, false))
+                {
+                    hasSold = true;
+                }
             }
+        }   
+
+        if (hasSold && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySell();
         }
 
         Refresh();

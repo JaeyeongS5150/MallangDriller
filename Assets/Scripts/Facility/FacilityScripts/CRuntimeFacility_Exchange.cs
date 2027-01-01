@@ -35,24 +35,33 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
         _storageRuntimeData = _storage.GetStorageRuntimeData();
     }
 
-    public void SellOre(EOre ore, int amount)
+    public bool SellOre(EOre ore, int amount, bool playSound = true)
     {
         if (amount <= 0)
         {
-            return;
+            return false;
         }
 
         if (ore == EOre.None || ore == EOre.Coal)
         {
             Debug.Log($"잘못된 광물 판매 : {ore}");
-            return;
+            return false;
         }
 
         if (_storage.RemoveOre(ore, amount))
         {
             int earn = CalculateEarnGold(ore, amount);
             _goldManager.EarnGold(earn);
+
+            if (playSound && AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlaySell();
+            }
+
+            return true;
         }
+
+        return false;
     }
 
     public int GetOreUnitPrice(EOre ore)

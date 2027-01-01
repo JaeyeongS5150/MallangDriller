@@ -87,13 +87,32 @@ public class CQuestBoardUI : MonoBehaviour
         {
             RefreshList();
         }
+
+        if (AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            if (next)
+            {
+                AudioManager.Instance.PlayPopupOpen();
+            }
+            else
+            {
+                AudioManager.Instance.PlayPopupClose();
+            }
+        }
     }
 
     public void HideBoard()
     {
-        if (_boardRoot != null)
+        if (_boardRoot == null || !_boardRoot.activeSelf)
         {
-            _boardRoot.SetActive(false);
+            return;
+        }
+
+        _boardRoot.SetActive(false);
+
+        if (AudioManager.HasInstance && !FadeUI.IsTransitioning)
+        {
+            AudioManager.Instance.PlayPopupClose();
         }
     }
 
@@ -236,6 +255,11 @@ public class CQuestBoardUI : MonoBehaviour
         }
 
         _questManager.MarkCompleted(quest.QuestId);
+
+        if (_questManager.GetState(quest.QuestId) == EQuestState.Completed && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayQuestComplete();
+        }
 
         if (_rewardPopupUI != null)
         {

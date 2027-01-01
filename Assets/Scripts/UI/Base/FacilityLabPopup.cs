@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -83,21 +83,35 @@ public class FacilityLabPopup : MonoBehaviour, IEscapeLayer
     /// <summary>KYH : 연구소 팝업 열기 (다른 시설 팝업은 먼저 닫음)</summary>
     public void Open()
     {
+        bool wasOpen = IsOpen;
+
         _popupGroup.CloseAll();
         _popupRoot.SetActive(true);
         PopupManager.Instance.PushSceneLayer(this);
         RefreshLabels();
+
+        if (!wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayPopupOpen();
+        }
     }
 
     /// <summary>KYH : 연구소 팝업 닫기 (위에 떠 있는 강화 팝업도 함께 닫음)</summary>
     public void Close()
     {
+        bool wasOpen = IsOpen;
+
         _popupGroup.CloseAll();
         _popupRoot.SetActive(false);
 
         if (PopupManager.HasInstance)
         {
             PopupManager.Instance.RemoveSceneLayer(this);
+        }
+
+        if (wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayPopupClose();
         }
     }
 
