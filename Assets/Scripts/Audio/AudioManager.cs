@@ -1,0 +1,102 @@
+﻿using UnityEngine;
+
+/// <summary>SJY : BGM 및 효과음 재생 관리</summary>
+public class AudioManager : PersistentSingleton<AudioManager>
+{
+    [Header("Audio Sources")]
+    [SerializeField] private AudioSource _bgmSource;
+    [SerializeField] private AudioSource _sfxSource;
+    [SerializeField] private AudioSource _loopSfxSource;
+
+    protected override void OnInitialize()
+    {
+        SettingsPopup.ApplySavedSettings();
+    }
+
+    #region ==== BGM ====
+
+    /// <summary>SJY : 배경 음악 재생</summary>
+    public void PlayBGM(AudioClip clip, float volume = 1f, bool loop = true)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        _bgmSource.volume = Mathf.Clamp01(volume);
+        _bgmSource.loop = loop;
+
+        if (_bgmSource.clip == clip && _bgmSource.isPlaying)
+        {
+            return;
+        }
+
+        _bgmSource.clip = clip;
+        _bgmSource.Play();
+    }
+
+    /// <summary>SJY : 배경 음악 정지</summary>
+    public void StopBGM()
+    {
+        _bgmSource.Stop();
+    }
+
+    #endregion
+
+    #region ==== SFX ====
+
+    /// <summary>SJY : 일반 효과음 재생</summary>
+    public void PlaySFX(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        _sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+    }
+
+    #endregion
+
+    #region ==== Loop SFX ====
+
+    /// <summary>SJY : 반복 효과음 재생</summary>
+    public void PlayLoopSFX(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        _loopSfxSource.volume = Mathf.Clamp01(volume);
+
+        if (_loopSfxSource.clip == clip && _loopSfxSource.isPlaying)
+        {
+            return;
+        }
+
+        _loopSfxSource.clip = clip;
+        _loopSfxSource.loop = true;
+        _loopSfxSource.Play();
+    }
+
+    /// <summary>SJY : 반복 효과음 정지</summary>
+    public void StopLoopSFX()
+    {
+        _loopSfxSource.Stop();
+    }
+
+    /// <summary>SJY : 반복 효과음 일시정지</summary>
+    public void PauseLoopSFX()
+    {
+        _loopSfxSource.Pause();
+    }
+
+    /// <summary>SJY : 반복 효과음 재개</summary>
+    public void ResumeLoopSFX()
+    {
+        _loopSfxSource.UnPause();
+    }
+
+    #endregion
+}
