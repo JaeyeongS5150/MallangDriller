@@ -8,6 +8,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioSource _sfxSource;
     [SerializeField] private AudioSource _loopSfxSource;
 
+    [Header("공통 팝업 효과음")]
+    [SerializeField] private AudioClip _popupOpenClip;
+    [SerializeField] private AudioClip _popupCloseClip;
+    [SerializeField, Range(0f, 1f)] private float _popupVolume = 0.35f;
+
     protected override void OnInitialize()
     {
         SettingsPopup.ApplySavedSettings();
@@ -96,6 +101,18 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void ResumeLoopSFX()
     {
         _loopSfxSource.UnPause();
+    }
+
+    /// <summary>SJY : 팝업 열기 효과음 재생</summary>
+    public void PlayPopupOpen()
+    {
+        PlaySFX(_popupOpenClip, _popupVolume);
+    }
+
+    /// <summary>SJY : 팝업 닫기 효과음 재생</summary>
+    public void PlayPopupClose()
+    {
+        PlaySFX(_popupCloseClip, _popupVolume);
     }
 
     #endregion
