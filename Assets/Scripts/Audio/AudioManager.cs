@@ -24,6 +24,23 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip _relicUnlockClip;
     [SerializeField] private AudioClip _bonusAdjustClip;
 
+    [Header("굴착기 효과음")]
+    [SerializeField] private AudioClip _drillStartClip;
+    [SerializeField] private AudioClip _drillLoopClip;
+    [SerializeField] private AudioClip _drillStopClip;
+    [SerializeField] private AudioClip _returnClip;
+
+    [Header("드론 및 광물 효과음")]
+    [SerializeField] private AudioClip _droneLaunchClip;
+    [SerializeField] private AudioClip _droneMiningClip;
+    [SerializeField] private AudioClip _oreGainClip;
+    [SerializeField] private AudioClip _storageFullClip;
+
+    private float _lastDroneLaunchTime = float.NegativeInfinity;
+    private float _lastDroneMiningTime = float.NegativeInfinity;
+    private float _lastOreGainTime = float.NegativeInfinity;
+    private float _lastStorageFullTime = float.NegativeInfinity;
+
     protected override void OnInitialize()
     {
         SettingsPopup.ApplySavedSettings();
@@ -166,6 +183,76 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void PlayBonusAdjust()
     {
         PlaySFX(_bonusAdjustClip, 0.35f);
+    }
+
+    #endregion
+
+    #region ==== 굴착기 효과음 ====
+
+    // <summary>SJY : 굴착기 가동 효과음</summary>
+    public void PlayDrillStart()
+    {
+        PlaySFX(_drillStartClip, 0.6f);
+        PlayLoopSFX(_drillLoopClip, 0.2f);
+    }
+
+    // <summary>SJY : 굴착기 종료 효과음</summary>
+    public void PlayDrillStop()
+    {
+        StopLoopSFX();
+        PlaySFX(_drillStopClip, 0.5f);
+    }
+
+    // <summary>SJY : 지상 귀환 효과음</summary>
+    public void PlayReturn()
+    {
+        PlaySFX(_returnClip, 0.5f);
+    }
+
+    /// <summary>SJY : 굴착기 반복 효과음 재생</summary>
+    public void PlayDrillLoop()
+    {
+        PlayLoopSFX(_drillLoopClip, 0.2f);
+    }
+
+    #endregion
+
+    #region ==== 드론 및 광물 효과음 ====
+
+    /// <summary>SJY : 드론 출격 효과음</summary>
+    public void PlayDroneLaunch()
+    {
+        PlayLimitedSFX(_droneLaunchClip, 0.25f, 0.15f, ref _lastDroneLaunchTime);
+    }
+
+    /// <summary>SJY : 드론 채굴 효과음</summary>
+    public void PlayDroneMining()
+    {
+        PlayLimitedSFX(_droneMiningClip, 0.25f, 0.15f, ref _lastDroneMiningTime);
+    }
+
+    /// <summary>SJY : 광물 획득 효과음</summary>
+    public void PlayOreGain()
+    {
+        PlayLimitedSFX(_oreGainClip, 0.4f, 0.1f, ref _lastOreGainTime);
+    }
+
+    /// <summary>SJY : 창고 용량 초과 효과음</summary>
+    public void PlayStorageFull()
+    {
+        PlayLimitedSFX(_storageFullClip, 0.35f, 2f, ref _lastStorageFullTime);
+    }
+
+    /// <summary>SJY : 일정 시간 내 동일 효과음 중복 재생 방지</summary>
+    private void PlayLimitedSFX(AudioClip clip, float volume, float interval, ref float lastTime)
+    {
+        if (clip == null || Time.unscaledTime - lastTime < interval)
+        {
+            return;
+        }
+
+        lastTime = Time.unscaledTime;
+        PlaySFX(clip, volume);
     }
 
     #endregion

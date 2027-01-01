@@ -1240,6 +1240,16 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 10d304b1dc24bda48b29688e97747e43, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _returnClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 737c09a5e2dac524292cf977d5200622, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _oreGainClip
+      value: 
+      objectReference: {fileID: 8300000, guid: ac1be85e7e4c3b949870bffc51844ad2, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _upgradeClip
       value: 
       objectReference: {fileID: 8300000, guid: 177b44a5e282fb04182922b8d16a6b38, type: 3}
@@ -1250,9 +1260,24 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: 2281c70b8ddd9a64fa4ed23a194d412d, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _drillLoopClip
+      value: 
+      objectReference: {fileID: 8300000, guid: f24a3a2a1943ca04c991432c24897bd3, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _drillStopClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 907e8f2e3546c5547a693c4c652fc85e, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _popupOpenClip
       value: 
       objectReference: {fileID: 8300000, guid: 66fab22363d464d4f816d51bf5afa1ee, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _drillStartClip
+      value: 
+      objectReference: {fileID: 8300000, guid: a57ab1f496135874b895696c03a77756, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
       propertyPath: _popupCloseClip
@@ -1265,9 +1290,24 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: fafe905248b021c41be999dd1fc3d71f, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
+      propertyPath: _droneLaunchClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 08d9872960e666d4b82fa3c434abfaab, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _droneMiningClip
+      value: 
+      objectReference: {fileID: 8300000, guid: e8ef3002c1047e445870b5a631308d36, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
       propertyPath: _relicUnlockClip
       value: 
       objectReference: {fileID: 8300000, guid: c792c9b5e4d1d5b4e939cac8874c2b4f, type: 3}
+    - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
+        type: 3}
+      propertyPath: _storageFullClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 96c42f8b91042c84a86265960506e0fc, type: 3}
     - target: {fileID: 3098629691968259733, guid: e4edbdc8e418f5e4baf7ee74778069a3,
         type: 3}
       propertyPath: _questCompleteClip
