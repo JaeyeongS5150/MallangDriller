@@ -120,8 +120,15 @@ public class CFacilityUI_ExchangeSell : MonoBehaviour
 
         if (_rootPanel != null)
         {
+            bool wasOpen = _rootPanel.activeSelf;
+
             _rootPanel.transform.SetAsLastSibling();
             _rootPanel.SetActive(true);
+
+            if (!wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlayPopupOpen();
+            }
         }
 
         RefreshUI();
@@ -129,6 +136,8 @@ public class CFacilityUI_ExchangeSell : MonoBehaviour
 
     public void Close()
     {
+        bool wasOpen = _rootPanel != null && _rootPanel.activeSelf && _currentOre != EOre.None;
+
         _currentOre = EOre.None;
         _sellAmount = 0;
         _onSoldCallback = null;
@@ -136,6 +145,11 @@ public class CFacilityUI_ExchangeSell : MonoBehaviour
         if (_rootPanel != null)
         {
             _rootPanel.SetActive(false);
+        }
+
+        if (wasOpen && !FadeUI.IsTransitioning && AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlayPopupClose();
         }
     }
 

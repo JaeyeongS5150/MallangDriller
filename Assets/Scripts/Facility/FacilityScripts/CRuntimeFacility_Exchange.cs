@@ -52,6 +52,11 @@ public class CRuntimeFacility_Exchange : CRuntimeFacility
         {
             int earn = CalculateEarnGold(ore, amount);
             _goldManager.EarnGold(earn);
+
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlaySell();
+            }
         }
     }
 

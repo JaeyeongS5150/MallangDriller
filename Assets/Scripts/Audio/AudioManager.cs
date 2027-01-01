@@ -19,6 +19,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip _sellClip;
     [SerializeField] private AudioClip _errorClip;
 
+    [Header("퀘스트 및 유물 효과음")]
+    [SerializeField] private AudioClip _questCompleteClip;
+    [SerializeField] private AudioClip _relicUnlockClip;
+    [SerializeField] private AudioClip _bonusAdjustClip;
+
     protected override void OnInitialize()
     {
         SettingsPopup.ApplySavedSettings();
@@ -143,6 +148,24 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void PlayError()
     {
         PlaySFX(_errorClip, 0.4f);
+    }
+
+    /// <summary>SJY : 퀘스트 완료 효과음 재생</summary>
+    public void PlayQuestComplete()
+    {
+        PlaySFX(_questCompleteClip, 0.6f);
+    }
+
+    /// <summary>SJY : 유물 해금 효과음 재생</summary>
+    public void PlayRelicUnlock()
+    {
+        PlaySFX(_relicUnlockClip, 0.7f);
+    }
+
+    /// <summary>SJY : 정산 보너스 조절 효과음 재생</summary>
+    public void PlayBonusAdjust()
+    {
+        PlaySFX(_bonusAdjustClip, 0.35f);
     }
 
     #endregion
